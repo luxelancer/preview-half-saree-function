@@ -1,0 +1,92 @@
+{
+  "event": {
+    "start": "2026-12-16T12:00:00+05:30",
+    "haldiStart": "2026-12-15T16:00:00+05:30",
+    "mapsPin": "",
+    "timeZone": "Asia/Kolkata",
+    "calendarUid": "geethanvitha-pattu-voni-20261216@invitation"
+  },
+  "copy": {
+    "te": {
+      "invocation": "॥ శ్రీ గణేశాయ నమః ॥",
+      "intro": "మా అమూల్యమైన కుమార్తె",
+      "name": "గీతాన్విత",
+      "title": "పట్టు హాఫ్ సారీ కార్యక్రమానికి",
+      "invite": [
+        "మీ కుటుంబంతో విచ్చేసి",
+        "మా అమ్మాయిని ఆశీర్వదించండి."
+      ],
+      "scroll": "కార్యక్రమ వివరాలకు వెళ్లండి",
+      "details": "కార్యక్రమ వివరాలు",
+      "haldi": {
+        "title": "హల్దీ వేడుక",
+        "venue": "ఇంట్లో",
+        "time": "{time} గంటలకు"
+      },
+      "morning": "సమయం",
+      "time": "{time} గంటల నుండి",
+      "zone": "భారత కాలమానం",
+      "venueLabel": "వేదిక",
+      "venue": "ఎ కన్వెన్షన్స్",
+      "city": "హెచ్‌పీ పెట్రోల్ బంక్ పక్కన, పూల్ బాగ్ రోడ్, విజయనగరం",
+      "countdown": "కార్యక్రమానికి మిగిలిన సమయం",
+      "saveDate": "తేదీ గుర్తుంచుకోండి",
+      "units": [
+        "రోజులు",
+        "గంటలు",
+        "నిమిషాలు",
+        "సెకన్లు"
+      ],
+      "elapsed": "వేడుక సమయం వచ్చేసింది",
+      "directions": "వేదిక స్థానం వెతకండి",
+      "pin": "వేదిక స్థానం చూడండి",
+      "calendar": "క్యాలెండర్‌లో సేవ్ చేయండి",
+      "hosts": "ఆహ్వానిస్తున్నవారు",
+      "family": "రెడ్డి అప్పలరామ్ & అనసూయ",
+      "signoff": "కుటుంబ సభ్యులతో",
+      "blessings": "మీ రాకే మా ఆనందం",
+      "nameSuffix": "",
+      "pageTitle": "పట్టు హాఫ్ సారీ వేడుక"
+    },
+    "en": {
+      "invocation": "With the blessings of Lord Ganesha",
+      "intro": "Together with our family, we invite you to",
+      "name": "Geethanvitha",
+      "title": "Half Saree Ceremony",
+      "invite": [
+        "A cherished tradition, a graceful new beginning,",
+        "and a joyful celebration with family and friends."
+      ],
+      "scroll": "Scroll to ceremony details",
+      "details": "Ceremony details",
+      "haldi": {
+        "title": "Haldi",
+        "venue": "At home",
+        "time": "{time}"
+      },
+      "morning": "Time",
+      "time": "{time} onwards",
+      "zone": "Indian Standard Time",
+      "venueLabel": "Venue",
+      "venue": "A Conventions",
+      "city": "beside HP petrol bunk, Phool Bagh Road, Vizianagaram",
+      "countdown": "Until the celebration",
+      "saveDate": "Save the Date",
+      "units": [
+        "Days",
+        "Hours",
+        "Minutes",
+        "Seconds"
+      ],
+      "elapsed": "The ceremony time has arrived",
+      "directions": "Search in Maps",
+      "pin": "Open venue in Maps",
+      "calendar": "Save to calendar",
+      "hosts": "Hosted by",
+      "family": "Reddi Appalaram & Anasuya",
+      "signoff": "and family",
+      "blessings": "We look forward to welcoming you",
+      "nameSuffix": "’s"
+    }
+  }
+}
