@@ -101,7 +101,13 @@
       "signoff": "కుటుంబ సభ్యులతో",
       "blessings": "మీ రాకే మా ఆనందం",
       "nameSuffix": "",
-      "pageTitle": "పట్టు హాఫ్ సారీ వేడుక"
+      "pageTitle": "పట్టు హాఫ్ సారీ వేడుక",
+      "envelope": {
+        "label": "ఆహ్వాన పత్రిక కవరు",
+        "open": "కవరు తెరిచి ఆహ్వాన పత్రిక చూడండి",
+        "hint": "తెరవడానికి తాకండి",
+        "loading": "ఆహ్వాన పత్రిక సిద్ధమవుతోంది"
+      }
     },
     "en": {
       "invocation": "With the blessings of Lord Ganesha",
@@ -150,7 +156,13 @@
       "family": "Reddi Appalaram & Anasuya",
       "signoff": "and family",
       "blessings": "We look forward to welcoming you",
-      "nameSuffix": "’s"
+      "nameSuffix": "’s",
+      "envelope": {
+        "label": "Invitation envelope",
+        "open": "Open the envelope to see the invitation",
+        "hint": "Tap to open",
+        "loading": "Preparing your invitation"
+      }
     }
   }
 }

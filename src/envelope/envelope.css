@@ -1,0 +1,109 @@
+/* Envelope opening: a full-screen layer over the invitation until the guest opens it.
+   Geometry comes from EnvelopeIntro measure() as px custom properties on .envelope-intro:
+   --W/--H envelope width and height, --env-x/--env-y its top-left corner, --read-w/--read-h the card's reading size.
+   Every layer is placed in fractions of --W and --H measured from the artwork (README.md in this folder), so the
+   pieces stay registered at any screen size. Motion uses transforms and opacity only. */
+
+.envelope-intro{
+  position:fixed;inset:0;z-index:1000;overflow:hidden;isolation:isolate;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:radial-gradient(ellipse 80% 70% at 50% 44%,#f4dfc4 0%,#e8c9a9 58%,#d6ad8b 100%);
+  color:#5a2420;font-weight:600;-webkit-font-smoothing:antialiased;touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+.envelope-intro::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url('/art/plaster-grain.webp') center / 520px repeat;mix-blend-mode:overlay;opacity:.5;
+}
+.envelope-light{
+  position:absolute;z-index:-1;pointer-events:none;
+  left:calc(var(--env-x) - var(--W) * .35);top:calc(var(--env-y) - var(--H) * .7);
+  width:calc(var(--W) * 1.7);height:calc(var(--H) * 2.2);
+  background:radial-gradient(closest-side,#fff4e2b3,#fff4e200);
+}
+
+.env{position:absolute;left:var(--env-x);top:var(--env-y);width:var(--W);height:var(--H);
+  perspective:clamp(1000px,calc(var(--W) * 1.5),1600px);perspective-origin:50% 15%}
+.envelope-intro[data-state=loading] .env,.envelope-intro[data-state=loading] .envelope-hint{opacity:0}
+.env img{display:block;-webkit-user-drag:none;pointer-events:none}
+.env-back,.env-pocket{position:absolute;inset:0;width:100%;height:100%}
+.env-back{z-index:1}.env-pocket{z-index:4}
+
+/* Soft studio shadows: a wide ambient pool and a tight contact line under the envelope. */
+.env-shadow{position:absolute;z-index:0;left:2%;right:2%;top:72%;height:42%;pointer-events:none;
+  background:radial-gradient(closest-side,#4a170c66,#4a170c00)}
+.env-shadow::after{content:"";position:absolute;left:5%;right:5%;top:30%;height:14%;
+  background:radial-gradient(closest-side,#3a0f0866,#3a0f0800)}
+
+/* Top flap: two faces back to back, hinged on the top edge. It turns about rotateX inside the envelope's perspective. */
+.env-flap{position:absolute;z-index:5;left:0;top:0;width:100%;height:calc(var(--H) * .4885);
+  transform-origin:50% 0;transform-style:preserve-3d}
+.flap-face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.flap-face img{width:100%;height:100%}
+.flap-back{transform:rotateX(180deg)}
+.flap-dim,.flap-glint{position:absolute;inset:0;
+  -webkit-mask:var(--flap-front) center / 100% 100% no-repeat;mask:var(--flap-front) center / 100% 100% no-repeat}
+.flap-dim{background:#1c0307;opacity:0}
+.flap-back .flap-dim{-webkit-mask-image:var(--flap-back);mask-image:var(--flap-back)}
+.flap-glint{overflow:hidden;opacity:.55}
+.flap-glint i{position:absolute;top:0;bottom:0;left:30%;width:40%;transform:translateX(-120%);
+  background:linear-gradient(100deg,#ffe2a000 22%,#ffe7b273 50%,#ffe2a000 78%)}
+/* The raised flap's shadow on the pocket and card. */
+.flap-shade{position:absolute;z-index:4;left:0;top:0;width:100%;height:58%;opacity:0;pointer-events:none;
+  background:linear-gradient(#22040ab3,#22040a00);border-radius:calc(var(--W) * .01)}
+
+/* The cord, cut at the seal into two strands tiled from a seamless run of the braid (16 whole repeats). */
+.cord{position:absolute;z-index:6;top:calc(var(--H) * .4705);width:50%;height:calc(var(--H) * .023);
+  background:var(--cord) left center / auto 100% repeat-x;filter:drop-shadow(0 1px 1px #2a06084d)}
+.cord-left{left:0;transform-origin:0 50%}
+.cord-right{left:50%;transform-origin:100% 50%}
+
+/* Seal and tassel share an origin at the centre of the seal, where the cord is knotted. */
+.seal-group{position:absolute;z-index:7;left:50%;top:48.2%;width:0;height:0}
+.env-seal,.seal-shadow{position:absolute;width:calc(var(--W) * .16);height:calc(var(--W) * .157);
+  left:calc(var(--W) * -.08);top:calc(var(--W) * -.0786)}
+.seal-shadow{border-radius:50%;background:radial-gradient(closest-side,#2a0508a6 55%,#2a050800);
+  translate:0 calc(var(--W) * .008);scale:1.04}
+.env-tassel{position:absolute;width:calc(var(--W) * .0937);left:calc(var(--W) * -.04685);top:calc(var(--H) * .0898);
+  transform-origin:50% 0}
+
+/* The invitation card: laid out at reading size and scaled down into the pocket by GSAP (transform-origin 0 0). */
+.env-card{position:absolute;z-index:3;left:0;top:0;width:var(--read-w);height:var(--read-h);transform-origin:0 0;
+  container-type:inline-size;border-radius:.8cqi;
+  background:radial-gradient(ellipse at 50% 38%,#fffbf1,#fbefd6 68%,#f4e1bf);
+  box-shadow:0 2.2cqi 5cqi #3d0f0a47,0 .5cqi 1.2cqi #3d0f0a33}
+.env-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:url('/art/plaster-grain.webp') center / 60cqi repeat;mix-blend-mode:multiply;opacity:.12}
+.env-card::after{content:"";position:absolute;inset:2.6cqi;pointer-events:none;border:.22cqi solid #b9873e;
+  box-shadow:inset 0 0 0 .7cqi #fbf3e3,inset 0 0 0 .86cqi #c99c55}
+.card-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1cqi;padding:4.4cqi 7cqi;text-align:center;line-height:1.15}
+.card-line{opacity:0}
+.card-symbol img{width:7cqi;margin:0 auto .4cqi}
+.card-symbol p{font-size:3.5cqi;color:#8a4a22}
+.card-heading{font-size:4.9cqi;color:#6e1727}
+.en .card-heading{font-size:3.9cqi;text-transform:uppercase;letter-spacing:.2em}
+.card-name{font-size:10cqi;line-height:1.05;color:#7e1530;text-shadow:0 .12cqi #e8b875}
+.en .card-name{font-weight:700;letter-spacing:-.02em}
+.card-date{font-size:4.3cqi;color:#57251f}
+.card-support{font-size:3.8cqi;color:#6e3a26}
+.te .card-heading,.te .card-name,.te .card-date,.te .card-support,.te .card-symbol p{line-height:1.3}
+
+/* The whole envelope (and its seal) is one button. */
+.envelope-open{position:absolute;z-index:20;left:var(--env-x);top:var(--env-y);width:var(--W);height:calc(var(--H) * 1.02);
+  padding:0;border:0;border-radius:calc(var(--W) * .015);background:transparent;cursor:pointer;touch-action:manipulation}
+.envelope-open:disabled{cursor:default}
+.envelope-open:focus-visible{outline:2px solid #7e1530;outline-offset:10px}
+.envelope-intro .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.envelope-hint{position:absolute;left:0;right:0;top:calc(var(--env-y) + var(--H) + clamp(14px,var(--H) * .09,44px));
+  display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;pointer-events:none;
+  font-size:clamp(15px,calc(var(--W) * .03),21px);line-height:1.25;color:#6a2620;text-shadow:0 1px #fff2dc}
+.envelope-hint [lang=te]{font-family:var(--telugu);font-weight:400}
+.envelope-hint [lang=en]{font-family:var(--serif);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.78em}
+.envelope-loading{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:16px;color:#7a3a2a;opacity:.75}
+
+/* While the envelope is up, the hero waits: its entrance animations hold at their first frame, and play
+   from the start the moment the card hands over. */
+.envelope-waiting .hero,.envelope-waiting .hero *,.envelope-waiting .hero *::before,.envelope-waiting .hero *::after{animation-play-state:paused!important}
+html.envelope-lock,html.envelope-lock body{overflow:hidden}
+#guest-name:focus{outline:none}

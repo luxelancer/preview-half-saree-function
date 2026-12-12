@@ -15,3 +15,9 @@ Render the Telugu gallery fallback at build time with the same mosaic component 
 ## Repository-owned handoff
 
 Keep one canonical `AGENTS.md` and a `CLAUDE.md` import. Keep the active checkpoint separate from durable context, decisions, and backlog so startup reads stay short. The working tree and Git history carry the implementation. Files from an uncommitted checkpoint need to travel with the working tree when moving to another checkout.
+
+## Envelope from layers, not video
+
+The opening is built from the supplied artwork as separate layers in one coordinate system, animated by a single GSAP timeline, rather than as a video or GIF. That keeps it sharp at every size, lets the card carry live bilingual text, and lets the timing be tuned in `timeline.js`. The envelope is pocket-style, so the supplied side flaps stay unused instead of forcing a gatefold. No card or sound assets were supplied: the card is built in CSS around the existing Vinayaka art, and there is no sound.
+
+The layer must never block the invitation. If the artwork fails, takes more than 12 seconds or the timeline throws, the layer hands over at once; reduced motion gets a half-second fade; a link to a section skips it; and `<main>` is `inert` only while the envelope is up.

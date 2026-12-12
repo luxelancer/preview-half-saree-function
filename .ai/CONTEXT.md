@@ -13,6 +13,7 @@ This is a bilingual Telugu and English static Pattu Voni invitation. Guests can 
 | `src/ScheduleWave.jsx`, `src/style.css`, `src/countdown.css` | Event section transitions, bell motion, responsive layout, and countdown styles. |
 | `src/ScheduleArt.jsx` | The marigold petals that drift across the Haldi panel. |
 | `src/EditorialGallery.jsx`, `src/gallery.css`, `vite.config.js` | Gallery, dialog viewer, and build-time Telugu gallery fallback for browsers without JavaScript. `vite.config.js` also writes `invitation-te.ics` and `invitation-en.ics` at build time and serves them in development. |
+| `src/envelope/` (`EnvelopeIntro.jsx`, `timeline.js`, `envelope.css`), `public/envelope/`, `tools/envelope_assets.py` | Opening envelope over the page: GSAP master timeline, layered artwork in full and half sizes, and the script that rebuilds the layers from the supplied PNGs. See `src/envelope/README.md`. |
 | `public/art/`, `public/gallery/` | Local invitation art and photo assets. Paths are served from the site root. |
 
 ## Conventions and integrations

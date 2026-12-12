@@ -1,4 +1,4 @@
-import React,{useEffect,useId,useRef,useState} from 'react';
+import React,{useCallback,useEffect,useId,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {CalendarDays,AlarmClock,MapPin,ChevronDown} from 'lucide-react';
 import '@fontsource/akaya-telivigala/telugu-400.css';
@@ -9,6 +9,7 @@ import ScheduleWave, {ribbonMasks} from './ScheduleWave.jsx';
 import EditorialGallery from './EditorialGallery.jsx';
 import SilkAmoeba from './SilkAmoeba.jsx';
 import {MarigoldPetals} from './ScheduleArt.jsx';
+import EnvelopeIntro from './envelope/EnvelopeIntro.jsx';
 import './style.css';
 import './countdown.css';
 
@@ -225,6 +226,18 @@ function App({event,copy,gallery}){
  const [lang,setLang]=useState(()=>{try{return localStorage.getItem('invitation-language')==='en'?'en':'te'}catch{return 'te'}});
  const c=copy[lang];
  const hasHaldi=Boolean(event.haldiStart&&c.haldi);
+ // The sealed envelope opens first, unless the link points straight at a section (#ceremony and so on).
+ // 'envelope' while it waits and opens, 'handover' while its card dissolves into the hero, then 'done'.
+ const [intro,setIntro]=useState(()=>location.hash?'done':'envelope');
+ const introHandover=useCallback(()=>{window.scrollTo({top:0,behavior:'instant'});setIntro('handover')},[]);
+ const introDone=useCallback(()=>{
+   setIntro('done');
+   if(document.activeElement===document.body||!document.activeElement)document.getElementById('guest-name')?.focus({preventScroll:true});
+ },[]);
+ useEffect(()=>{
+   document.documentElement.classList.toggle('envelope-lock',intro==='envelope');
+   return()=>document.documentElement.classList.remove('envelope-lock');
+ },[intro]);
  useEffect(()=>{document.documentElement.lang=lang;document.title=c.page;try{localStorage.setItem('invitation-language',lang)}catch{}},[lang,c.page]);
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -304,7 +317,9 @@ function App({event,copy,gallery}){
    };
  },[]);
  const map=event.mapsPin||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.mapsSearch);
- return <main className={'invitation '+lang}>
+ return <>
+ {intro!=='done'&&<EnvelopeIntro c={c} copy={copy} lang={lang} onHandover={introHandover} onDone={introDone}/>}
+ <main className={'invitation '+lang+(intro==='envelope'?' envelope-waiting':'')} inert={intro==='envelope'}>
    <meta name="description" content={event.description}/>
    <meta property="og:title" content={event.summary}/>
    <meta property="og:description" content={event.description}/>
@@ -334,7 +349,7 @@ function App({event,copy,gallery}){
      <div className="hero-copy">
        <div className="hero-item mark"><Vinayaka/><p>{c.invocation}</p></div>
        <p className="lede hero-item">{c.intro}</p>
-       <div className="name-line hero-item"><img className="name-flower" src="/art/name-flower-left.webp" alt="" width="320" height="320"/><h1 id="guest-name">{c.name}{c.nameSuffix}</h1><img className="name-flower" src="/art/name-flower-right.webp" alt="" width="320" height="320"/></div>
+       <div className="name-line hero-item"><img className="name-flower" src="/art/name-flower-left.webp" alt="" width="320" height="320"/><h1 id="guest-name" tabIndex={-1}>{c.name}{c.nameSuffix}</h1><img className="name-flower" src="/art/name-flower-right.webp" alt="" width="320" height="320"/></div>
        <LotusDivider/>
        <div className="ribbon hero-item"><img className="ribbon-art" src="/art/ceremony-label.webp" alt=""/><span>{c.title}</span></div>
        <p className="inviting hero-item">{c.invite.map(line=><span key={line}>{line}</span>)}</p>
@@ -383,6 +398,7 @@ function App({event,copy,gallery}){
    </footer>
    </div>
  </main>
+ </>
 }
 const root = createRoot(document.getElementById('root'));
 
