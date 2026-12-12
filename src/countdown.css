@@ -214,7 +214,7 @@
 
 .calendar-options span:first-child { padding-top: 6px; }
 .calendar-options a:hover { filter: brightness(1.06); }
-.calendar-options .count-hinge { inset-inline: 8px; height: 1.5px; box-shadow: 0 1px 1px #3a000388; }
+.calendar-options .count-hinge { inset-inline: -4px; height: 1.5px; box-shadow: 0 1px 1px #3a000388; }
 .calendar-options .count-hinge i { width: 6px; height: 15px; border-radius: 2px; box-shadow: 0 1px 2px #3a000399; }
 .calendar-options a:focus-visible { outline: 2px solid #9a4226; outline-offset: 3px; }
 .calendar-options span { font-size: clamp(16px, 1.5cqi, 20px); font-weight: 600; line-height: 1.25; }
@@ -336,11 +336,12 @@
   text-transform: uppercase;
 }
 
-/* The hinge: a gold rod across the split, held by two gold clips. */
+/* The hinge: a gold rod across the split, held by two gold clips. Each clip is centred on the gold rim (1.6cqi wide),
+   so it straddles the edge like a real clasp: a little over the red, a little past the outer edge. */
 .count-hinge {
   position: absolute;
   z-index: 4;
-  inset-inline: 3.5cqi;
+  inset-inline: -3.1cqi;
   top: 50%;
   height: 1cqi;
   translate: 0 -50%;
