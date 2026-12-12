@@ -20,11 +20,11 @@ import './haldi.css';
 const mobileHeroArt = '/art/ceremony-mobile-peach.webp';
 
 function ScheduleDivider() {
-  return <div className="schedule-divider" aria-hidden="true">
+  return <span className="schedule-divider" aria-hidden="true">
     <svg className="schedule-divider-motif" viewBox="92 0 72 25" fill="none" stroke="currentColor" strokeWidth="1">
       <path d="M94 12.5l7-3 7 3-7 3-7-3Zm54 0 7-3 7 3-7 3-7-3ZM128 2l8 10.5-8 10.5-8-10.5L128 2Zm-9 10.5c-5-11-16-4-9 0-7 4 4 11 9 0Zm18 0c5-11 16-4 9 0 7 4-4 11-9 0Z"/>
     </svg>
-  </div>;
+  </span>;
 }
 function FooterFlowers(){
  return ['left','right'].map(side=><span key={side} className={'lower-botanical flower-botanical side-'+side} aria-hidden="true">
@@ -126,8 +126,12 @@ function HaldiPanel({copy, start}) {
     <p className="haldi-name">{copy.name}</p>
     <time dateTime={start} title={copy.zone} className="haldi-when">
       <span>{haldi.day}</span>
-      <span className="haldi-date"><b>{haldi.dayNumber}</b> {haldi.monthYear}</span>
-      <span>{haldi.morning && <>{haldi.morning}<br/></>}{haldi.clock}</span>
+      <span className="haldi-date">
+        <ScheduleDivider/>
+        <b>{haldi.dayNumber}</b> {haldi.monthYear}
+        <ScheduleDivider/>
+      </span>
+      <span>{haldi.morning && <>{haldi.morning}<br/>{' '}</>}{haldi.clock}</span>
     </time>
     <p className="haldi-place">{copy.venueLabel}<strong>{haldi.venue}</strong></p>
   </section>;
@@ -296,7 +300,7 @@ function Counter({c,start,calendar}) {
 function PageEffects(){
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   const all=document.querySelectorAll('.reveal, .detail-card, .heading-lotus');
+   const all=document.querySelectorAll('.reveal, .detail-card, .heading-lotus, .haldi-when');
    const obs=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.classList.add('seen');obs.unobserve(target)}}),{threshold:.13});
    all.forEach(e=>{
      if(e.matches('.heading-lotus')||e.getBoundingClientRect().top>innerHeight*.88){

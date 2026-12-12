@@ -101,20 +101,26 @@
 .haldi-date {
   position: relative;
   padding: 0 .35em;
-  line-height: 1.16;
+  line-height: 1.35;
 }
-.haldi-date::before, .haldi-date::after {
-  content: "";
+.haldi-date .schedule-divider {
   position: absolute;
   top: 50%;
-  width: .62em;
-  height: 3em;
-  background: url('/art/haldi-divider.svg') center / contain no-repeat;
-  pointer-events: none;
+  left: 0;
+  translate: -50% -50%;
+  rotate: 90deg;
+  width: 4.25em;
+  gap: .14em;
+  color: #fff2c5;
+  --divider-delay: .05s;
 }
-.haldi-date::before { left: 0; translate: -50% -50% }
-.haldi-date::after { right: 0; translate: 50% -50% }
-.haldi-date b { display: block; font: 600 1.8em/1 var(--serif) }
+.haldi-date .schedule-divider:last-child { left: 100%; --divider-delay: .25s }
+.haldi-date .schedule-divider-motif { width: 1.9em; stroke-width: 1.35 }
+.haldi-date b {
+  display: block;
+  font: 600 1.8em/1 var(--serif);
+  margin-bottom: .21em;
+}
 .haldi-place { top: 75%; font-size: clamp(17px, 1.7cqi, 25px) }
 .haldi-place strong { display: block; color: #62172b; font-size: 1.42em; font-weight: 400 }
 .en .haldi h3 { font-family: var(--font-heading) }
@@ -128,11 +134,42 @@
   .haldi-name { top: 37%; font-size: min(12.6cqi, 86px) }
   .en .haldi-name { font-size: min(12.2cqi, 88px) }
   .haldi-when { width: 62%; top: 52%; font-size: min(3.8cqi, 22px) }
-  .haldi-when > :first-child { padding-right: .6em }
-  .haldi-when > :last-child { padding-left: .6em }
   .te .haldi-when { grid-template-columns: 35% 30% 35% }
   .en .haldi-when { font-size: min(3.55cqi, 19px) }
   .haldi-place, .en .haldi-place { top: 69%; font-size: min(4.2cqi, 23px) }
+}
+@media (min-width: 671px) and (max-width: 900px) {
+  .haldi-when > :first-child { padding-right: .6em }
+  .haldi-when > :last-child { padding-left: .6em }
+  .haldi-when { top: 54% }
+}
+@media (max-width: 670px) {
+  .haldi { height: clamp(520px, 148vw, 780px) }
+  .haldi::after { top: auto; height: min(124vw, 695px) }
+  .haldi-girl { width: min(54%, 310px) }
+  .haldi h3 { top: 18% }
+  .haldi-name { top: 29% }
+  .haldi-when, .en .haldi-when {
+    display: flex;
+    flex-direction: column;
+    top: 47%;
+    width: max-content;
+    font-size: clamp(16px, 4.6cqi, 23px);
+    gap: .78em;
+  }
+  .haldi-when > span { padding: 0 }
+  .haldi-when br { display: none }
+  .haldi-date { font-size: 1.13em; white-space: nowrap }
+  .haldi-date b { display: inline; font-size: 1.3em }
+  .haldi-date .schedule-divider {
+    left: 50%;
+    top: -.34em;
+    rotate: none;
+    width: 6.5em;
+    gap: .28em;
+  }
+  .haldi-date .schedule-divider:last-child { left: 50%; top: calc(100% + .34em) }
+  .haldi-place, .en .haldi-place { top: 66%; font-size: clamp(16px, 4.5cqi, 23px) }
 }
 @media (prefers-reduced-motion: no-preference) {
   .haldi-girl { animation: haldi-breathe 4s ease-in-out infinite alternate }

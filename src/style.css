@@ -613,14 +613,14 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 .schedule-divider-motif{width:clamp(36px,min(5.5vw,8.2svh),66px);height:auto}
 @media(prefers-reduced-motion:no-preference){
- .detail-card.armed .schedule-divider::before,
- .detail-card.armed .schedule-divider::after{transform:scaleX(0)}
- .detail-card.armed .schedule-divider-motif{opacity:0;transform:scale(.72)}
- .detail-card.armed.seen .schedule-divider::before,
- .detail-card.armed.seen .schedule-divider::after{
+ :is(.detail-card,.haldi-when).armed .schedule-divider::before,
+ :is(.detail-card,.haldi-when).armed .schedule-divider::after{transform:scaleX(0)}
+ :is(.detail-card,.haldi-when).armed .schedule-divider-motif{opacity:0;transform:scale(.72)}
+ :is(.detail-card,.haldi-when).armed.seen .schedule-divider::before,
+ :is(.detail-card,.haldi-when).armed.seen .schedule-divider::after{
    animation:schedule-divider-line .85s cubic-bezier(.22,1,.36,1) calc(var(--divider-delay) + .1s) both;
  }
- .detail-card.armed.seen .schedule-divider-motif{
+ :is(.detail-card,.haldi-when).armed.seen .schedule-divider-motif{
    animation:schedule-divider-motif .45s ease-out var(--divider-delay) both;
  }
 }

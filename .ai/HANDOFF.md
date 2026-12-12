@@ -1,6 +1,6 @@
 # Handoff
 
-2026-12-13 01:25 +05:30 main 1bb30c8. Completed and verified on GitHub main, including preceding gallery and countdown commits.
-Both cards share public/art/ceremony-arch.svg. The full-width Haldi paper and ceremony relief, shine and bells are in src/haldi.css, src/style.css, src/main.jsx and src/ScheduleWave.jsx.
-npm run build, git diff --check and staged checks passed. Chrome verified matching masks and full artwork coverage at 12 widths in both languages. No physical device tests.
-No implementation steps remain. Leave unused untracked public/art/haldi-buta.svg, haldi-frame.svg and marigold-corner.webp local.
+2026-12-13 01:46 +05:30 main, base b4212bf. Completed the Haldi mobile layout and animated diamond dividers. This commit contains the release changes for GitHub main.
+src/main.jsx and src/style.css reuse ScheduleDivider and the one-time reveal. src/haldi.css enlarges the illustration and stacks the details through 670px. The revised public/art/haldi-divider.svg is superseded by the shared component.
+npm run build and git diff --check passed. Chrome checks covered 14 widths in Telugu and English, one-time animation and reduced motion. No physical phone tests.
+No implementation work remains. Check Git status against origin/main on resume. Untracked haldi-buta.svg, haldi-frame.svg and marigold-corner.webp remain local.
