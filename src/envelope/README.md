@@ -26,11 +26,11 @@ The copy lives in `public/data.json` under `copy.te.envelope` and `copy.en.envel
 
 | State | What the guest sees |
 | --- | --- |
-| `loading` | Plaster background and a "preparing" line (a `role="status"` live region). The envelope is hidden and the button is disabled. Every layer, the Vinayaka art and the web fonts are decoded first, so nothing appears half-drawn. |
+| `loading` | Plaster background and a "preparing" line (a `role="status"` live region). The envelope is hidden and the button is disabled. Every layer is decoded first (with up to 2.5 s for the hint's fonts), so nothing appears half-drawn. Nothing else downloads meanwhile: the page behind mounts on `onReady`, once this state ends. |
 | `ready` | The envelope fades in with idle motion: the tassel sways ±2° about its top, a glint crosses the flap every few seconds, and the hint pulses. The envelope itself stays still: it fills the screen edge to edge, so breathing would crop it or open a gap at the edges (`IDLE.breathe = 1`; any other value brings it back). |
 | `opening` | The master timeline plays. Further taps are ignored. |
 | `opened` | `onDone`; the layer unmounts. |
-| `error` | Artwork failed or took more than 12 seconds. The layer fades at once and the invitation shows. |
+| `error` | Artwork failed or took more than 20 seconds. The layer fades at once and the invitation shows. |
 
 **Reduced motion** shows the same sealed envelope without idle motion. A tap fades the layer in about half a second. If GSAP throws, the layer hands over at once. The invitation is reachable in every case.
 
@@ -63,12 +63,14 @@ Kit layers, per shape:
 
 Shared by every shape: `seal` and `tassel`, each cropped to its visible pixels. The kit's cord is not used: the envelope has no cord.
 
-**Sizes.** The full-size set is the kit's own resolution. The `-sm` set (half size) is used when the sealed envelope needs no more than 55% of the shape's width in device pixels. One visit loads one shape: 0.5–0.7 MB at full size or 75–120 KB at half size, plus the shared seal and tassel.
+**Sizes.** The full-size set is the kit's own resolution. The `-sm` set (half size, seal and tassel included) is used when the sealed envelope needs no more than 55% of the shape's width in device pixels, or on a slow connection (2G/3G, an estimated bandwidth under 2.5 Mb/s, or Data Saver; Chromium browsers report these). One visit loads one shape: 0.5–0.7 MB at full size plus 200 KB for the seal and tassel, or 75–120 KB plus 58 KB at half size.
+
+**Waiting for the page.** The card's fonts and emblem start loading once the envelope is ready; the card's text waits for them (at most 6 s). The hand-over waits for the hero's picture, gold title ribbon and fonts (`pageReady` from `App`, at most 20 s; the guest is reading the full-screen card meanwhile). Both waits usually take no time at all.
 
 **Missing, and how it was handled:**
 
 - **Invitation card:** ivory paper with a light plaster grain, a double gold rule, live text and the static `/envelope/vinayaka.webp` emblem derived from the supplied gold artwork.
-- **Sound:** no audio was supplied, so there is no sound and no mute control. To add sound, play a licensed file from `open()` after the tap, and add a visible mute toggle.
+- **Sound:** `src/useInvitationMusic.js` unlocks Web Audio on the tap (`onOpen`) and starts the music as the layer fades (`onReveal`); the hero has the toggle.
 
 **Rebuilding the layers:** unzip the kit and run, from the project root:
 

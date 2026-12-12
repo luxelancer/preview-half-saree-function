@@ -75,7 +75,7 @@ function draw(paths, duration, delay, finish) {
   return timeline.duration(duration).play();
 }
 
-export default function VinayakaDrawIn({src = '/art/vinayaka-original.png', className = '',
+export default function VinayakaDrawIn({src = '/art/vinayaka-line.webp', className = '',
   duration = 4.5, delay = 0, trigger = true}) {
   const id = 'vinayaka-' + useId().replace(/:/g, '');
   const svg = useRef(null);
@@ -129,7 +129,8 @@ export default function VinayakaDrawIn({src = '/art/vinayaka-original.png', clas
             pathLength="1" strokeDasharray="1 1.5" strokeDashoffset="1.01"/>)}
       </mask>
     </defs>
-    <image href={src} width="1254" height="1254" clipPath={`url(#${id}finished)`}
+    {/* The image is the part of the 1254 px original that the outline can show (tools/bake_web_assets.py). */}
+    <image href={src} x="298" y="62" width="646" height="870" clipPath={`url(#${id}finished)`}
       style={{'--draw-mask': `url(#${id})`}}/>
   </svg>;
 }

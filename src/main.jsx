@@ -1,4 +1,4 @@
-import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
+import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
 import {CalendarDays,AlarmClock,MapPin,ChevronDown,Volume2,VolumeX} from 'lucide-react';
 import useInvitationMusic from './useInvitationMusic.js';
@@ -230,25 +230,9 @@ function Counter({c,start,calendar}) {
     {calendar}
   </section>;
 }
-function App({event,copy,gallery}){
- const [lang,setLang]=useState(()=>{try{return localStorage.getItem('invitation-language')==='en'?'en':'te'}catch{return 'te'}});
- const c=copy[lang];
- const hasHaldi=Boolean(event.haldiStart&&c.haldi);
- // The sealed envelope opens first, unless the link points straight at a section (#ceremony and so on).
- // 'envelope' while it waits and opens, 'handover' while its card dissolves into the hero, then 'done'.
- const [intro,setIntro]=useState(()=>location.hash?'done':'envelope');
- const music=useInvitationMusic();
- const musicLabel=lang==='te'?(music.playing?'సంగీతం ఆపండి':'సంగీతం వినండి'):(music.playing?'Pause music':'Play music');
- const introHandover=useCallback(()=>{window.scrollTo({top:0,behavior:'instant'});setIntro('handover')},[]);
- const introDone=useCallback(()=>{
-   setIntro('done');
-   if(document.activeElement===document.body||!document.activeElement)document.getElementById('guest-name')?.focus({preventScroll:true});
- },[]);
- useEffect(()=>{
-   document.documentElement.classList.toggle('envelope-lock',intro==='envelope');
-   return()=>document.documentElement.classList.remove('envelope-lock');
- },[intro]);
- useEffect(()=>{document.documentElement.lang=lang;document.title=c.page;try{localStorage.setItem('invitation-language',lang)}catch{}},[lang,c.page]);
+// The page's scroll-driven effects. Rendered last, after everything below the hero, so they start once every element
+// they look for exists (see App: the page below the hero mounts once the hero's picture is ready).
+function PageEffects(){
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    const all=document.querySelectorAll('.reveal, .detail-card, .heading-lotus');
@@ -348,26 +332,82 @@ function App({event,copy,gallery}){
      panels.forEach(panel=>{panel.card.classList.remove('is-near');[panel.flood,panel.glow,panel.shine].forEach(el=>el.style.transform='');panel.crest.style.scale='';});
    };
  },[]);
+ return null;
+}
+// Only the hero art layer that the stylesheet shows for this screen is drawn, so only its picture downloads. These are
+// the same media rules as .art-phone and .art-wide in style.css.
+const phoneArtQuery='(max-width:1100px) and (max-aspect-ratio:4/5)';
+const wideArtQuery='(min-width:671px) and (min-aspect-ratio:3/2)';
+function useMedia(query){
+ const subscribe=useCallback(change=>{const list=window.matchMedia(query);list.addEventListener('change',change);return()=>list.removeEventListener('change',change)},[query]);
+ return useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches);
+}
+// Load and decode a picture once; later calls share the same promise.
+const pictures=new Map();
+function preload(src){
+ if(!pictures.has(src)){
+   const image=new Image();
+   image.fetchPriority='high';
+   image.src=src;
+   pictures.set(src,image.decode().catch(()=>{}));
+ }
+ return pictures.get(src);
+}
+function App({event,copy,gallery}){
+ const [lang,setLang]=useState(()=>{try{return localStorage.getItem('invitation-language')==='en'?'en':'te'}catch{return 'te'}});
+ const c=copy[lang];
+ const hasHaldi=Boolean(event.haldiStart&&c.haldi);
+ // The sealed envelope opens first, unless the link points straight at a section (#ceremony and so on).
+ // 'envelope' while it waits and opens, 'handover' while its card dissolves into the hero, then 'done'.
+ const [intro,setIntro]=useState(()=>location.hash?'done':'envelope');
+ // The page mounts once the envelope's artwork is ready (or has failed), so on a slow connection the envelope gets the
+ // whole connection first; the page then loads behind the sealed envelope while the guest looks at it and taps.
+ const [pageOn,setPageOn]=useState(()=>!!location.hash);
+ const phoneArt=useMedia(phoneArtQuery);
+ const wideArt=useMedia(wideArtQuery);
+ // What the hand-over to the page waits for (at most 20 seconds, see the envelope's timeline): the hero picture for
+ // this screen, its gold title ribbon and the fonts. The hero picture is requested first, at high priority, the
+ // moment the envelope is ready and before the page mounts, so nothing else gets ahead of it.
+ const heroArt=phoneArt?mobileHeroArt:'/art/ceremony.webp';
+ const pageReady=useCallback(()=>Promise.all([preload(heroArt),preload('/art/ceremony-label.webp'),document.fonts?.ready]),[heroArt]);
+ const showPage=useCallback(()=>{preload(heroArt);setPageOn(true)},[heroArt]);
+ // Below the hero, the page (event panels, countdown, gallery, family) mounts once the hero's pictures are ready, or
+ // when the opening ends, so on a slow connection the hero loads first. A link to a section shows it all at once.
+ const [restOn,setRestOn]=useState(()=>!!location.hash);
+ useEffect(()=>{
+   if(!pageOn||restOn)return;
+   let live=true;
+   pageReady().then(()=>{if(live)setRestOn(true)});
+   return()=>{live=false};
+ },[pageOn,restOn,pageReady]);
+ useEffect(()=>{if(intro==='done')setRestOn(true)},[intro]);
+ const music=useInvitationMusic();
+ const musicLabel=lang==='te'?(music.playing?'సంగీతం ఆపండి':'సంగీతం వినండి'):(music.playing?'Pause music':'Play music');
+ const introHandover=useCallback(()=>{window.scrollTo({top:0,behavior:'instant'});setIntro('handover')},[]);
+ const introDone=useCallback(()=>{
+   setIntro('done');
+   if(document.activeElement===document.body||!document.activeElement)document.getElementById('guest-name')?.focus({preventScroll:true});
+ },[]);
+ useEffect(()=>{
+   document.documentElement.classList.toggle('envelope-lock',intro==='envelope');
+   return()=>document.documentElement.classList.remove('envelope-lock');
+ },[intro]);
+ useEffect(()=>{document.documentElement.lang=lang;document.title=c.page;try{localStorage.setItem('invitation-language',lang)}catch{}},[lang,c.page]);
  const map=event.mapsPin||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.mapsSearch);
  return <>
- {intro!=='done'&&<EnvelopeIntro c={c} copy={copy} lang={lang} onOpen={music.prepare} onReveal={music.play} onHandover={introHandover} onDone={introDone}/>}
+ {intro!=='done'&&<EnvelopeIntro c={c} copy={copy} lang={lang} onReady={showPage} pageReady={pageReady} onOpen={music.prepare} onReveal={music.play} onHandover={introHandover} onDone={introDone}/>}
  {intro==='done'&&<Akshinthalu/>}
- <main className={'invitation '+lang+(intro==='envelope'?' envelope-waiting':'')} inert={intro==='envelope'}>
-   <meta name="description" content={event.description}/>
-   <meta property="og:title" content={event.summary}/>
-   <meta property="og:description" content={event.description}/>
-   <meta property="og:type" content="website"/>
-   <meta property="og:image" content={new URL('/art/share.webp', document.baseURI).href}/>
+ {pageOn&&<main className={'invitation '+lang+(intro==='envelope'?' envelope-waiting':'')} inert={intro==='envelope'}>
    <section className="hero" aria-labelledby="guest-name">
      <picture className="art"><source media="(max-width: 1100px) and (max-aspect-ratio: 4/5)" srcSet={mobileHeroArt}/><img src="/art/ceremony.webp" alt="" fetchPriority="high" width="1536" height="1024"/></picture>
-     <div className="art art-wide" aria-hidden="true">
+     {wideArt&&<div className="art art-wide" aria-hidden="true">
        {[['left',0,793],['plaster-left',793,241],['jasmine',1034,55],['plaster-right',1089,151],['right',1240,296]].map(([part,x,width])=>
          <svg key={part} viewBox={x+' 0 '+width+' 1024'} preserveAspectRatio="none" focusable="false">
            <image href="/art/ceremony.webp" width="1536" height="1024"/>
          </svg>
        )}
-     </div>
-     <div className="art art-phone" aria-hidden="true">
+     </div>}
+     {phoneArt&&<div className="art art-phone" aria-hidden="true">
        {[['canopy',0,185],['plaster',185,490],['floor',675,600]].map(([part,y,height])=>
          <svg key={part} viewBox={'0 '+y+' 850 '+height} preserveAspectRatio="none" focusable="false">
            <defs><image id={'phone-art-'+part} href={mobileHeroArt} width="850" height="1275"/></defs>
@@ -380,7 +420,7 @@ function App({event,copy,gallery}){
            )}
          </svg>
        )}
-     </div>
+     </div>}
      <div className="hero-light" aria-hidden="true"/><HeroBotanicals/>
      <div className="language" role="group" aria-label={lang==='te'?'భాష మరియు సంగీతం':'Language and music'}>
        <button type="button" lang="te" aria-label="తెలుగు" aria-pressed={lang==='te'} onClick={()=>setLang('te')}>తె</button>
@@ -399,7 +439,7 @@ function App({event,copy,gallery}){
      </div>
      <a className="scroll-link" href="#ceremony" aria-label={c.scroll}><ScrollSeal/><ChevronDown className="seal-chevron" size={22} strokeWidth={2}/></a>
    </section>
-   <div className="plaster-flow">
+   {restOn&&<div className="plaster-flow">
     <div className="plaster-background" aria-hidden="true"/>
    <section className="details" id="ceremony" aria-labelledby="ceremony-title">
      <img className="earth-corner earth-corner-left" src="/art/earth-corner.webp" alt=""/>
@@ -441,8 +481,9 @@ function App({event,copy,gallery}){
      </div>
      <FamilyPortrait alt={lang === 'te' ? `${c.name} తన కుటుంబంతో` : `${c.name} with her family`}/>
    </footer>
-   </div>
- </main>
+   <PageEffects/>
+   </div>}
+ </main>}
  </>
 }
 const root = createRoot(document.getElementById('root'));

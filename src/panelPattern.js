@@ -11,8 +11,6 @@
 // Of the positions that fit, the one nearest the middle of the empty centre is used.
 import {PATTERNS} from './panelPatternShapes.js';
 
-export {PATTERNS};
-
 // How far a picture may be stretched to fit a panel whose shape falls between two pictures. Past this the picture is
 // cropped instead (evenly from both sides), so the birds and flowers never look squashed.
 const MAX_STRETCH = 1.08;
@@ -21,7 +19,7 @@ const BRUSH = .015;        // text may brush the carving's edge by up to 1.5% of
 const ROOM_STEP = 6;       // px
 const SHIFT_STEP = 3;      // px
 
-export function pickPattern(aspect) {
+function pickPattern(aspect) {
   let best = PATTERNS[0];
   for (const pattern of PATTERNS)
     if (Math.abs(Math.log(pattern.aspect / aspect)) < Math.abs(Math.log(best.aspect / aspect))) best = pattern;
@@ -30,7 +28,7 @@ export function pickPattern(aspect) {
 
 // Size a picture of shape `aspect` to cover a box of w × h: stretched up to MAX_STRETCH towards the box's shape, then
 // scaled to cover it. Returns the drawn width and height.
-export function coverSize(aspect, w, h) {
+function coverSize(aspect, w, h) {
   const box = w / h;
   const stretch = Math.min(MAX_STRETCH, Math.max(1 / MAX_STRETCH, box / aspect));
   const drawn = aspect * stretch;

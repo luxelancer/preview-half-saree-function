@@ -30,13 +30,12 @@ h1{font-size:clamp(74px,9.4vw,151px);line-height:1.02;font-weight:700;color:#7e1
   width:min(92%,820px);
   aspect-ratio:6048/4024;
   margin:calc(-1 * clamp(12px,2vw,28px)) auto 0;
-  -webkit-mask:url('/art/family-brush.png') center / 100% 100% no-repeat;
-  mask:url('/art/family-brush.png') center / 100% 100% no-repeat;
+  -webkit-mask:url('/art/family-brush.webp') center / 100% 100% no-repeat;
+  mask:url('/art/family-brush.webp') center / 100% 100% no-repeat;
 }
 .family-portrait picture{
   display:block;
   height:100%;
-  background:url('/art/family-portrait.webp') center / cover no-repeat;
 }
 .family-portrait img{display:block;width:100%;height:100%;object-fit:cover}
 @media(prefers-reduced-motion:no-preference){
@@ -413,7 +412,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
    panel keeps its own yellow or red. While the panel scrolls past a soft light drifts across it and a band of light
    glints along the raised carving (panel-glint-<shape>.webp). panelPattern.js picks the shape closest to the panel's,
    sets data-pattern, --pattern-size and --pattern-at, and moves the details onto the pattern's empty centre
-   (--content-shift). Without script the 16:9 shape covers the panel. */
+   (--content-shift). */
 /* One carved surface per panel, edge to edge with its neighbours: the lotus border covers the line where they meet.
    The carving keeps out of the border's and bells' way, so the three never run together: it fades in smoothly below
    the border's lotus drops and fades out again above the next border, and it softens to a fifth behind the bells
@@ -488,7 +487,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 @keyframes flood-ripple{to{translate:-50% 0}}
 .details .detail-card-haldi{--flood-edge:#b9780f;--flood-deep:#9c600b}
 .details .detail-card-ceremony{--flood-edge:#5e0912;--flood-deep:#3a050c}
-.details .detail-card{--pattern:url('/art/panel-pattern-16x9.webp');--glint:url('/art/panel-glint-16x9.webp')}
+/* No picture until panelPattern.js has picked the shape for the panel, so only that one downloads. */
+.details .detail-card{--pattern:none;--glint:linear-gradient(transparent,transparent)}
 .details .detail-card[data-pattern=wide]{--pattern:url('/art/panel-pattern-wide.webp');--glint:url('/art/panel-glint-wide.webp')}
 .details .detail-card[data-pattern="4x3"]{--pattern:url('/art/panel-pattern-4x3.webp');--glint:url('/art/panel-glint-4x3.webp')}
 .details .detail-card[data-pattern="3x4"]{--pattern:url('/art/panel-pattern-3x4.webp');--glint:url('/art/panel-glint-3x4.webp')}

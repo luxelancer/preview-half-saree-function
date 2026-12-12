@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ART = 'public/art/'
+SOURCE = 'source-art/'
 
 def overlay(base_hex, strength, out):
     grain = np.asarray(Image.open(ART + 'plaster-grain.webp').convert('RGB')).astype(np.float64) / 255
@@ -24,7 +25,7 @@ overlay('#eac8a9', .38, 'plaster-wall-phone.webp')  # phones showing the peach h
 
 # Blur in premultiplied alpha so the soft edge does not darken. 2.2 px at the 553 px source is about 1.4 px on wide
 # screens and .4 px on phones, close to the 1.2 px and .62 px the live filters used.
-branch = np.asarray(Image.open(ART + 'mango-branch.webp').convert('RGBA')).astype(np.float64) / 255
+branch = np.asarray(Image.open(SOURCE + 'mango-branch.webp').convert('RGBA')).astype(np.float64) / 255
 alpha = branch[..., 3:]
 premul = np.concatenate([branch[..., :3] * alpha, alpha], axis=-1)
 blurred = np.stack([np.asarray(Image.fromarray(np.round(premul[..., i] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.2))).astype(np.float64) / 255 for i in range(4)], axis=-1)

@@ -8,9 +8,9 @@ This is a bilingual Telugu and English static Pattu Voni invitation. Guests can 
 
 | Location | Role |
 | --- | --- |
-| `index.html`, `src/main.jsx` | HTML shell and React 19 entry point. Fetches `/data.json`, prepares copy, and renders the invitation. |
+| `index.html`, `src/main.jsx` | HTML shell and React 19 entry point. Fetches `/data.json`, prepares copy, and renders the invitation. The page mounts in stages behind the envelope (envelope artwork, then the hero, then everything below it); `PageEffects` holds the scroll effects. |
 | `src/english.css` | English typography tokens and local Fontsource WOFF2 faces for Marcellus, Tangerine and Lora. Licenses live in `public/font-licenses`. Keep Telugu styles separate. |
-| `src/useInvitationMusic.js`, `public/invitation-music.mp3` | The opening tap prepares Web Audio. The envelope stage fade starts continuous music that the hero control can pause and resume. Direct section links require manual play. |
+| `src/useInvitationMusic.js`, `public/invitation-music.mp3` | The opening tap prepares Web Audio (and, on fast connections, starts the download at low priority). The envelope stage fade starts continuous music that the hero control can pause and resume. Direct section links require manual play. |
 | `public/data.json`, `src/event.js` | Content for both languages, event data, and gallery metadata. Formats schedules via `Intl` (Telugu day parts come from a local table), supplies countdown values, and builds the calendar entries, `.ics` text and Google Calendar links. |
 | `src/ScheduleWave.jsx`, `src/style.css`, `src/countdown.css`, `tools/bake_lotus_border.py` | The gold lotus border between the event sections (`public/art/lotus-border.webp`, a seamless tile cut by the tool) with the floral pearl ornament (`public/art/floral-pearls-*.webp`) and the temple bells, bell motion, responsive layout, and countdown styles. |
 | `src/Akshinthalu.jsx`, `src/akshinthalu.css` | Falling akshinthalu and click or tap spills that start after the envelope closes or on direct section links. |
@@ -18,10 +18,11 @@ This is a bilingual Telugu and English static Pattu Voni invitation. Guests can 
 | `src/EditorialGallery.jsx`, `src/gallery.css`, `vite.config.js` | Gallery, dialog viewer, and build-time Telugu gallery fallback for browsers without JavaScript. `vite.config.js` also writes `invitation-te.ics` and `invitation-en.ics` at build time and serves them in development. |
 | `src/envelope/` (`EnvelopeIntro.jsx`, `timeline.js`, `envelope.css`, `formats.js`), `public/envelope/`, `tools/envelope_kit.py` | Opening envelope over the page: GSAP master timeline, the envelope in eight shapes (one picked per screen) in full and half sizes, and the script that rebuilds the layers and `formats.js` from the envelope kit. See `src/envelope/README.md`. |
 | `public/art/`, `public/gallery/` | Local invitation art and photo assets. Paths are served from the site root. |
+| `source-art/`, `tools/bake_web_assets.py`, `tools/bake_textures.py` | Full-size originals that are never deployed (the family portrait, the Vinayaka drawing, the portrait masks, the countdown artwork, the music, the mango branch) and the tools that make the web-sized files in `public/` from them. |
 
 ## Conventions and integrations
 
 - Use an ISO date/time with an explicit offset and a matching IANA zone. Keep event data in the source JSON and both languages consistent. The Maps pin is an outbound link. No signing keys, API credentials, or database migrations are required by the checked-in app.
 - Preserve the invitation's established visual theme. Fit borders, portraits, and decorations to the screen, keep faces visible, and honor reduced-motion preferences. Keep approved layouts and unrelated sections intact for targeted changes.
-- Vite 7 builds `dist/` for static hosting. Deployment configuration exists in `vercel.json` and `.openai/hosting.json`. The active production host, deployment workflow, and deployed revision were outside the repository assessment.
+- Vite 7 builds `dist/` for static hosting. Deployment configuration exists in `vercel.json` (region, security headers, caching, calendar file type) and `.openai/hosting.json`. The active production host, deployment workflow, and deployed revision were outside the repository assessment.
 - The [README](../README.md) documents setup, content edits, and static publishing. Vite adds the bilingual welcome copy from `data.json` and the landscape share image to the static HTML for link previews. Use the [handoff](HANDOFF.md) for local work that may be newer than Git HEAD.

@@ -36,6 +36,16 @@ export function idleTimeline(parts) {
   return tl;
 }
 
+// Hold the timeline at this point until `ready()` settles, for at most `limit` seconds, so nothing is shown before it
+// has loaded on a slow connection. Usually it has already settled and the timeline does not stop at all. When the
+// timeline is not playing (it is being sought), this does nothing.
+function hold(tl, ready, limit) {
+  const promise = ready?.();
+  if (!promise || tl.paused()) return;
+  tl.pause();
+  Promise.race([promise, new Promise(resolve => setTimeout(resolve, limit * 1000))]).then(() => tl.play());
+}
+
 // The master opening timeline. The envelope fills the screen throughout. `geo()` returns the current geometry (see
 // EnvelopeIntro measure()); positions are read when each phase starts, so a resize before or during the opening still
 // lands everything correctly. `parts` are DOM elements; `hooks.handover` fires when the card starts to become the page.
@@ -76,11 +86,13 @@ export function openingTimeline(parts, geo, hooks = {}, t = TIMING) {
   tl.to(fading, {opacity: 0, duration: t.forward.dur * .55, ease: 'power1.out'}, t.forward.at)
     .set(card, {zIndex: 8}, t.forward.at + t.forward.dur * .55)
     .to(card, {x: 0, y: 0, scale: 1, duration: t.forward.dur, ease: t.forward.ease}, t.forward.at)
+    .call(() => hold(tl, hooks.cardReady, hooks.cardWait), null, t.text.at - .01)
     .fromTo(cardLines, {opacity: 0, y: 8}, {opacity: 1, y: 0, duration: t.text.dur, stagger: t.text.stagger, ease: t.text.ease}, t.text.at);
 
   // 6. Hand-over: the card's lines fade, the card swells very slightly about its centre and the whole layer fades,
-  // uncovering the hero, whose own entrance starts at the same moment.
-  tl.call(() => hooks.handover?.(), null, t.handover.at)
+  // uncovering the hero, whose own entrance starts at the same moment. It waits for the hero picture first.
+  tl.call(() => hold(tl, hooks.pageReady, hooks.pageWait), null, t.handover.at - .01)
+    .call(() => hooks.handover?.(), null, t.handover.at)
     .to(cardLines, {opacity: 0, duration: t.handover.dur * .4, ease: 'power1.out'}, t.handover.at)
     .to(card, {x: () => -geo().W * .02, y: () => -geo().H * .02, scale: 1.04, duration: t.handover.dur, ease: t.handover.ease}, t.handover.at)
     .to(stage, {opacity: 0, duration: t.handover.dur * .7, ease: 'power1.inOut', onStart: hooks.reveal}, t.handover.at + t.handover.dur * .3);
@@ -91,7 +103,8 @@ export function openingTimeline(parts, geo, hooks = {}, t = TIMING) {
 // already in place underneath, shows through.
 export function gentleTimeline(parts, hooks = {}) {
   const {stage} = parts;
-  return gsap.timeline({paused: true})
-    .call(() => hooks.handover?.(), null, 0)
-    .to(stage, {opacity: 0, duration: .55, ease: 'power1.inOut', onStart: hooks.reveal}, 0);
+  const tl = gsap.timeline({paused: true});
+  return tl.call(() => hold(tl, hooks.pageReady, hooks.pageWait), null, 0)
+    .call(() => hooks.handover?.(), null, .01)
+    .to(stage, {opacity: 0, duration: .55, ease: 'power1.inOut', onStart: hooks.reveal}, .01);
 }

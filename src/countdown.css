@@ -8,25 +8,17 @@
   margin: clamp(32px, 4vw, 58px) calc(-1 * var(--details-gutter)) 0;
 }
 
-/* Crop the ornaments from the supplied artwork while rendering the text and cards live. */
+/* The lehenga emblem, cropped from the supplied countdown artwork (tools/bake_web_assets.py); the text and cards
+   are rendered live. */
 .count-art {
   display: block;
-  aspect-ratio: var(--crop-width) / var(--crop-height);
-  background-image: url('/art/countdown-reference.webp');
-  background-size: calc(1448 / var(--crop-width) * 100%) calc(1086 / var(--crop-height) * 100%);
-  background-position:
-    calc(var(--crop-x) / (1448 - var(--crop-width)) * 100%)
-    calc(var(--crop-y) / (1086 - var(--crop-height)) * 100%);
-  background-repeat: no-repeat;
+  aspect-ratio: 552 / 211;
+  background: url('/art/countdown-emblem.webp') center / 100% 100% no-repeat;
   mix-blend-mode: darken;
   pointer-events: none;
 }
 
 .count-emblem {
-  --crop-x: 448;
-  --crop-y: 66;
-  --crop-width: 552;
-  --crop-height: 211;
   width: clamp(120px, 34cqi, 470px);
   margin-top: clamp(10px, 1.8cqi, 26px);
   mask-image:

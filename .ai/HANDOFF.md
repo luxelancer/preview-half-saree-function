@@ -1,12 +1,58 @@
 # Handoff
 
-- Updated 2026-12-12 18:39 IST
-- Completed locally on main at 1756f4f. The local portrait pillar adjustment and akshinthalu implementation are included in the working tree.
+- Updated 2026-12-12 20:07 IST (UTC+05:30)
+- Branch `main`, based on `4516694` (Codex's akshinthalu commit). This snapshot covers the commit that follows it.
+- Status: completed. Ready for client handoff once the owner applies the two manual steps under "Before going live".
 
-## Implementation
+## Objective
 
-Removed the Haldi floating particles and hero rose-petal layer, including their unused CSS and component. Akshinthalu mounts when the envelope and card fade finishes, or immediately for direct section links. The falling grains and click or tap spills respect reduced motion.
+Audit Codex's six commits, then make the invitation fast and smooth on every device and network, remove unused files and code, and make it ready for a secure client handoff.
 
-## Verification
+## What changed
 
-The production build and git diff --check passed. Chrome at 1440px and 390px confirmed the particle layer is absent on the sealed envelope, card and handover, and that the falling grains and click spills start on the hero. Direct section navigation and reduced motion also passed. No pending implementation steps.
+- **Loading order.** The envelope's artwork loads alone; the page mounts on `onReady`. The hero picture is then requested first at high priority, and everything below the hero mounts once the hero's pictures are ready (or when the opening ends). The opening waits, with caps, for the card's fonts and emblem (6 s) and for the hero (20 s). The envelope's timeout is 20 s, and the hint's fonts get at most 2.5 s.
+- **Slow connections.** 2G/3G, under 2.5 Mb/s or Data Saver get the `-sm` envelope set, now including `seal-sm` and `tassel-sm`. The music downloads at the hand-over instead of at the tap (at low priority either way).
+- **Downloads.**
+  - Only the hero layer and the panel pattern for the current screen are drawn, so only they download.
+  - The portrait's 17 MB original is out of `srcset`. It now uses a 2560 px WebP, and the 1920 px WebP is 40% smaller at the same fidelity.
+  - A duplicate portrait CSS background (which made the portrait load eagerly) was removed.
+  - The Vinayaka is a 480 px crop (113 KB) instead of a 1.4 MB PNG.
+  - The masks are WebP, the countdown emblem is its own 19 KB crop (not the 231 KB mock-up), and the music is 128 kb/s (1.7 MB).
+  - The envelope card's emblem waits for the envelope.
+  - `will-change` on the card halves the opening's drawing work, with identical sharpness.
+- **Removed.**
+  - Seven unused images in `public/art` (old gold wave, zari hem, gold trim, two schedule portraits, jasmine garland, brass Vinayaka) and `share.webp`.
+  - The duplicate in-app meta tags, the `@fontsource/allura` dependency, and the exports of panelPattern's helpers.
+  - The originals, which moved to `source-art/` (not deployed); `tools/bake_web_assets.py` rebuilds the web files from them.
+- **Security.** `vercel.json`: CSP (`default-src 'self'`, no inline or third-party scripts), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP and HSTS; immutable caching for `/assets`, one day plus stale-while-revalidate for art, envelope, gallery and music.
+
+## Verification (commands run)
+
+- Ran `npm run build`, `git diff --check`, and ESLint (ad hoc config; the repository has none): clean.
+- Network runs: HTTP/2, compressed, `vercel.json` headers, cache disabled.
+
+  | Network | Envelope ready | Tap to page | Before (Codex's version) |
+  | --- | --- | --- | --- |
+  | Wi‑Fi | 0.5–0.7 s | 5.5 s | |
+  | 4G | 1.5 s | 5.3 s | 3.1–3.9 s |
+  | Fast 3G | 3.0 s | 6.4 s | failed at 13–14 s |
+  | Slow 3G | 9.9 s | 17.5 s | failed at 16–17 s |
+
+  The hero picture was always loaded by the hand-over.
+- Per visit: phone 5.49 → 3.35 MB, laptop 7.21 → 5.04 MB, phone held sideways about 17.9 → 0.64 MB for the portrait. Built site 40 → 18 MB.
+- Frames, CPU throttled:
+  - Phones at 4× and 6×: 16.7 ms median while sealed, opening and scrolling (per section).
+  - Opening slow frames at 4×: 14 → 1.
+  - Laptop at 2× in software rendering: slow opening frames 32 → 6 (the same as Codex's version while sealed; the test machine has no GPU).
+- `final10.py` (5 sizes × 2 motion settings): no overflow, hidden text or errors. `axe10.py`: none. Envelope behaviour (keyboard, triple tap, reduced motion, failed artwork in 0.7–0.9 s, deep link, loading): pass.
+- The full flow under the real CSP produced no violations or console errors.
+- Secrets in the tree and history: none. Committed env files: none. Photo metadata and GPS: none. `npm audit`: 0 vulnerabilities.
+
+## Before going live (owner)
+
+1. The GitHub repository `luxelancer/preview-half-saree-function` is public, so the family's photos (including `source-art/family-portrait-original.jpg`) and the source are visible to anyone. Make it private in GitHub settings if that is not intended; the history keeps every photo that was ever committed.
+2. Push `main` and confirm on the Vercel deployment that the new headers are served (`curl -I` on the site).
+
+## Next action
+
+None pending. On the next change, follow AGENTS.md.

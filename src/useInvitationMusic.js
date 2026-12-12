@@ -1,5 +1,14 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 
+// On a slow connection (2G/3G, under 2.5 Mb/s or Data Saver) the music waits for the hand-over to the page before it
+// downloads, so it never competes with the pictures the guest is about to see.
+const slowConnection = () => {
+  const connection = navigator.connection;
+  if (!connection) return false;
+  return connection.saveData || /(^|-)(2g|3g)$/.test(connection.effectiveType || '') ||
+    (connection.downlink > 0 && connection.downlink < 2.5);
+};
+
 export default function useInvitationMusic() {
   const player = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -34,15 +43,18 @@ export default function useInvitationMusic() {
       release();
       setPlaying(false);
     };
-    current.ready = Promise.all([
-      context.resume(),
-      fetch('/invitation-music.mp3', {signal: request.signal})
+    const resumed = context.resume();
+    // Low priority: the music must never hold up the pictures the guest is about to see.
+    current.download = () => current.ready ??= Promise.all([
+      resumed,
+      fetch('/invitation-music.mp3', {signal: request.signal, priority: 'low'})
         .then(response => {
           if (!response.ok) throw new Error('Music unavailable');
           return response.arrayBuffer();
         })
         .then(data => context.decodeAudioData(data))
     ]).then(([, buffer]) => buffer).catch(current.finish);
+    if (!slowConnection()) current.download();
     return current;
   }, [release]);
 
@@ -58,7 +70,7 @@ export default function useInvitationMusic() {
       gain.gain.setTargetAtTime(.45, context.currentTime, .15);
       return;
     }
-    const buffer = await current.ready;
+    const buffer = await current.download();
     if (player.current !== current || !current.active || current.started) return;
     const source = context.createBufferSource();
     source.buffer = buffer;

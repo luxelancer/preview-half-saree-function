@@ -28,7 +28,7 @@ export default function FamilyPortrait({alt}) {
       const depth = 100 * (1.15 * progress + 2.05 * progress ** 2);
       const lift = height * .26 * (1 - progress ** 2);
       if (progress === 1) element.style.removeProperty('--sweep');
-      else element.style.setProperty('--sweep', `url('/art/family-sweep.png') 50% calc(50% - ${lift}px) / ${width}% ${depth}% no-repeat`);
+      else element.style.setProperty('--sweep', `url('/art/family-sweep.webp') 50% calc(50% - ${lift}px) / ${width}% ${depth}% no-repeat`);
       if (progress !== target) schedule();
       else previous = 0;
     }
@@ -63,10 +63,11 @@ export default function FamilyPortrait({alt}) {
 
   return <div ref={frame} className="family-portrait">
     <picture>
-      <img src="/art/family-portrait.webp"
-        srcSet="/art/family-portrait.webp 1920w, /art/family-portrait-original.jpg 6048w"
-        sizes="min(92vw, 820px)"
-        alt={alt} width="6048" height="4024" decoding="async" loading="lazy"/>
+      {/* loading, sizes and srcSet come before src: React sets attributes in this order, and the browser would start
+          fetching src before it knew a better size existed. */}
+      <img loading="lazy" decoding="async" sizes="min(92vw, 820px)"
+        srcSet="/art/family-portrait.webp 1920w, /art/family-portrait-2560.webp 2560w"
+        src="/art/family-portrait.webp" alt={alt} width="1920" height="1277"/>
     </picture>
   </div>;
 }

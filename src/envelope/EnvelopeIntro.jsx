@@ -8,7 +8,21 @@ import {ART, FORMATS} from './formats.js';
 // tools/envelope_kit.py): wide L1-L4, phone P1-P2 and tablet T1-T2. The shape closest to the screen's proportions is
 // used. Each shape has its own artwork (inside back, front pocket, the flap's two faces) and its own measurements for
 // the flap, seal and tassel, all in that shape's envelope pixels.
-const LOAD_TIMEOUT = 12000;
+const LOAD_TIMEOUT = 20000;     // past this the envelope gives way and the invitation shows on its own
+const FONT_WAIT = 2500;         // the sealed envelope waits this long at most for the hint's fonts
+const CARD_WAIT = 6;            // seconds the card's text waits at most for its fonts and emblem
+const PAGE_WAIT = 20;           // seconds the hand-over waits at most for the hero's pictures (the guest reads the card meanwhile)
+
+// Slow connections (and Data Saver) get the half-size artwork, so the envelope appears quickly anyway: a 2G or 3G
+// connection, or an estimated bandwidth under 2.5 Mb/s. navigator.connection is only reported by Chromium browsers;
+// elsewhere the screen size alone decides.
+const slowConnection = () => {
+  const connection = navigator.connection;
+  if (!connection) return false;
+  return connection.saveData || /(^|-)(2g|3g)$/.test(connection.effectiveType || '') ||
+    (connection.downlink > 0 && connection.downlink < 2.5);
+};
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const CARD_EMBLEM = '/envelope/vinayaka.webp';
 const CARD_IN_POCKET = .8;   // the card's size inside the envelope, as a share of the screen
 
@@ -49,12 +63,13 @@ function load(src) {
   return image.decode();
 }
 
-export default function EnvelopeIntro({c, copy, lang, onOpen, onReveal, onHandover, onDone}) {
+export default function EnvelopeIntro({c, copy, lang, onReady, pageReady, onOpen, onReveal, onHandover, onDone}) {
   const stage = useRef(null);
   const geo = useRef(null);
   const timeline = useRef(null);
   const idle = useRef(null);
   const busy = useRef(false);
+  const cardReady = useRef(null);   // fonts and emblem for the card's text, started once the envelope is ready
   const shape = useRef(null);
   const [state, setState] = useState('loading');   // loading → ready → opening → opened, or error
   const [format, setFormat] = useState(null);      // the envelope shape in use (see pickFormat)
@@ -80,24 +95,32 @@ export default function EnvelopeIntro({c, copy, lang, onOpen, onReveal, onHandov
     return () => window.removeEventListener('resize', onResize);
   }, [layout]);
 
-  // For the shape in use, pick the artwork size for this screen, then load and decode every layer (and the card's
-  // fonts) before anything is shown, so the envelope never appears half-drawn. Turning a phone or resizing a window
-  // to another shape loads that shape's artwork the same way.
+  // For the shape in use, pick the artwork size for this screen and connection, then load and decode every layer
+  // before anything is shown, so the envelope never appears half-drawn. Nothing else downloads meanwhile: the page
+  // behind mounts only once this is done (onReady). The hint's fonts get a short wait so its text does not change
+  // face; the card's fonts and emblem load next, while the guest looks at the sealed envelope. Turning a phone or
+  // resizing a window to another shape loads that shape's artwork the same way.
   useEffect(() => {
     if (!format) return;
-    const suffix = geo.current.W * (window.devicePixelRatio || 1) <= format.width * .55 ? '-sm' : '';
+    const small = slowConnection() || geo.current.W * (window.devicePixelRatio || 1) <= format.width * .55;
+    const suffix = small ? '-sm' : '';
     setSize(suffix);
     setState('loading');
     let cancelled = false;
     const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Envelope artwork timed out')), LOAD_TIMEOUT));
-    const fonts = document.fonts?.ready ?? Promise.resolve();
+    const fonts = Promise.race([document.fonts?.ready, delay(FONT_WAIT)]);
     const files = [...['back', 'pocket', 'flap', 'flap-in'].map(layer => `/envelope/${format.id}-${layer}${suffix}.webp`),
-      '/envelope/seal.webp', '/envelope/tassel.webp', CARD_EMBLEM];
+      `/envelope/seal${suffix}.webp`, `/envelope/tassel${suffix}.webp`];
     Promise.race([Promise.all([...files.map(load), fonts]), timeout])
-      .then(() => !cancelled && setState('ready'))
-      .catch(error => { if (!cancelled) { console.warn(error); setState('error'); } });
+      .then(() => {
+        if (cancelled) return;
+        cardReady.current ??= Promise.all([load(CARD_EMBLEM), document.fonts?.ready]).catch(() => {});
+        setState('ready');
+      })
+      .catch(error => { if (!cancelled) { console.warn(error); setState('error'); } })
+      .finally(() => { if (!cancelled) onReady?.(); });
     return () => { cancelled = true; };
-  }, [format]);
+  }, [format, onReady]);
 
   // Ready: fade the envelope in and start the idle motion. Everything GSAP creates here is reverted on unmount.
   useEffect(() => {
@@ -129,7 +152,8 @@ export default function EnvelopeIntro({c, copy, lang, onOpen, onReveal, onHandov
     setState('opening');
     idle.current?.kill();
     // From the hand-over on, the fading layer lets taps and scrolling through to the page.
-    const hooks = {reveal: onReveal, handover: () => { stage.current.style.pointerEvents = 'none'; onHandover(); }};
+    const hooks = {reveal: onReveal, handover: () => { stage.current.style.pointerEvents = 'none'; onHandover(); },
+      cardReady: () => cardReady.current, cardWait: CARD_WAIT, pageReady, pageWait: PAGE_WAIT};
     try {
       const tl = reduceMotion()
         ? gentleTimeline({stage: stage.current}, hooks)
@@ -162,7 +186,7 @@ export default function EnvelopeIntro({c, copy, lang, onOpen, onReveal, onHandov
       <img className="env-back env-fade" src={art('back')} alt=""/>
       <div className="env-card">
         <div className="card-content">
-          <div className="card-line card-symbol"><img src={CARD_EMBLEM} alt="" width="258" height="348"/><p>{c.invocation}</p></div>
+          <div className="card-line card-symbol"><img src={state === 'loading' ? undefined : CARD_EMBLEM} alt="" width="258" height="348"/><p>{c.invocation}</p></div>
           <p className="card-line card-heading">{c.pageTitle || c.title}</p>
           <p className="card-line card-name">{c.name}</p>
           <p className="card-line card-date">{c.day}, {c.date}</p>
@@ -183,9 +207,9 @@ export default function EnvelopeIntro({c, copy, lang, onOpen, onReveal, onHandov
         </div>
       </div>
       <div className="seal-group">
-        <img className="env-tassel" src="/envelope/tassel.webp" alt=""/>
+        <img className="env-tassel" src={size === null ? undefined : `/envelope/tassel${size}.webp`} alt=""/>
         <span className="seal-shadow"/>
-        <img className="env-seal" src="/envelope/seal.webp" alt=""/>
+        <img className="env-seal" src={size === null ? undefined : `/envelope/seal${size}.webp`} alt=""/>
       </div>
     </div>
     <button type="button" className="envelope-open" onClick={open} disabled={state !== 'ready'}>

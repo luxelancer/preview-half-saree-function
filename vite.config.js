@@ -62,7 +62,7 @@ export default defineConfig({
             style: {display: 'block', margin: '0 auto'}, 'aria-hidden': true},
             createElement('clipPath', {id: 'static-vinayaka'},
               ...Object.values(contours).map(d => createElement('path', {d, clipRule: 'evenodd'}))),
-            createElement('image', {href: '/art/vinayaka-original.png', width: 1254, height: 1254,
+            createElement('image', {href: '/art/vinayaka-line.webp', x: 298, y: 62, width: 646, height: 870,
               clipPath: 'url(#static-vinayaka)'})), gallery)),
       }];
     },
