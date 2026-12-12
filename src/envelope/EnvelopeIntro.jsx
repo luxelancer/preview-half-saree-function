@@ -6,11 +6,10 @@ import {ART, FORMATS} from './formats.js';
 
 // The envelope comes in eight shapes (src/envelope/formats.js, built from the registered envelope kit by
 // tools/envelope_kit.py): wide L1-L4, phone P1-P2 and tablet T1-T2. The shape closest to the screen's proportions is
-// used, so the sealed envelope fills the screen with only a sliver to spare. Each shape has its own artwork
-// (inside back, front pocket, the flap's two faces) and its own measurements for the flap, seal, tassel and cord,
-// all in that shape's envelope pixels.
-const CARD_RATIO = .6066;   // the invitation card's height ÷ width
+// used. Each shape has its own artwork (inside back, front pocket, the flap's two faces) and its own measurements for
+// the flap, seal and tassel, all in that shape's envelope pixels.
 const LOAD_TIMEOUT = 12000;
+const CARD_IN_POCKET = .8;   // the card's size inside the envelope, as a share of the screen
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -22,58 +21,23 @@ function pickFormat(width, height) {
   return best;
 }
 
-// Two states share one layout. Sealed, the envelope is as large as the screen allows without cropping or stretching:
-// it touches the screen edges along one axis and is centred along the other. The layers are laid out at that size,
-// so the sealed envelope is drawn at full resolution. On the tap it pulls back (a GSAP scale, so it only ever shrinks)
-// to a working size with room above it for the opened flap and the card. Card positions are in the envelope's own
-// coordinates, converted from screen positions through the working transform.
+// The envelope covers the whole screen, edge to edge, with no space around it, and stays that way while it opens.
+// The closest shape is stretched the last little way to the screen's exact proportions (usually under 10%), so its
+// own edges, rounded corners and gold border line sit exactly at the screen's edges. The seal and tassel are sized
+// by the average of the two scales, so they stay round and in proportion; their positions follow each axis.
+// The invitation card is laid out at the screen's size, so it can open to fill the screen, and starts scaled down
+// inside the pocket, hidden behind the pocket front and the closed flap.
 function measure(stage, format) {
-  const style = getComputedStyle(stage);
-  const [top, right, bottom, left] = ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(style['padding' + side]) || 0);
-  const vw = stage.clientWidth, vh = stage.clientHeight;
-  const aw = vw - left - right, ah = vh - top - bottom;
-  const ratio = format.height / format.width;
-
-  const W = Math.min(vw, vh / ratio);
-  const H = W * ratio;
-  const k = W / format.width;   // screen px per envelope px
-  const flapH = format.flapHeight * k;
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const kx = W / format.width, ky = H / format.height, k = Math.sqrt(kx * ky);
   // The kit's seal diameter includes its wavy rim's padding: the visible wax is 0.96 of it (fitted to the previews).
   const sealW = format.sealDiameter * .96 * k;
   const tasselH = format.tasselLength * k;
-
-  // Working size: the opened flap stands above the envelope, so the envelope and its flap together take at most
-  // 86% of the usable height, centred, inside the safe areas.
-  const workW = Math.max(150, Math.min(aw * .9, 860, ah * .86 / (ratio + format.flapHeight / format.width)));
-  const scale = workW / W;
-  const workTotal = workW * ratio + format.flapHeight / format.width * workW;
-  const centre = {x: vw / 2, y: vh / 2};
-  const work = {x: left + aw / 2, y: top + (ah - workTotal) / 2 + format.flapHeight / format.width * workW + workW * ratio / 2};
-  const local = (x, y) => ({x: W / 2 + (x - work.x) / scale, y: H / 2 + (y - work.y) / scale});
-
-  // The card rests inside the pocket, hidden by the pocket front and the closed flap, and slides up out of it. It is
-  // laid out at its reading size (so its text is sharp when it is read) and scaled down into the pocket.
-  const cardW = Math.min(W * .86, H * .8 / CARD_RATIO);
-  const cardH = cardW * CARD_RATIO;
-  const readW = Math.min(aw * .92, 820, ah * .82 / CARD_RATIO);
-  const readH = readW * CARD_RATIO;
-  const coverScale = Math.max(vw / readW, vh / readH) * 1.06;
-  const read = local(left + (aw - readW) / 2, top + (ah - readH) / 2);
-  const cover = local(vw / 2 - readW * coverScale / 2, vh / 2 - readH * coverScale / 2);
-
-  // The hint goes in the space below the envelope when there is room for it, otherwise it floats over the lower edge.
-  const gap = (vh - H) / 2;
   return {
-    W, H, envX: (vw - W) / 2, envY: gap, readW, readH, flapH, sealW, sealH: sealW * ART.seal[1] / ART.seal[0],
-    sealX: format.seal[0] * k, sealY: format.seal[1] * k,
-    tasselW: tasselH * ART.tassel[0] / ART.tassel[1], tasselH, tasselDrop: (format.tasselTop - format.seal[1]) * k,
-    cordH: format.cord * k,
-    hitX: (vw - W) / 2, hitY: gap, hitW: W, hitH: H,
-    hintBelow: gap - bottom >= 64, hintY: vh - gap / 2 - bottom / 2,
-    workScale: scale, workX: work.x - centre.x, workY: work.y - centre.y,
-    cardX: (W - cardW) / 2, cardY: flapH * .3, cardScale: cardW / readW, lift: cardH * .55,
-    readX: read.x, readY: read.y, readScale: 1 / scale,
-    coverX: cover.x, coverY: cover.y, coverScale: coverScale / scale,
+    W, H, flapH: format.flapHeight * ky, sealW, sealH: sealW * ART.seal[1] / ART.seal[0],
+    sealX: format.seal[0] * kx, sealY: format.seal[1] * ky,
+    tasselW: tasselH * ART.tassel[0] / ART.tassel[1], tasselH, tasselDrop: (format.tasselTop - format.seal[1]) * ky,
+    cardScale: CARD_IN_POCKET, cardX: W * (1 - CARD_IN_POCKET) / 2, cardY: H * .16, lift: H * .2,
   };
 }
 
@@ -102,13 +66,9 @@ export default function EnvelopeIntro({c, copy, lang, onHandover, onDone}) {
     const picked = pickFormat(el.clientWidth, el.clientHeight);
     if (shape.current?.id !== picked.id) { shape.current = picked; setFormat(picked); }
     const g = geo.current = measure(el, shape.current);
-    const vars = {W: g.W, H: g.H, 'env-x': g.envX, 'env-y': g.envY, 'read-w': g.readW, 'read-h': g.readH,
-      'flap-h': g.flapH, 'seal-x': g.sealX, 'seal-y': g.sealY, 'seal-w': g.sealW, 'seal-h': g.sealH,
-      'tassel-w': g.tasselW, 'tassel-h': g.tasselH, 'tassel-drop': g.tasselDrop, 'cord-h': g.cordH,
-      'hit-x': g.hitX, 'hit-y': g.hitY, 'hit-w': g.hitW, 'hit-h': g.hitH, 'hint-y': g.hintY};
+    const vars = {W: g.W, H: g.H, 'flap-h': g.flapH, 'seal-x': g.sealX, 'seal-y': g.sealY, 'seal-w': g.sealW,
+      'seal-h': g.sealH, 'tassel-w': g.tasselW, 'tassel-h': g.tasselH, 'tassel-drop': g.tasselDrop};
     for (const [name, value] of Object.entries(vars)) el.style.setProperty('--' + name, value.toFixed(2) + 'px');
-    el.dataset.hint = g.hintBelow ? 'below' : 'over';
-    gsap.set(q('.env'), {x: 0, y: 0, scale: 1, transformOrigin: '50% 50%'});
     gsap.set(q('.env-card'), {x: g.cardX, y: g.cardY, scale: g.cardScale});
   }, []);
 
@@ -131,7 +91,7 @@ export default function EnvelopeIntro({c, copy, lang, onHandover, onDone}) {
     const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Envelope artwork timed out')), LOAD_TIMEOUT));
     const fonts = document.fonts?.ready ?? Promise.resolve();
     const files = [...['back', 'pocket', 'flap', 'flap-in'].map(layer => `/envelope/${format.id}-${layer}${suffix}.webp`),
-      '/envelope/seal.webp', '/envelope/tassel.webp', '/envelope/cord.webp', '/art/vinayaka-brass.webp'];
+      '/envelope/seal.webp', '/envelope/tassel.webp', '/art/vinayaka-brass.webp'];
     Promise.race([Promise.all([...files.map(load), fonts]), timeout])
       .then(() => !cancelled && setState('ready'))
       .catch(error => { if (!cancelled) { console.warn(error); setState('error'); } });
@@ -142,7 +102,7 @@ export default function EnvelopeIntro({c, copy, lang, onHandover, onDone}) {
   useEffect(() => {
     if (state !== 'ready') return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(q('.env'), {opacity: 0, scale: .985}, {opacity: 1, scale: 1, duration: .7, ease: 'power2.out'});
+      gsap.fromTo(q('.env'), {opacity: 0}, {opacity: 1, duration: .7, ease: 'power2.out'});
       gsap.fromTo(q('.envelope-hint'), {opacity: 0}, {opacity: .7, duration: .7, delay: .1});
       if (!reduceMotion()) idle.current = idleTimeline({
         envelope: q('.env'), tassel: q('.env-tassel'), glint: q('.flap-glint i'), hint: q('.envelope-hint'),
@@ -172,9 +132,8 @@ export default function EnvelopeIntro({c, copy, lang, onHandover, onDone}) {
       const tl = reduceMotion()
         ? gentleTimeline({stage: stage.current}, hooks)
         : openingTimeline({
-            stage: stage.current, envelope: q('.env'), hint: q('.envelope-hint'),
-            seal: q('.env-seal'), sealGroup: q('.seal-group'), sealShadow: q('.seal-shadow'), tassel: q('.env-tassel'),
-            cordLeft: q('.cord-left'), cordRight: q('.cord-right'),
+            stage: stage.current, hint: q('.envelope-hint'),
+            seal: q('.env-seal'), sealShadow: q('.seal-shadow'), tassel: q('.env-tassel'),
             flap: q('.env-flap'), flapDim: q('.flap-front .flap-dim'), flapBackDim: q('.flap-back .flap-dim'),
             flapShade: q('.flap-shade'), card: q('.env-card'), cardLines: stage.current.querySelectorAll('.card-line'),
             fading: stage.current.querySelectorAll('.env-fade'),
@@ -197,7 +156,6 @@ export default function EnvelopeIntro({c, copy, lang, onHandover, onDone}) {
     role="dialog" aria-modal="true" aria-label={e.label} aria-busy={state === 'loading'}>
     <div className="envelope-light" aria-hidden="true"/>
     <div className="env" aria-hidden="true">
-      <span className="env-shadow env-fade"/>
       <img className="env-back env-fade" src={art('back')} alt=""/>
       <div className="env-card">
         <div className="card-content">
@@ -221,8 +179,6 @@ export default function EnvelopeIntro({c, copy, lang, onHandover, onDone}) {
           <span className="flap-dim"/>
         </div>
       </div>
-      <span className="cord cord-left"/>
-      <span className="cord cord-right"/>
       <div className="seal-group">
         <img className="env-tassel" src="/envelope/tassel.webp" alt=""/>
         <span className="seal-shadow"/>

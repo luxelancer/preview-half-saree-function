@@ -1,6 +1,6 @@
 # Envelope opening
 
-A full-screen layer over the invitation. The guest sees a sealed burgundy envelope filling the screen, taps it (or presses Enter or Space on it), and watches it open. The seal lifts off, the cord loosens, the flap turns open and the card slides out and comes forward with its text. The card then grows into the page and the hero's own entrance plays. The sequence is a GSAP timeline driven by real layers; there is no video or GIF.
+A full-screen layer over the invitation. The guest sees a sealed burgundy envelope covering the whole screen, taps it (or presses Enter or Space on it), and watches it open. The seal floats up and fades, the tassel sinks and fades, the flap turns open and the card slides out, then opens out to fill the screen with its text. The card then fades softly into the page and the hero's own entrance plays. The sequence is a GSAP timeline driven by real layers; there is no video or GIF.
 
 | File | Role |
 | --- | --- |
@@ -8,7 +8,7 @@ A full-screen layer over the invitation. The guest sees a sealed burgundy envelo
 | `timeline.js` | `TIMING` and `IDLE` (every time and ease), plus `idleTimeline`, `openingTimeline` and `gentleTimeline`. |
 | `envelope.css` | Layer placement from the shape's measurements, shadows, the card, the hint, and the hero hold while the envelope is up. |
 | `formats.js` | Generated: the eight envelope shapes and their measurements, plus the shared art sizes. |
-| `public/envelope/*.webp` | The layers: four per shape at full size and a `-sm` half-size set, plus the shared seal, tassel and cord. |
+| `public/envelope/*.webp` | The layers: four per shape at full size and a `-sm` half-size set, plus the shared seal and tassel. |
 | `tools/envelope_kit.py` | Rebuilds the layers and `formats.js` from the envelope kit (see below). |
 
 ## Integration
@@ -61,9 +61,9 @@ Kit layers, per shape:
 | D | `<ID>-flap` | The flap's outer face, cropped to the flap's height |
 | E | `<ID>-flap-in` | The flap's inner face. The kit stores it tip up in the same footprint as D, which is how the flap's back face is drawn here (turned 180° about the hinge). |
 
-Shared by every shape: `seal`, `tassel` and `cord`, each cropped to its visible pixels. The cord's ends match, so it tiles; it is drawn as two strands meeting under the seal.
+Shared by every shape: `seal` and `tassel`, each cropped to its visible pixels. The kit's cord is not used: the envelope has no cord.
 
-**Sizes.** The full-size set is the kit's own resolution. The `-sm` set (half size) is used when the sealed envelope needs no more than 55% of the shape's width in device pixels. One visit loads one shape: 0.5–0.7 MB at full size or 75–120 KB at half size, plus 231 KB shared.
+**Sizes.** The full-size set is the kit's own resolution. The `-sm` set (half size) is used when the sealed envelope needs no more than 55% of the shape's width in device pixels. One visit loads one shape: 0.5–0.7 MB at full size or 75–120 KB at half size, plus the shared seal and tassel.
 
 **Missing, and how it was handled:**
 
@@ -80,47 +80,40 @@ It needs Pillow. It rewrites `public/envelope/` and `src/envelope/formats.js`.
 
 ## Coordinate system and layering
 
-The envelope has two states, set by `measure()`.
+The envelope covers the whole screen, edge to edge, from the moment it appears until it dissolves; there is no space around it at any point.
 
-**Sealed.** The envelope is as large as the screen allows without cropping or stretching. It touches the screen edges along one axis, exactly (0px), and is centred along the other. Because the shape closest to the screen is used, the strips left along the other axis are slim (at most a few percent of the screen) and show the plaster background.
+**Fit.** `measure()` sets the envelope box (`.env`, `--W × --H`) to the screen's size. The closest shape is stretched the last little way to the screen's exact proportions: usually under 10% on phones, tablets and laptops, more only on unusual windows (a square window stretches the 3 : 4 shape by a third). So the envelope's own edges, rounded corners and gold border line sit exactly at the screen's edges and stay visible. Measurements along the width use the horizontal scale, along the height the vertical one. The seal and tassel are sized by the average of the two, so they stay round and in proportion.
 
-The hint sits in the space below the envelope when there is at least 64px. Otherwise it is a small frosted pill over the envelope's lower edge (`data-hint="below"` or `"over"`).
+The hint is a small frosted pill over the envelope's lower edge, clear of the phone's home bar. The whole screen is the button.
 
-**Working.** On the tap, the envelope pulls back to a working size. That is the largest that keeps the envelope and its opened flap within 86% of the usable height, 90% of the usable width and 860px wide. The envelope and the opened flap above it are centred together inside the safe areas.
-
-The layers are laid out at the sealed (largest) size, and the pull-back is a GSAP `scale` on `.env`. So the sealed envelope is drawn at full resolution, and the motion only ever shrinks it. Its proportions are always kept.
-
-All layers live in `.env`, a box of `--W × --H` in the shape's proportions. `measure()` converts the shape's measurements (in its own envelope pixels, from `geometry.json`) to screen pixels and sets them as custom properties:
+`measure()` converts the shape's measurements (in its own envelope pixels, from `geometry.json`) to screen pixels and sets them as custom properties:
 
 | Element | Position |
 | --- | --- |
 | Flap | `flapHeight` tall (`--flap-h`), hinged at the top edge |
-| Cord | Centred on the seal's centre line, `cord` thick (about 1% of the width, fitted to each A preview) |
 | Seal | Centred on `seal`. Its visible wax is 0.96 × `sealDiameter` wide: the kit's diameter includes the padding around the wavy rim, and 0.96 matched every A preview. |
 | Tassel | `tasselLength` tall, centred under the seal, its top 0.31 seal diameters below the seal's centre (partly hidden behind the seal) |
-| Card in the pocket | Up to 0.86 W wide (and no more than 0.8 H tall), centred, its top at 0.3 of the flap's height, so the pocket and closed flap hide it |
+| Card in the pocket | 80% of the screen's size, centred across, its top 16% down, so the pocket and closed flap hide it |
 
-Motion distances (the seal's lift, the cord's droop) are in seal diameters, and the card's rise is 55% of its own height, so the opening keeps its proportions in every shape.
+**The card** is laid out at the screen's size (`--W × --H`), so it can open to fill the screen with sharp text, and GSAP scales it down into the pocket with `transform-origin: 0 0`. Its type is sized in `--u`: 1.3% of the screen's width or 0.9% of its height, whichever is smaller, so it reads well on tall phones and wide screens alike.
 
-The card is laid out at its reading size (`--read-w × --read-h`, up to 820px wide) so its text is sharp when read. GSAP scales it down into the pocket with `transform-origin: 0 0`. Its reading and cover positions are screen positions converted into the envelope's own coordinates through the working transform.
+Motion distances follow the seal's and tassel's own sizes and the screen's, so the opening keeps its proportions in every shape.
 
 Stacking, bottom to top:
 
 | z | Layer |
 | --- | --- |
-| 0 | Shadow |
 | 1 | Back |
 | 2 | Flap, once open |
 | 3 | Card |
 | 4 | Pocket and flap shade |
 | 5 | Closed flap |
-| 6 | Cord |
 | 7 | Seal and tassel |
 | 20 | Button |
 
 Two swaps happen where nothing overlaps, so the layering never pops:
 
-- The flap drops from 5 to 2 at exactly 90°, when it is edge-on above the envelope.
+- The flap drops from 5 to 2 at exactly 90°, when it is edge-on, swinging up out of the screen.
 - The card rises to 8 only once the pocket has faded.
 
 The flap is `preserve-3d` with two `backface-visibility: hidden` faces inside the envelope's perspective (`1.5 W`, so the turn looks the same at every size). Fading targets the faces, never the flap, because opacity on the flap itself would flatten its 3D.
@@ -131,20 +124,18 @@ All values are in `TIMING` in `timeline.js`, in seconds from the tap:
 
 | Time (s) | What happens |
 | --- | --- |
-| 0–0.12 | Press: the envelope dips, the hint fades, the seal compresses |
-| 0.12–0.97 | Pull-back: from full screen to working size (`power2.inOut`) |
-| 0.6–1.15 | The seal lifts (grows, its shadow drops away), turns 6° and moves aside (`power2.out`). It falls away from 1.2. |
-| 0.6–1.75 | The tassel trails the seal and swings with a diminishing swing |
-| 0.95–1.55 | The cord's freed ends draw back toward the edges, droop and fade |
-| 1.45–2.45 | The flap turns 180° about its top hinge (`power2.inOut`). The front darkens, the inside brightens, and its shadow crosses the pocket. |
-| 2.6–3.85 | The card slides up out of the pocket and slightly toward the viewer (`power3.out`). The pocket masks it. |
-| 3.75–4.65 | The envelope dissolves; the card comes to the centre at reading size |
-| 3.95–4.95 | Text appears in order: symbol, heading, name, date, details |
-| 5.45–6.35 | Hand-over: the card grows past the screen edges and the layer fades as the hero's entrance plays |
+| 0–0.15 | Press: the hint fades and the seal is pressed |
+| 0.25–1.65 | The seal floats slowly upward (about one diameter) and fades; its shadow lets go first (`sine.inOut`) |
+| 0.25–1.65 | The tassel settles from its sway and sinks slowly downward (half its length), fading (`sine.inOut`). Nothing moves sideways. |
+| 1.3–2.3 | The flap turns 180° about its top hinge, up and out over the top of the screen (`power2.inOut`). The front darkens, the inside brightens, and its shadow crosses the pocket. |
+| 2.2–3.3 | The card slides up out of the pocket (`power3.out`). The pocket masks it. |
+| 3.1–4.1 | The envelope dissolves; the card opens out to fill the screen, edge to edge (`power3.inOut`) |
+| 3.55–4.53 | Text appears in order: symbol, heading, name, date, details |
+| 5.05–5.95 | Hand-over: the text fades, the card swells very slightly and the layer fades softly as the hero's entrance plays |
 
 Positions are read when each phase starts, so a resize mid-opening still lands correctly.
 
-The spec's 3.4–4.5 s hand-over was stretched to about 6.4 s in total: the card's text needs time to be read, and the pull-back from full screen adds about a third of a second at the start. Shorten `handover.at` to tighten it.
+The whole opening takes about 6 s: the seal and tassel fade slowly, and the card's text needs time to be read. Shorten `handover.at` to tighten it.
 
 ## Testing notes
 

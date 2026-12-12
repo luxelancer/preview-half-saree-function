@@ -1,9 +1,9 @@
 /* Envelope opening: a full-screen layer over the invitation until the guest opens it.
-   Geometry comes from EnvelopeIntro measure() as px custom properties on .envelope-intro, computed from the envelope
-   shape in use (src/envelope/formats.js): --W/--H envelope width and height, --env-x/--env-y its top-left corner,
-   --flap-h the flap, --seal-x/--seal-y/--seal-w/--seal-h the seal, --tassel-w/--tassel-h/--tassel-drop the tassel,
-   --cord-h the cord, --read-w/--read-h the card's reading size. The kit's layers share the envelope box, so they stay
-   registered at any screen size. Motion uses transforms and opacity only. */
+   The envelope covers the whole screen, edge to edge. Geometry comes from EnvelopeIntro measure() as px custom
+   properties on .envelope-intro, computed from the envelope shape in use (src/envelope/formats.js): --W/--H the
+   screen (and envelope) size, --flap-h the flap, --seal-x/--seal-y/--seal-w/--seal-h the seal and
+   --tassel-w/--tassel-h/--tassel-drop the tassel. The kit's layers share the envelope box, so they stay registered at
+   any screen size. Motion uses transforms and opacity only. */
 
 .envelope-intro{
   position:fixed;inset:0;z-index:1000;overflow:hidden;isolation:isolate;
@@ -18,18 +18,12 @@
 .envelope-light{position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 60% 55% at 50% 45%,#fff4e2b3,#fff4e200)}
 
-.env{position:absolute;left:var(--env-x);top:var(--env-y);width:var(--W);height:var(--H);
+.env{position:absolute;left:0;top:0;width:var(--W);height:var(--H);
   perspective:calc(var(--W) * 1.5);perspective-origin:50% 15%}
 .envelope-intro[data-state=loading] .env,.envelope-intro[data-state=loading] .envelope-hint{opacity:0}
 .env img{display:block;-webkit-user-drag:none;pointer-events:none}
 .env-back,.env-pocket{position:absolute;inset:0;width:100%;height:100%}
 .env-back{z-index:1}.env-pocket{z-index:4}
-
-/* Soft studio shadows: a wide ambient pool and a tight contact line under the envelope. */
-.env-shadow{position:absolute;z-index:0;left:2%;right:2%;top:72%;height:42%;pointer-events:none;
-  background:radial-gradient(closest-side,#4a170c66,#4a170c00)}
-.env-shadow::after{content:"";position:absolute;left:5%;right:5%;top:30%;height:14%;
-  background:radial-gradient(closest-side,#3a0f0866,#3a0f0800)}
 
 /* Top flap: two faces back to back, hinged on the top edge. It turns about rotateX inside the envelope's perspective. */
 .env-flap{position:absolute;z-index:5;left:0;top:0;width:100%;height:var(--flap-h);
@@ -48,15 +42,8 @@
 .flap-shade{position:absolute;z-index:4;left:0;top:0;width:100%;height:calc(var(--flap-h) * 1.2);opacity:0;pointer-events:none;
   background:linear-gradient(#22040ab3,#22040a00);border-radius:calc(var(--W) * .01)}
 
-/* The cord runs across the envelope on the seal's centre line. It is cut at the seal into two strands, each tiled from
-   the kit's seamless cord (its ends match). */
-.cord{position:absolute;z-index:6;top:calc(var(--seal-y) - var(--cord-h) / 2);width:var(--seal-x);height:var(--cord-h);
-  background:url('/envelope/cord.webp') center / auto 100% repeat-x;filter:drop-shadow(0 1px 1px #2a06084d)}
-.cord-left{left:0;transform-origin:0 50%}
-.cord-right{left:var(--seal-x);width:calc(var(--W) - var(--seal-x));transform-origin:100% 50%}
-
-/* Seal and tassel share an origin at the centre of the seal, where the cord is knotted. The kit sizes the seal by its
-   diameter and hangs the tassel's top 0.31 seal diameters below the seal centre, partly hidden behind the seal. */
+/* Seal and tassel share an origin at the centre of the seal. The kit sizes the seal by its diameter and hangs the
+   tassel's top 0.31 seal diameters below the seal centre, partly hidden behind the seal. */
 .seal-group{position:absolute;z-index:7;left:var(--seal-x);top:var(--seal-y);width:0;height:0}
 .env-seal,.seal-shadow{position:absolute;width:var(--seal-w);height:var(--seal-h);
   left:calc(var(--seal-w) / -2);top:calc(var(--seal-h) / -2)}
@@ -65,44 +52,45 @@
 .env-tassel{position:absolute;width:var(--tassel-w);height:var(--tassel-h);left:calc(var(--tassel-w) / -2);top:var(--tassel-drop);
   transform-origin:50% 0}
 
-/* The invitation card: laid out at reading size and scaled down into the pocket by GSAP (transform-origin 0 0). */
-.env-card{position:absolute;z-index:3;left:0;top:0;width:var(--read-w);height:var(--read-h);transform-origin:0 0;
-  container-type:inline-size;border-radius:.8cqi;
-  background:radial-gradient(ellipse at 50% 38%,#fffbf1,#fbefd6 68%,#f4e1bf);
-  box-shadow:0 2.2cqi 5cqi #3d0f0a47,0 .5cqi 1.2cqi #3d0f0a33}
-.env-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:url('/art/plaster-grain.webp') center / 60cqi repeat;mix-blend-mode:multiply;opacity:.12}
-.env-card::after{content:"";position:absolute;inset:2.6cqi;pointer-events:none;border:.22cqi solid #b9873e;
-  box-shadow:inset 0 0 0 .7cqi #fbf3e3,inset 0 0 0 .86cqi #c99c55}
+/* The invitation card: laid out at the screen's size, so it can open to fill the screen, and scaled down into the
+   pocket by GSAP (transform-origin 0 0). --u is its unit of size: 1.3% of the screen's width, or 0.9% of its height
+   when that is smaller, so the card reads well on tall phones and wide screens alike. */
+.env-card{--u:min(calc(var(--W) * .013),calc(var(--H) * .009));
+  position:absolute;z-index:3;left:0;top:0;width:var(--W);height:var(--H);transform-origin:0 0;
+  background:radial-gradient(ellipse at 50% 42%,#fffbf1,#fbefd6 68%,#f4e1bf);
+  box-shadow:0 calc(var(--u) * 2.2) calc(var(--u) * 5) #3d0f0a47,0 calc(var(--u) * .5) calc(var(--u) * 1.2) #3d0f0a33}
+.env-card::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:url('/art/plaster-grain.webp') center / calc(var(--u) * 60) repeat;mix-blend-mode:multiply;opacity:.12}
+.env-card::after{content:"";position:absolute;inset:calc(var(--u) * 2.6);pointer-events:none;
+  border:calc(var(--u) * .22) solid #b9873e;
+  box-shadow:inset 0 0 0 calc(var(--u) * .7) #fbf3e3,inset 0 0 0 calc(var(--u) * .86) #c99c55}
 .card-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:1cqi;padding:4.4cqi 7cqi;text-align:center;line-height:1.15}
+  justify-content:center;gap:calc(var(--u) * 1.4);padding:calc(var(--u) * 6) calc(var(--u) * 7);text-align:center;line-height:1.15}
 .card-line{opacity:0}
-.card-symbol img{width:7cqi;margin:0 auto .4cqi}
-.card-symbol p{font-size:3.5cqi;color:#8a4a22}
-.card-heading{font-size:4.9cqi;color:#6e1727}
-.en .card-heading{font-size:3.9cqi;text-transform:uppercase;letter-spacing:.2em}
-.card-name{font-size:10cqi;line-height:1.05;color:#7e1530;text-shadow:0 .12cqi #e8b875}
+.card-symbol img{width:calc(var(--u) * 8);margin:0 auto calc(var(--u) * .5)}
+.card-symbol p{font-size:calc(var(--u) * 3.5);color:#8a4a22}
+.card-heading{font-size:calc(var(--u) * 4.9);color:#6e1727;text-wrap:balance}
+.en .card-heading{font-size:calc(var(--u) * 3.9);text-transform:uppercase;letter-spacing:.2em}
+.card-name{font-size:calc(var(--u) * 10);line-height:1.05;color:#7e1530;text-shadow:0 calc(var(--u) * .12) #e8b875}
 .en .card-name{font-weight:700;letter-spacing:-.02em}
-.card-date{font-size:4.3cqi;color:#57251f}
-.card-support{font-size:3.8cqi;color:#6e3a26}
+.card-date{font-size:calc(var(--u) * 4.3);color:#57251f}
+.card-support{font-size:calc(var(--u) * 3.8);color:#6e3a26;text-wrap:balance}
 .te .card-heading,.te .card-name,.te .card-date,.te .card-support,.te .card-symbol p{line-height:1.3}
 
-/* The whole envelope (and its seal) is one button, covering the sealed envelope as it is shown on screen. */
-.envelope-open{position:absolute;z-index:20;left:var(--hit-x);top:var(--hit-y);width:var(--hit-w);height:var(--hit-h);
+/* The whole envelope (and its seal) is one button, covering the screen like the envelope. */
+.envelope-open{position:absolute;z-index:20;inset:0;
   padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation}
 .envelope-open:disabled{cursor:default}
 .envelope-open:focus-visible{outline:2px solid #f3d38c;outline-offset:-8px;border-radius:6px}
 .envelope-intro .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* Hint: centred in the space below the envelope when there is room, otherwise a small pill over its lower edge. */
-.envelope-hint{position:absolute;z-index:21;left:50%;top:var(--hint-y);translate:-50% -50%;width:max-content;max-width:92vw;
-  display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;pointer-events:none;
-  font-size:clamp(15px,2.2vmin,21px);line-height:1.25;color:#6a2620;text-shadow:0 1px #fff2dc}
-.envelope-intro[data-hint=over] .envelope-hint{top:auto;bottom:max(14px,calc(env(safe-area-inset-bottom) + 10px));translate:-50% 0;
-  flex-direction:row;gap:.7em;padding:.38em 1.15em;border-radius:999px;font-size:clamp(14px,1.9vmin,19px);
+/* Hint: a small frosted pill over the envelope's lower edge, clear of the phone's home bar. */
+.envelope-hint{position:absolute;z-index:21;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 10px));translate:-50% 0;
+  width:max-content;max-width:92vw;display:flex;align-items:center;gap:.7em;padding:.38em 1.15em;border-radius:999px;
+  opacity:0;pointer-events:none;font-size:clamp(14px,1.9vmin,19px);line-height:1.25;
   color:#f7dfa6;text-shadow:0 1px 2px #2a0307;background:#3a0710a6;border:1px solid #e8c47a73;
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 18px #2a03074d}
-.envelope-intro[data-hint=over] .envelope-hint span+span::before{content:"·";margin-right:.7em;opacity:.7}
+.envelope-hint span+span::before{content:"·";margin-right:.7em;opacity:.7}
 .envelope-hint [lang=te]{font-family:var(--telugu);font-weight:400}
 .envelope-hint [lang=en]{font-family:var(--serif);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.78em}
 .envelope-loading{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:16px;color:#7a3a2a;opacity:.75}

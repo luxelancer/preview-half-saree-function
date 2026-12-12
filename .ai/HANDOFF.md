@@ -1,8 +1,8 @@
 # Handoff
 
-- Last updated: 2026-12-12 17:05 IST (UTC+05:30)
+- Last updated: 2026-12-12 17:40 IST (UTC+05:30)
 - Status: completed and committed locally on `main` (not pushed)
-- Branch and checkpoint base: `main` at `4f4f269` (envelope from the eight-shape kit). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
+- Branch and checkpoint base: `main` at `f7dd098` (peacock-and-lotus panels). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
 
 ## Objective and acceptance
 
@@ -202,6 +202,21 @@ The user supplied an ivory carved pattern (a peacock, a lily, a lotus pond, a sw
   - The ceremony panel, which has the address and map button, fits within a few px on laptops and desktops. On the smallest phones and on sideways phones, the map button rests on the drape's first fold.
   - Panels are now taller: Haldi by about 10–20% and the ceremony by 25–35%, so the drape, lotus and swan stand below the details.
 - **Verified:** screenshots at 320×640, 360×780, 390×844, 430×932, 844×390, 768×1024, 820×1180, 1024×768, 1024×1366, 1280×800, 1366×768, 1440×900, 1920×1080 and 2560×1440 in Telugu and English. `final10.py` and `axe10.py` pass. On a 4×-throttled phone, every section holds a 16.7 ms median frame.
+
+## Follow-up: full-screen envelope, no cord, seal and tassel fade, full-screen card
+
+The user asked to remove the thread (the gold cord) permanently, to have the envelope cover the whole screen on every device with no space at all while its edges stay clearly visible, to fade the seal upward and the tassel downward slowly instead of moving them sideways, and for the white card to open to fill the screen with a smooth transition.
+
+- **Cord removed:** the markup, styles, timeline phase, `public/envelope/cord.webp`, and the kit tool's cord output and fitted thicknesses (`formats.js` has no `cord` now). The tool still reproduces every other file byte for byte.
+- **Full screen:** `measure()` makes the envelope box the screen's size. The closest shape is stretched the last little way to the screen's exact proportions (under 10% on common screens; a square window stretches 3 : 4 by a third). The seal and tassel use the average scale, so they stay round. The envelope's edges, rounded corners and gold border line sit at the screen's edges. The pull-back phase, the working size and the hint-below layout are gone; the whole screen is the button and the hint is the pill over the lower edge.
+- **Seal and tassel:** after the press, the seal floats up about one diameter and fades over 1.4 s (its shadow first); the tassel settles from its sway and sinks half its length as it fades. Nothing moves sideways.
+- **Card:** laid out at the screen's size, so it opens to fill the screen. It sits at 80% inside the pocket, rises out of it, then opens out to full screen as the envelope dissolves. Its type is in `--u` (1.3% of width or 0.9% of height, whichever is smaller). At hand-over the text fades, the card swells slightly and the layer fades into the page.
+- **Timing:** the whole opening takes about 6 s (was 6.4 s).
+- **Verified:**
+  - At 13 sizes from 320×568 to 2560×1440 (plus a 1000×1000 window), in both languages, the envelope and the open card cover the screen exactly (0 px to the full width and height), the seal stays round, and the card's text fits inside its gold frame.
+  - Frames (seeked) at 390×844 and 1440×900.
+  - Behaviour checks (keyboard, triple tap, reduced motion, failed artwork, deep link, loading), `final10.py` and the contrast checks pass.
+- **Not in this commit:** the gold lotus border between the event sections, which is waiting for the user's approval.
 
 ## Next action
 
