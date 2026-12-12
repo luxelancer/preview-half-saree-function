@@ -52,13 +52,17 @@
 }
 .haldi-frame {
   position: absolute;
-  top: 3%;
-  left: 50%;
-  translate: -50% 0;
-  width: min(71%, 1120px);
-  height: 94%;
-  fill: #df8810;
+  inset: 3% 0;
+  background: radial-gradient(ellipse at 50% 35%, #e9951c, #df8810 58%, #c66a0c);
   z-index: -2;
+}
+.haldi-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('/envelope/lotus/grain.png') center / 240px repeat;
+  mix-blend-mode: soft-light;
+  opacity: .38;
 }
 .haldi-girl {
   position: absolute;
@@ -119,7 +123,6 @@
 
 @media (max-width: 900px) {
   .haldi { height: clamp(448px, 124vw, 695px) }
-  .haldi-frame { width: 78% }
   .haldi-girl { width: min(42%, 226px) }
   .haldi h3 { top: 23%; font-size: min(7.4cqi, 46px) }
   .haldi-name { top: 37%; font-size: min(12.6cqi, 86px) }

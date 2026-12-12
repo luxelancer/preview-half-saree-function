@@ -120,9 +120,7 @@ function HaldiPanel({copy, start}) {
   const titleId = useId();
   const {haldi} = copy;
   return <section className="haldi" aria-labelledby={titleId}>
-    <svg aria-hidden="true" className="haldi-frame" viewBox="0 0 600 900" preserveAspectRatio="none">
-      <path d="M300 0 C265 55 150 38 150 92 C43 92 78 180 0 180 V720 C78 720 43 808 150 808 C150 862 265 845 300 900 C335 845 450 862 450 808 C557 808 522 720 600 720 V180 C522 180 557 92 450 92 C450 38 335 55 300 0Z"/>
-    </svg>
+    <span aria-hidden="true" className="haldi-frame"/>
     <HaldiGirl/>
     <h3 id={titleId}>{haldi.title}</h3>
     <p className="haldi-name">{copy.name}</p>
@@ -520,7 +518,6 @@ function App({event,copy,gallery}){
        <ScheduleCard title={c.pageTitle || c.title} start={event.start} schedule={c}
          zone={c.zone} venueLabel={c.venueLabel}
          directions={{url:map, label:event.mapsPin ? c.pin : c.directions}}/>
-       <ScheduleWave position="bottom"/>
      </div>
      <Counter c={c} start={event.start}
        calendar={<CalendarMenu c={c} lang={lang} events={calendarEvents(event, copy, lang)} timeZone={event.timeZone}/>}/>

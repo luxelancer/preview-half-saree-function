@@ -303,12 +303,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   /* The lotus border's height. Its drops are spaced at 0.626 of it, as in the supplied artwork, which shows about
      thirty drops across a screen. */
   --border-h:clamp(22px,5.4vw,84px);
-  /* The carving's space in each panel: from the tips of the border's lotus drops (0.68 of the border's height below
-     the line where the panels meet) to the next border's top rod (0.21 above its line). Its top edge, seen between
-     the drops, is feathered over a fifth of the border's height so it shows no line; the rod covers the bottom one. */
-  --art-top:calc(var(--border-h) * .66);
-  --art-bottom:calc(var(--border-h) * .2);
-  --art-feather:linear-gradient(transparent,#000 calc(var(--border-h) * .2));
   /* The long bell's width. */
   --bell-long-w:clamp(25px,min(6vw,10.4svh),83px);
 }
@@ -328,18 +322,43 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   pointer-events:none;
 }
 .schedule-wave-top{top:calc(var(--schedule-wave-height) / -2)}
-.schedule-wave-bottom{bottom:calc(var(--schedule-wave-height) / -2)}
 .schedule-wave-join{
   position:relative;
   inset-inline:auto;
   margin:calc(var(--schedule-wave-height) / -2) calc(-1 * var(--details-gutter));
 }
-.schedule-wave-art{
-  position:absolute;
-  inset:0;
+/* Each half of the SVG is the same arch. Keep its height independent of card content. */
+.schedule-sequence{
+  --arch-rise:clamp(32px,5vw,88px);
+  --arch-height:calc(var(--arch-rise) + var(--border-h) * .66);
+  --arch-extension:calc(var(--arch-height) - var(--border-h) * .2);
+  padding-bottom:var(--arch-extension);
 }
-/* The border runs straight across the band's centre line, where the two sections meet, with its row of beads on
-   that line: the rods above it, the lotus drops hanging over the section below. */
+.haldi-frame, .detail-surface{
+  --edge:url('/art/ceremony-arch.svg');
+  --edge-size:100% calc(2 * var(--arch-height));
+  --join:calc(var(--arch-height) - 1px);
+  mask:var(--edge) top / var(--edge-size) no-repeat,
+    var(--edge) bottom / var(--edge-size) no-repeat,
+    linear-gradient(transparent var(--top-join,var(--join)),#000 0 calc(100% - var(--join)),transparent 0);
+}
+.schedule-sequence:not(.with-join) .detail-surface{--top-join:0px}
+.with-join .haldi{
+  margin-bottom:calc(var(--arch-rise) + clamp(14px,1.6vw,28px));
+}
+.with-join .detail-surface{
+  top:calc(-1 * var(--arch-rise));
+}
+/* Chain anchors follow the arch at the desktop and phone bell insets. */
+.schedule-wave-join .event-bell{
+  top:calc(50% - var(--arch-rise) + var(--arch-height) * var(--hook) - 2px);
+}
+.schedule-wave-join .event-bell-long{--hook:.95}
+.schedule-wave-join .event-bell-short{--hook:.76}
+@media(max-width:670px){
+  .schedule-wave-join .event-bell-long{--hook:.88}
+  .schedule-wave-join .event-bell-short{--hook:.59}
+}
 .schedule-wave-border{
   position:absolute;
   z-index:2;
@@ -349,22 +368,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   background:url('/art/lotus-border.webp') center top / auto 100% repeat-x;
   pointer-events:none;
 }
-.schedule-wave-crest{
-  /* Sized to the band and centred on the border, with the central pearl on the row of beads. Capped by width so
-     the pearl strands stay clear of the bells. */
-  z-index:3;
-  position:absolute;
-  left:50%;
-  top:50%;
-  width:min(calc(var(--schedule-wave-height) * 2.8),60%);
-  height:auto;
-  aspect-ratio:3 / 1;
-  translate:-50% -47%;
-  filter:drop-shadow(0 3px 3px #5428065c);
-  pointer-events:none;
-}
 .event-bells{
-  /* Over the border (after it, at the same level), under the central crest. */
   position:absolute;
   z-index:2;
   inset:0;
@@ -430,14 +434,10 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
    glints along the raised carving (panel-glint-<shape>.webp). panelPattern.js picks the shape closest to the panel's,
    sets data-pattern, --pattern-size and --pattern-at, and moves the details onto the pattern's empty centre
    (--content-shift). */
-/* One carved surface per panel, edge to edge with its neighbours: the lotus border covers the line where they meet,
-   and its colour runs edge to edge. The carving itself is shown whole and at full strength, in the space between the
-   borders: it starts at the tips of the border's lotus drops (--art-top) and ends at the next border's top rod
-   (--art-bottom), so no part of it is hidden under a border and nothing fades it behind the bells. panelPattern.js fits the picture to that space. */
 .detail-surface{
   position:absolute;
   z-index:-1;
-  inset:0;
+  inset:0 0 calc(-1 * var(--arch-extension));
   /* Keep the moving water and its crest inside their own panel as they scroll out. */
   overflow:hidden;
   pointer-events:none;
@@ -491,12 +491,11 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .details .detail-card[data-pattern="9x16"]{--pattern:url('/art/panel-pattern-9x16.webp');--glint:url('/art/panel-glint-9x16.webp')}
 .detail-relief,.detail-shine{
   position:absolute;
-  inset:var(--art-top) 0 var(--art-bottom);
+  /* Only the shared arch clips the carving and its aligned highlights. */
+  inset:0;
 }
 .detail-relief{
   background:var(--pattern) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
-  -webkit-mask:var(--art-feather);
-  mask:var(--art-feather);
   mix-blend-mode:overlay;
   opacity:var(--carving-strength,.9);
   pointer-events:none;
@@ -512,10 +511,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .detail-card.is-near :is(.detail-glow,.detail-shine) i{will-change:transform}
 .detail-glow i{background:radial-gradient(ellipse 50% 46% at 50% 44%,var(--glow-color),transparent)}
 .detail-shine{
-  -webkit-mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat,var(--art-feather);
-  -webkit-mask-composite:source-in;
-  mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat,var(--art-feather);
-  mask-composite:intersect;
+  -webkit-mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
+  mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
 }
 .detail-shine i{background:linear-gradient(102deg,transparent 22%,var(--glint-color) 50%,transparent 78%)}
 @media(prefers-reduced-motion:no-preference){
@@ -548,7 +545,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .details .section-name{gap:clamp(4px,.7vw,11px);margin:0 0 5px}
 .details .schedule-heading{margin-bottom:clamp(12px,2vw,25px)}
 .schedule-sequence:not(.with-join){margin-top:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
-.details > .countdown{margin-top:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
+.details > .countdown{margin-top:clamp(36px,5vw,80px)}
 .schedule-heading h2{font-size:clamp(34px,4.8vw,66px);text-wrap:balance}
 .details .section-name h3{margin:0;font-size:var(--title-size);font-weight:650;line-height:1.08;color:var(--panel-ink);text-wrap:balance}
 /* The event's name stands out as the panel's own heading, gilded like its date: gold on the ceremony's red, deep
@@ -699,7 +696,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --details-gutter:13px;
   --schedule-wave-height:clamp(76px,min(21vw,15svh),114px);
  }
- .schedule-wave-crest{width:min(calc(var(--schedule-wave-height) * 3.1),58%)}
  .event-bell{
   left:clamp(var(--bell-inset),var(--bell-x),calc(100% - var(--bell-inset)));
   object-fit:cover;
@@ -758,9 +754,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .details .info{
   padding-block:clamp(11px,1.9svh,17px);
  }
-}
-@media(max-width:359px){
- .schedule-wave-crest{width:min(calc(var(--schedule-wave-height) * 3.1),54%)}
 }
 /* Portrait tablets: roomier panels and larger type, as on phones. */
 @media(min-width:671px) and (max-width:1023px) and (orientation:portrait){
