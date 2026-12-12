@@ -1,104 +1,289 @@
-/* Envelope opening: a full-screen layer over the invitation until the guest opens it.
-   The envelope covers the whole screen, edge to edge. Geometry comes from EnvelopeIntro measure() as px custom
-   properties on .envelope-intro, computed from the envelope shape in use (src/envelope/formats.js): --W/--H the
-   screen (and envelope) size, --flap-h the flap, --seal-x/--seal-y/--seal-w/--seal-h the seal and
-   --tassel-w/--tassel-h/--tassel-drop the tassel. The kit's layers share the envelope box, so they stay registered at
-   any screen size. Motion uses transforms and opacity only. */
-
-.envelope-intro{
-  position:fixed;inset:0;z-index:1000;overflow:hidden;isolation:isolate;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  background:radial-gradient(ellipse 80% 70% at 50% 44%,#f4dfc4 0%,#e8c9a9 58%,#d6ad8b 100%);
-  color:#5a2420;font-weight:600;-webkit-font-smoothing:antialiased;touch-action:manipulation;-webkit-user-select:none;user-select:none;
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  --wine: #420b21;
+  --grain: url(/envelope/lotus/grain.png);
+  --bird: url(/envelope/lotus/peacock.webp);
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--wine);
 }
-.envelope-intro::before{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:url('/art/plaster-grain.webp') center / 520px repeat;mix-blend-mode:overlay;opacity:.5;
+.stationery {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  isolation: isolate;
+  --seal-size: min(26vw,16dvh,164px);
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.envelope-light{position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse 60% 55% at 50% 45%,#fff4e2b3,#fff4e200)}
+.stationery:focus-visible {
+  outline-offset: -6px;
+}
+.envelope-object {
+  position: absolute;
+  inset: 0;
+}
+.back-paper, .pocket, .pocket-inner, .flap, .wax {
+  position: absolute;
+}
+.back-paper, .pocket {
+  inset: 0;
+  border: 2px solid #b99253;
+  border-radius: 10px;
+  background-color: var(--wine);
+}
+.pocket {
+  z-index: 2;
+  overflow: hidden;
+  background-size: 150px, cover;
+  clip-path: polygon(0 29%, 50% 48%, 100% 29%, 100% 100%, 0 100%);
+  background-image: var(--grain),radial-gradient(ellipse at 50% 32%,#78223a,#510d26 62%,#320719);
+}
+.pocket-inner {
+  border: 1px solid #c69a617a;
+  border-radius: 6px;
+  inset: 7px;
+  border-color: #deb372aa;
+}
+.flap {
+  z-index: 4;
+  inset: 0 0 auto;
+  height: 61%;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 5px 3px #170a0799);
+}
+.flap-surface, .flap-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.flap-surface {
+  clip-path: url(#flap-clip);
+  background-size: 160px, cover;
+  background-image: var(--grain),radial-gradient(ellipse at 50% 30%,#94274b,#660e31 58%,#410920);
+}
+.wax {
+  z-index: 5;
+  left: 50%;
+  width: var(--seal-size);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  filter: drop-shadow(1px 6px 3px #21070799);
+  transition: filter .35s;
+  top: 52%;
+}
+.stationery:hover .wax {
+  filter: drop-shadow(1px 6px 3px #21070799) brightness(1.08);
+}
+.envelope-message {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-shadow: 0 1px 2px #38141a;
+  inset: 70% 4% 3%;
+  color: #ffe6b0;
+  font: 400 clamp(12px,min(3.6vw,2.2dvh),18px)/1.5 Marcellus,serif;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  gap: .55em;
+}
 
-.env{position:absolute;left:0;top:0;width:var(--W);height:var(--H);
-  perspective:calc(var(--W) * 1.5);perspective-origin:50% 15%}
-.envelope-intro[data-state=loading] .env,.envelope-intro[data-state=loading] .envelope-hint{opacity:0}
-.env img{display:block;-webkit-user-drag:none;pointer-events:none}
-.env-back,.env-pocket{position:absolute;inset:0;width:100%;height:100%}
-.env-back{z-index:1}.env-pocket{z-index:4}
+/* Let the live announcement sit between the backing and the front pocket. */
+.cover.is-opening {
+  position: absolute;
+  z-index: auto;
+  inset: 0;
+  background: transparent;
+  isolation: auto;
+  overflow: clip;
+  pointer-events: none;
+}
+.stationery.opening {
+  isolation: auto;
+}
+.opening-site .hero {
+  z-index: 1;
+  transform-origin: center top;
+  animation: lift-announcement 3.15s linear both;
+}
+.pocket-lip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #c5a15a;
+  pointer-events: none;
+}
+.opening .envelope-message {
+  animation: hush-prompt .24s ease-out both;
+}
+.opening .wax {
+  pointer-events: none;
+  animation: release-seal .62s ease-in-out both;
+}
+.opening .flap {
+  backface-visibility: hidden;
+  animation: lift-flap 1.25s .24s cubic-bezier(.4,0,.2,1) both;
+}
+.opening .pocket {
+  animation: lower-pocket 1.67s 1.48s cubic-bezier(.43,0,.2,1) both;
+}
+@keyframes lift-announcement {
+  0%, 21% {
+    transform: perspective(1100px) translateY(55dvh) scale(.86) rotateX(-4deg);
+    animation-timing-function: cubic-bezier(.22,.65,.27,1);
+  }
+  51% {
+    transform: perspective(1100px) translateY(10dvh) scale(.88) rotateX(-3deg);
+    animation-timing-function: cubic-bezier(.28,.6,.3,1);
+  }
+  83% {
+    transform: perspective(1100px) translateY(-5px) scale(.99);
+    animation-timing-function: ease-out;
+  }
+  100% { transform: none; }
+}
+@keyframes hush-prompt { to { opacity: 0; } }
+@keyframes release-seal {
+  from { transform: translate(-50%,-50%) rotate(-7deg); }
+  40% { transform: translate(-50%,-54%) rotate(-5deg) scale(1.035); }
+  to { opacity: 0; transform: translate(-50%,-65%) rotate(-3deg); }
+}
+@keyframes lift-flap {
+  from { transform: perspective(max(950px, 140vh)) rotateX(0); }
+  to { transform: perspective(max(950px, 140vh)) rotateX(112deg); }
+}
+@keyframes lower-pocket {
+  from { transform: translateY(0); }
+  to { transform: translateY(102%); }
+}
+.flap-surface:before,.flap-surface:after {
+  content: "";
+  position: absolute;
+  top: 4%;
+  width: min(44vw,28dvh);
+  aspect-ratio: 1;
+  background: var(--bird) center/contain no-repeat;
+  left: max(2vw,12px);
+  filter: drop-shadow(0 2px 1px #40061e);
+}
+.flap-surface:after {
+  left: auto;
+  right: max(2vw,12px);
+  scale: -1 1;
+}
+.flap-surface,.pocket {
+  background-blend-mode: soft-light,normal;
+  background-color: #56112b;
+}
+@media(max-aspect-ratio:4/5){.wax{top:55%}}
+.wax span {
+  font: 700 calc(var(--seal-size)*.47)/1 Tangerine;
+  transform: rotate(7deg) translate(-7%,4%);
+  color: #fadc94;
+  text-shadow: 0 2px 1px #240303;
+}
+.frontTitle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 39%;
+  translate: 0 -50%;
+  text-align: center;
+  color: #fce2a1;
+  font: 400 min(10vw,9dvh)/1.3 var(--telugu);
+  text-shadow: 0 2px 3px #370413;
+}
+.frontTitle small {
+  display: block;
+  font: 400 min(5.4vw,4.2dvh)/1.4 var(--telugu);
+  color: #ffe9b3;
+}
+.envelope-message svg {
+  width: min(6vw,3.7dvh);
+  height: auto;
+}
+@media(max-aspect-ratio:4/5){.frontTitle{top:49%;font-size:min(10.5vw,7dvh)}.frontTitle small{font-size:min(5.6vw,4dvh)}}
+.edge {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  width: min(32vw,26dvh);
+  aspect-ratio: 1;
+  background: url(/envelope/lotus/lotus.webp) center/contain no-repeat;
+  filter: drop-shadow(0 1px 1px #300412);
+}
+.edge.right {
+  left: auto;
+  right: 4px;
+  transform: scaleX(-1);
+}
+.wax:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url(/envelope/lotus/wax.webp);
+  background-size: contain;
+  background-repeat: no-repeat;
+  z-index: -1;
+}
+.pendant {
+  position: absolute;
+  width: min(97%,12dvh);
+  height: auto;
+  left: 44.5%;
+  top: 95%;
+  transform: translate(-50%,-12%) rotate(7deg);
+  transform-origin: 50% 12%;
+  z-index: -2;
+  pointer-events: none;
+}
 
-/* Top flap: two faces back to back, hinged on the top edge. It turns about rotateX inside the envelope's perspective. */
-.env-flap{position:absolute;z-index:5;left:0;top:0;width:100%;height:var(--flap-h);
-  transform-origin:50% 0;transform-style:preserve-3d}
-.flap-face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.flap-face img{width:100%;height:100%}
-.flap-back{transform:rotateX(180deg)}
-.flap-dim,.flap-glint{position:absolute;inset:0;
-  -webkit-mask:var(--flap-front) center / 100% 100% no-repeat;mask:var(--flap-front) center / 100% 100% no-repeat}
-.flap-dim{background:#1c0307;opacity:0}
-.flap-back .flap-dim{-webkit-mask-image:var(--flap-back);mask-image:var(--flap-back)}
-.flap-glint{overflow:hidden;opacity:.55}
-.flap-glint i{position:absolute;top:0;bottom:0;left:0;width:40%;transform:translateX(-101%);  /* parked off the flap */
-  background:linear-gradient(100deg,#ffe2a000 22%,#ffe7b273 50%,#ffe2a000 78%)}
-/* The raised flap's shadow on the pocket and card. */
-.flap-shade{position:absolute;z-index:4;left:0;top:0;width:100%;height:calc(var(--flap-h) * 1.2);opacity:0;pointer-events:none;
-  background:linear-gradient(#22040ab3,#22040a00);border-radius:calc(var(--W) * .01)}
-
-/* Seal and tassel share an origin at the centre of the seal. The kit sizes the seal by its diameter and hangs the
-   tassel's top 0.31 seal diameters below the seal centre, partly hidden behind the seal. */
-.seal-group{position:absolute;z-index:7;left:var(--seal-x);top:var(--seal-y);width:0;height:0}
-.env-seal,.seal-shadow{position:absolute;width:var(--seal-w);height:var(--seal-h);
-  left:calc(var(--seal-w) / -2);top:calc(var(--seal-h) / -2)}
-.seal-shadow{border-radius:50%;background:radial-gradient(closest-side,#2a0508a6 55%,#2a050800);
-  translate:0 calc(var(--seal-w) * .05);scale:1.04}
-.env-tassel{position:absolute;width:var(--tassel-w);height:var(--tassel-h);left:calc(var(--tassel-w) / -2);top:var(--tassel-drop);
-  transform-origin:50% 0}
-
-/* The invitation card: laid out at the screen's size, so it can open to fill the screen, and scaled down into the
-   pocket by GSAP (transform-origin 0 0). --u is its unit of size: 1.3% of the screen's width, or 0.9% of its height
-   when that is smaller, so the card reads well on tall phones and wide screens alike. will-change keeps the card on
-   its own layer at one raster scale while it grows, instead of being redrawn at every size (half the drawing work of
-   the opening; its text measured exactly as sharp). */
-.env-card{--u:min(calc(var(--W) * .013),calc(var(--H) * .009));will-change:transform;
-  position:absolute;z-index:3;left:0;top:0;width:var(--W);height:var(--H);transform-origin:0 0;
-  background:radial-gradient(ellipse at 50% 42%,#fffbf1,#fbefd6 68%,#f4e1bf);
-  box-shadow:0 calc(var(--u) * 2.2) calc(var(--u) * 5) #3d0f0a47,0 calc(var(--u) * .5) calc(var(--u) * 1.2) #3d0f0a33}
-.env-card::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:url('/art/plaster-grain.webp') center / calc(var(--u) * 60) repeat;mix-blend-mode:multiply;opacity:.12}
-.env-card::after{content:"";position:absolute;inset:calc(var(--u) * 2.6);pointer-events:none;
-  border:calc(var(--u) * .22) solid #b9873e;
-  box-shadow:inset 0 0 0 calc(var(--u) * .7) #fbf3e3,inset 0 0 0 calc(var(--u) * .86) #c99c55}
-.card-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:calc(var(--u) * 1.4);padding:calc(var(--u) * 6) calc(var(--u) * 7);text-align:center;line-height:1.15}
-.card-line{opacity:0}
-.card-symbol img{display:block;width:auto;height:calc(var(--u) * 8);margin:0 auto calc(var(--u) * .5)}
-.card-symbol p{font-size:calc(var(--u) * 3.5);color:#8a4a22}
-.card-heading{font-size:calc(var(--u) * 4.9);color:#6e1727;text-wrap:balance}
-.en .card-heading{font-size:calc(var(--u) * 3.9);text-transform:uppercase;letter-spacing:.2em}
-.card-name{font-size:calc(var(--u) * 10);line-height:1.05;color:#7e1530;text-shadow:0 calc(var(--u) * .12) #e8b875}
-.en .card-name{font-weight:700;letter-spacing:-.02em}
-.card-date{font-size:calc(var(--u) * 4.3);color:#57251f}
-.card-support{font-size:calc(var(--u) * 3.8);color:#6e3a26;text-wrap:balance}
-.te .card-heading,.te .card-name,.te .card-date,.te .card-support,.te .card-symbol p{line-height:1.3}
-
-/* The whole envelope (and its seal) is one button, covering the screen like the envelope. */
-.envelope-open{position:absolute;z-index:20;inset:0;
-  padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation}
-.envelope-open:disabled{cursor:default}
-.envelope-open:focus-visible{outline:2px solid #f3d38c;outline-offset:-8px;border-radius:6px}
-.envelope-intro .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-/* Hint: a small frosted pill over the envelope's lower edge, clear of the phone's home bar. */
-.envelope-hint{position:absolute;z-index:21;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 10px));translate:-50% 0;
-  width:max-content;max-width:92vw;display:flex;align-items:center;gap:.7em;padding:.38em 1.15em;border-radius:999px;
-  opacity:0;pointer-events:none;font-size:clamp(14px,1.9vmin,19px);line-height:1.25;
-  color:#f7dfa6;text-shadow:0 1px 2px #2a0307;background:#3a0710a6;border:1px solid #e8c47a73;
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 18px #2a03074d}
-.envelope-hint span+span::before{content:"·";margin-right:.7em;opacity:.7}
-.envelope-hint [lang=te]{font-family:var(--telugu);font-weight:400}
-.envelope-hint [lang=en]{font-family:var(--serif);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.78em}
-.envelope-loading{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:16px;color:#7a3a2a;opacity:.75}
-
-/* While the envelope is up, the hero waits: its entrance animations hold at their first frame, and play
-   from the start the moment the card hands over. */
-.envelope-waiting .hero,.envelope-waiting .hero *,.envelope-waiting .hero *::before,.envelope-waiting .hero *::after{animation-play-state:paused!important}
-html.envelope-lock,html.envelope-lock body{overflow:hidden}
-#guest-name:focus{outline:none}
+@keyframes pendulum{from{transform:translate(-50%,-12%) rotate(-2deg)}to{transform:translate(-50%,-12%) rotate(16deg)}}
+@media(prefers-reduced-motion:no-preference){.pendant{animation:pendulum 1.85s ease-in-out alternate infinite}}
+@media(max-aspect-ratio:4/5){.envelope-message{top:72%}}
+html.envelope-lock,html.envelope-lock body {
+  overflow: hidden;
+}
+.envelope-waiting .hero,.envelope-waiting .hero *,.envelope-waiting .hero *::before,.envelope-waiting .hero *::after {
+  animation-play-state: paused!important;
+}
+.opening-site {
+  height: 100dvh;
+  overflow: clip;
+}
+.opening-site .hero~* {
+  visibility: hidden;
+}
+.cover.en .frontTitle {
+  font: 700 min(14vw,12dvh)/1.05 Tangerine,cursive;
+}
+.cover.en .frontTitle small {
+  font: 400 min(4.6vw,3.7dvh)/1.4 Marcellus,serif;
+}
+.seal-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffe6b0;
+}
+.cover[data-ready=false] .stationery {
+  visibility: hidden;
+}

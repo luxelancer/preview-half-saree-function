@@ -10,7 +10,7 @@ Save to calendar offers a Google Calendar link for each event and a calendar fil
 
 The HTML includes bilingual link preview copy from `data.json` and the landscape `public/art/invitation-preview.jpg` image. Vercel's production domain supplies the absolute preview URLs at build time. Set `SITE_URL` to the full public origin when building for another host or a specific domain.
 
-The page opens with a sealed envelope that the guest taps to open. It uses GSAP, so run `npm ci` again after pulling this change. Its copy is under `envelope` in each language in `data.json`, its timings are in `src/envelope/timeline.js`, and [src/envelope/README.md](src/envelope/README.md) explains the layers, states and timeline. A link to a section such as `/#ceremony` skips the envelope.
+The sealed envelope opens on tap or keyboard activation. See [the envelope guide](src/envelope/README.md) for artwork, bilingual copy and timing. Section links skip the envelope.
 
 Full-size originals (the family portrait, the Vinayaka drawing, the music, the favicon and a few pictures) live in `source-art/`, which is never deployed. To replace one, swap the original and run `python3 tools/bake_web_assets.py` (see [source-art/README.md](source-art/README.md)); the site only ships the web-sized results.
 

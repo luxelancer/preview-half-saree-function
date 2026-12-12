@@ -1,0 +1,73 @@
+/* The two illustrations have different clear areas. Anchor the live type to
+   each canvas so the name, date and venue stay inside its arch. */
+.haldi{
+  position:relative;
+  container-type:inline-size;
+  margin-inline:calc(-1 * var(--details-gutter));
+  aspect-ratio:1056/1489;
+  background:#e8950a;
+  color:#511a12;
+  --axis:55%;
+}
+.haldi picture,.haldi img{display:block;width:100%;height:100%}
+.haldi h3,.haldi p,.haldi time{
+  position:absolute;
+  left:var(--axis);
+  translate:-50% -50%;
+  margin:0;
+  text-align:center;
+  line-height:1.25;
+  font-weight:400;
+  white-space:nowrap;
+}
+.haldi h3{top:26%;left:52%;font-size:7.6cqi;color:#701839}
+.haldi-name{
+  top:40%;
+  color:#fff4cc;
+  font-size:13.5cqi;
+  text-shadow:0 .25cqi .5cqi #92360080;
+}
+.haldi-when{
+  display:grid;
+  grid-template-columns:31% 37% 32%;
+  align-items:center;
+  width:51%;
+  top:55%;
+  font-size:3.7cqi;
+}
+.haldi-date{white-space:normal;border-inline:1px solid #ffefbe;line-height:1.08}
+.haldi-date b{display:block;margin-bottom:.1em;font:600 7cqi/1 var(--serif)}
+.haldi-place{top:72%;left:58%;font-size:4cqi}
+.haldi-place strong{display:block;font-size:6cqi;font-weight:400;color:#681634}
+.en .haldi h3{font:400 9cqi/1.2 var(--font-heading)}
+.en .haldi-name{font:700 13.6cqi/1.2 var(--font-signature)}
+.en .haldi-when{font:500 3.2cqi/1.3 var(--font-body)}
+.en .haldi-place{font:400 3.6cqi/1.4 var(--font-heading)}
+.en .haldi-place strong{font-size:5cqi}
+@media(max-width:959px){
+  .te .haldi-when{grid-template-columns:38% 31% 31%}
+}
+@media(min-width:960px){
+  /* The wide arch starts just 33px into the 1672px artwork. Extend only the
+     paper above its tip so the pendant trim clears it without moving the text. */
+  .haldi{
+    --trim-space:calc(var(--border-h) * .58);
+    margin-top:var(--trim-space);
+    aspect-ratio:1672/941;
+    --axis:50%;
+  }
+  .haldi::before{
+    content:"";
+    position:absolute;
+    inset:calc(-1 * var(--trim-space)) 0 auto;
+    height:calc(var(--trim-space) + 3.125%);
+    background:url('/art/haldi-wide.webp') center top / 100% 3200% no-repeat;
+    pointer-events:none;
+  }
+  .haldi h3,.en .haldi h3{top:23%;left:50%;font-size:4.4cqi}
+  .haldi .haldi-name{top:40%;font-size:8.5cqi}
+  .haldi .haldi-when{top:60%;width:46%;font-size:1.95cqi}
+  .haldi-date b{font-size:3.8cqi}
+  .haldi .haldi-place{top:79%;left:50%;font-size:1.8cqi}
+  .haldi .haldi-place strong{font-size:3cqi}
+}

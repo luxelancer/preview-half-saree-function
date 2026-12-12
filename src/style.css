@@ -315,7 +315,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --bell-long-w:clamp(25px,min(6vw,10.4svh),83px);
 }
 .schedule-sequence {
-  --schedule-gold:#ce8e1e;
   --schedule-wine:#790a15;
   --schedule-screen:100vh;
   position:relative;
@@ -459,27 +458,9 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   isolation:isolate;
   background:var(--schedule-edge,none),radial-gradient(ellipse at 52% 39%,var(--panel-light),var(--panel-tone) 64%,var(--panel-shadow));
 }
-.details .detail-card-haldi {
-  /* Dark ink straight on the gold: none of the ceremony's shadows (set on every card) and no glow. */
-  --text-halo:none;
-  --heading-halo:none;
-  --date-gild:linear-gradient(180deg,#5d2b07 10%,#2c1303 90%);
-  --carving-strength:.82;
-  --glow-color:#fff3cf38;
-  --glint-color:#fff6dccc;
-  --panel-tone:var(--schedule-gold);
-  --panel-light:#d59728;
-  --panel-shadow:#c7891a;
-  --panel-ink:#241002;
-  --panel-accent:#3a1f06;
-  --heading-gild:linear-gradient(180deg,#552606 6%,#3d1b04 55%,#241002 100%);
-  --text-firm:.35px;
-  --panel-ornament:#744211;
-  --schedule-edge:linear-gradient(to bottom,var(--schedule-gold),transparent 30%,transparent 75%,var(--schedule-gold));
-}
 .with-join .detail-card-ceremony .schedule-fronds{display:none}
 /* Liquid colour. The paper always carries the finished colour. .detail-flood is a deeper shade of the same colour
-   (amber under the Haldi gold, wine under the ceremony red, never a foreign colour) covering the panel below a water
+   (wine under the ceremony red, never a foreign colour) covering the panel below a water
    line; script slides it down with translate3d so the line chases the bottom of the screen (see App in main.jsx).
    Its crest is a seamless wave (four tiles across a strip twice the panel's width) that ripples sideways by itself
    and is swelled from script with the `scale` property. Everything that moves is a composited transform, so the
@@ -507,7 +488,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   animation:flood-ripple 7s linear infinite;
 }
 @keyframes flood-ripple{to{translate:-50% 0}}
-.details .detail-card-haldi{--flood-edge:#b9780f;--flood-deep:#9c600b}
 .details .detail-card-ceremony{--flood-edge:#5e0912;--flood-deep:#3a050c}
 /* No picture until panelPattern.js has picked the shape for the panel, so only that one downloads. */
 .details .detail-card{--pattern:none;--glint:linear-gradient(transparent,transparent)}

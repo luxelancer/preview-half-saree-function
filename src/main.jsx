@@ -15,6 +15,7 @@ import {fitPanelPattern} from './panelPattern.js';
 import './style.css';
 import './countdown.css';
 import './english.css';
+import './haldi.css';
 
 const mobileHeroArt = '/art/ceremony-mobile-peach.webp';
 
@@ -70,14 +71,30 @@ function EventBells() {
   </div>;
 }
 
-// Each event panel: heading, then a large date with the time and venue, on the carved panel surface. The carving is
-// the peacock-and-lotus pattern in the shape closest to the panel's, with the details in its empty centre
-// (see panelPattern.js).
-function ScheduleCard({variant, title, start, schedule, zone, venueLabel, directions}) {
+function HaldiPanel({copy, start}) {
+  const titleId = useId();
+  const {haldi} = copy;
+  return <section className="haldi" aria-labelledby={titleId}>
+    <picture>
+      <source media="(min-width: 960px)" srcSet="/art/haldi-wide.webp"/>
+      <img src="/art/haldi-portrait.webp" alt=""/>
+    </picture>
+    <h3 id={titleId}>{haldi.title}</h3>
+    <p className="haldi-name">{copy.name}</p>
+    <time dateTime={start} title={copy.zone} className="haldi-when">
+      <span>{haldi.day}</span>
+      <span className="haldi-date"><b>{haldi.dayNumber}</b> {haldi.monthYear}</span>
+      <span>{haldi.morning && <>{haldi.morning}<br/></>}{haldi.clock}</span>
+    </time>
+    <p className="haldi-place">{copy.venueLabel}<strong>{haldi.venue}</strong></p>
+  </section>;
+}
+
+function ScheduleCard({ title, start, schedule, zone, venueLabel, directions}) {
   const headingId = useId();
   const card = useRef(null);
   useLayoutEffect(() => fitPanelPattern(card.current), []);
-  return <section ref={card} className={'detail-card detail-card-'+variant} aria-labelledby={headingId}>
+  return <section ref={card} className="detail-card detail-card-ceremony" aria-labelledby={headingId}>
     <span className="detail-surface" aria-hidden="true">
       <span className="detail-paper"/>
       <span className="detail-flood"><span className="flood-crest"/></span>
@@ -85,7 +102,7 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
       <span className="detail-glow"><i/></span>
       <span className="detail-shine"><i/></span>
     </span>
-    {variant === 'ceremony' && <span className="schedule-fronds" aria-hidden="true"/>}
+    <span className="schedule-fronds" aria-hidden="true"/>
     <div className="detail-inner">
       <div className="section-name"><DetailBloom/><h3 id={headingId}>{title}</h3><DetailBloom right/></div>
       <LotusDivider/>
@@ -169,10 +186,11 @@ function CalendarMenu({c, lang, events, timeZone}) {
       setOpen(false);
       toggle.current.focus();
     };
-    document.addEventListener('pointerdown', outside);
+    // Let the target receive its click before collapsing the menu shifts the page.
+    document.addEventListener('click', outside);
     document.addEventListener('keydown', escape);
     return () => {
-      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('click', outside);
       document.removeEventListener('keydown', escape);
     };
   }, [open]);
@@ -247,8 +265,7 @@ function PageEffects(){
  },[]);
  // Scroll-synced liquid colour in the event panels. Each panel already carries its finished colour; a deeper shade of
  // the same colour (.detail-flood) covers the part below a water line and slides down out of the way. The line chases
- // the bottom of the screen with easing, so while you scroll the colour visibly flows down the panel like water, from
- // the Haldi panel through the ribbon into the ceremony panel, and at rest everything on screen is in its finished
+ // the bottom of the screen with easing, so while you scroll the colour visibly flows down the panel like water, and at rest everything on screen is in its finished
  // colour. The water line ripples sideways on its own (a CSS animation) and swells with the speed of the flow; a soft
  // light drifts across each panel and glints along the carving as it passes.
  // Performance: per frame this reads one rectangle per nearby panel and writes only transforms on a few composited
@@ -261,7 +278,7 @@ function PageEffects(){
    const panels=[...sequence.querySelectorAll('.detail-card')].map(card=>({
      card,surface:card.querySelector('.detail-surface'),flood:card.querySelector('.detail-flood'),crest:card.querySelector('.flood-crest'),
      glow:card.querySelector('.detail-glow i'),shine:card.querySelector('.detail-shine i'),
-     shineFrom:card.classList.contains('detail-card-ceremony')?1:0,painted:null,crestHeight:0,
+     painted:null,crestHeight:0,
    }));
    // At rest the water line sits one crest below the screen, so the settled screen shows no flood at all.
    const measureCrests=()=>panels.forEach(panel=>{panel.crestHeight=panel.crest.offsetHeight});
@@ -281,7 +298,7 @@ function PageEffects(){
      panel.painted=next;
      panel.flood.style.transform=`translate3d(0,${next.toFixed(1)}px,0)`;
      const pass=Math.min(1,Math.max(0,(height-box.top)/(height+box.height)));
-     const at=panel.shineFrom+(1-2*panel.shineFrom)*pass;
+     const at=1-pass;
      const light=`translate3d(${(at*100).toFixed(2)}%,0,0)`;
      panel.glow.style.transform=light;
      panel.shine.style.transform=light;
@@ -358,14 +375,14 @@ function App({event,copy,gallery}){
  const c=copy[lang];
  const hasHaldi=Boolean(event.haldiStart&&c.haldi);
  // The sealed envelope opens first, unless the link points straight at a section (#ceremony and so on).
- // 'envelope' while it waits and opens, 'handover' while its card dissolves into the hero, then 'done'.
+ // 'envelope' while it waits and opens, 'handover' while the hero lifts out of the pocket, then 'done'.
  const [intro,setIntro]=useState(()=>location.hash?'done':'envelope');
  // The page mounts once the envelope's artwork is ready (or has failed), so on a slow connection the envelope gets the
  // whole connection first; the page then loads behind the sealed envelope while the guest looks at it and taps.
  const [pageOn,setPageOn]=useState(()=>!!location.hash);
  const phoneArt=useMedia(phoneArtQuery);
  const wideArt=useMedia(wideArtQuery);
- // What the hand-over to the page waits for (at most 20 seconds, see the envelope's timeline): the hero picture for
+ // What the hand-over to the page waits for (at most 20 seconds, see EnvelopeIntro): the hero picture for
  // this screen, its gold title ribbon and the fonts. The hero picture is requested first, at high priority, the
  // moment the envelope is ready and before the page mounts, so nothing else gets ahead of it.
  const heroArt=phoneArt?mobileHeroArt:'/art/ceremony.webp';
@@ -389,15 +406,15 @@ function App({event,copy,gallery}){
    if(document.activeElement===document.body||!document.activeElement)document.getElementById('guest-name')?.focus({preventScroll:true});
  },[]);
  useEffect(()=>{
-   document.documentElement.classList.toggle('envelope-lock',intro==='envelope');
+   document.documentElement.classList.toggle('envelope-lock',intro!=='done');
    return()=>document.documentElement.classList.remove('envelope-lock');
  },[intro]);
  useEffect(()=>{document.documentElement.lang=lang;document.title=c.page;try{localStorage.setItem('invitation-language',lang)}catch{}},[lang,c.page]);
  const map=event.mapsPin||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.mapsSearch);
  return <>
- {intro!=='done'&&<EnvelopeIntro c={c} copy={copy} lang={lang} onReady={showPage} pageReady={pageReady} onOpen={music.prepare} onReveal={music.play} onHandover={introHandover} onDone={introDone}/>}
+ {intro!=='done'&&<EnvelopeIntro opening={intro==='handover'} c={c} copy={copy} lang={lang} onReady={showPage} pageReady={pageReady} onOpen={music.prepare} onReveal={music.play} onHandover={introHandover} onDone={introDone}/>}
  {intro==='done'&&<Akshinthalu/>}
- {pageOn&&<main className={'invitation '+lang+(intro==='envelope'?' envelope-waiting':'')} inert={intro==='envelope'}>
+ {pageOn&&<main className={'invitation '+lang+(intro==='envelope'?' envelope-waiting':intro==='handover'?' opening-site':'')} inert={intro!=='done'}>
    <section className="hero" aria-labelledby="guest-name">
      <picture className="art"><source media="(max-width: 1100px) and (max-aspect-ratio: 4/5)" srcSet={mobileHeroArt}/><img src="/art/ceremony.webp" alt="" fetchPriority="high" width="1536" height="1024"/></picture>
      {wideArt&&<div className="art art-wide" aria-hidden="true">
@@ -449,15 +466,14 @@ function App({event,copy,gallery}){
        <LotusDivider/>
      </div>
      <div className={hasHaldi ? 'schedule-sequence with-join' : 'schedule-sequence'}>
-       <ScheduleWave position="top"><EventBells/></ScheduleWave>
+       <ScheduleWave position="top">{!hasHaldi && <EventBells/>}</ScheduleWave>
        {hasHaldi && <>
-         <ScheduleCard variant="haldi" title={c.haldi.title} start={event.haldiStart}
-           schedule={c.haldi} zone={c.zone} venueLabel={c.venueLabel}/>
+         <HaldiPanel copy={c} start={event.haldiStart}/>
          <ScheduleWave position="join">
            <EventBells/>
          </ScheduleWave>
        </>}
-       <ScheduleCard variant="ceremony" title={c.pageTitle || c.title} start={event.start} schedule={c}
+       <ScheduleCard title={c.pageTitle || c.title} start={event.start} schedule={c}
          zone={c.zone} venueLabel={c.venueLabel}
          directions={{url:map, label:event.mapsPin ? c.pin : c.directions}}/>
        <ScheduleWave position="bottom"/>

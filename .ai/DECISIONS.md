@@ -16,11 +16,9 @@ Render the Telugu gallery fallback at build time with the same mosaic component 
 
 Keep one canonical `AGENTS.md` and a `CLAUDE.md` import. Keep the active checkpoint separate from durable context, decisions, and backlog so startup reads stay short. The working tree and Git history carry the implementation. Files from an uncommitted checkpoint need to travel with the working tree when moving to another checkout.
 
-## Envelope from layers, not video
+## Lotus envelope
 
-The opening is built from the supplied artwork as separate layers in one coordinate system, animated by a single GSAP timeline, rather than as a video or GIF. That keeps it sharp at every size, lets the card carry live bilingual text, and lets the timing be tuned in `timeline.js`. The envelope is pocket-style. The artwork is drawn in eight shapes, and the one closest to the screen's proportions is used and stretched the last little way, so the envelope covers any screen exactly, edge to edge, with its own edges visible and without cropping or turning it on its side. It stays full screen while it opens, and the card opens to fill the screen. No card or sound assets were supplied: the card is built in CSS around the existing Vinayaka art, and there is no sound.
-
-The layer must never block the invitation. If the artwork fails, takes more than 20 seconds or the timeline throws, the layer hands over at once; reduced motion gets a half-second fade; a link to a section skips it; and `<main>` is `inert` only while the envelope is up.
+The approved lotus envelope uses responsive CSS layers and a shared SVG flap curve. The live hero lifts through the pocket to avoid duplicating the invitation in a separate card. Keep the English opening hint and hand, localized button name and reduced-motion shortcut. See [the envelope guide](../src/envelope/README.md).
 
 ## Scroll effects move layers, never restyle them
 
@@ -28,7 +26,7 @@ Scroll-synced effects write only transforms (or the individual `scale`/`translat
 
 ## Load in the order the guest sees things
 
-The sealed envelope's artwork loads alone: the page mounts only once it is ready (or has failed). The hero's picture is then requested first at high priority, and everything below the hero mounts once the hero's pictures are ready (or when the opening ends). The opening waits, with caps, for the card's fonts and emblem before its text and for the hero's pictures before the hand-over, so nothing is shown half-loaded. Slow connections (2G/3G, under 2.5 Mb/s, Data Saver) get the half-size envelope artwork and download the music only at the hand-over. Only the hero layer and panel pattern for the current screen are drawn, so only they download. Originals live in `source-art/` (never deployed) and `tools/bake_web_assets.py` makes the web-sized files from them.
+The sealed envelope's artwork loads alone: the page mounts only once it is ready (or has failed). The hero's picture is then requested first at high priority, and everything below the hero mounts once the hero's pictures are ready (or when the opening ends). The opening waits up to 20 seconds for the hero. Music starts as the hero rises. Only the hero layer and panel pattern for the current screen are drawn, so only they download. Originals live in `source-art/` (never deployed) and `tools/bake_web_assets.py` makes the web-sized files from them.
 
 ## Security headers and caching on Vercel
 

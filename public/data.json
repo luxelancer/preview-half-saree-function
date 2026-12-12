@@ -109,9 +109,7 @@
       "nameSuffix": "",
       "pageTitle": "పుష్పాలంకరణ వేడుక",
       "envelope": {
-        "label": "ఆహ్వాన పత్రిక కవరు",
         "open": "కవరు తెరిచి ఆహ్వాన పత్రిక చూడండి",
-        "hint": "తెరవడానికి తాకండి",
         "loading": "ఆహ్వాన పత్రిక సిద్ధమవుతోంది"
       }
     },
@@ -164,7 +162,6 @@
       "blessings": "We look forward to welcoming you",
       "nameSuffix": "’s",
       "envelope": {
-        "label": "Invitation envelope",
         "open": "Open the envelope to see the invitation",
         "hint": "Tap to open",
         "loading": "Preparing your invitation"
