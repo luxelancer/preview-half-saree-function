@@ -1,0 +1,22 @@
+# Project context
+
+## Purpose and requirements
+
+This is a bilingual Telugu and English static Pattu Voni invitation. Guests can read the event schedule and venue, open Maps, save an `.ics` calendar event, see a countdown, and browse portraits. Telugu is the default language. The browser stores the language preference locally. The application has no backend, database, analytics, or guest-data collection.
+
+## Architecture and entry points
+
+| Location | Role |
+| --- | --- |
+| `index.html`, `src/main.jsx` | HTML shell and React 19 entry point. Fetches `/data.json`, prepares copy, and renders the invitation. |
+| `public/data.json`, `src/event.js` | Content for both languages, event data, and gallery metadata. Formats schedules via `Intl`, supplies countdown values, and generates calendar files client-side. |
+| `src/ScheduleWave.jsx`, `src/style.css`, `src/countdown.css` | Event section transitions, bell motion, responsive layout, and countdown styles. |
+| `src/EditorialGallery.jsx`, `src/gallery.css`, `vite.config.js` | Gallery, dialog viewer, and build-time Telugu gallery fallback for browsers without JavaScript. |
+| `public/art/`, `public/gallery/` | Local invitation art and photo assets. Paths are served from the site root. |
+
+## Conventions and integrations
+
+- Use an ISO date/time with an explicit offset and a matching IANA zone. Keep event data in the source JSON and both languages consistent. The Maps pin is an outbound link. No signing keys, API credentials, or database migrations are required by the checked-in app.
+- Preserve the invitation's established visual theme. Fit borders, portraits, and decorations to the screen, keep faces visible, and honor reduced-motion preferences. Keep approved layouts and unrelated sections intact for targeted changes.
+- Vite 7 builds `dist/` for static hosting. Deployment configuration exists in `vercel.json` and `.openai/hosting.json`. The active production host, deployment workflow, and deployed revision were outside the repository assessment.
+- The [README](../README.md) documents setup, content edits, and static publishing. JavaScript-free preview crawlers receive the generic HTML title, as noted there. Use the [handoff](HANDOFF.md) for local work that may be newer than Git HEAD.

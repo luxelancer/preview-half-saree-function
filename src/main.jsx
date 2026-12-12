@@ -7,6 +7,7 @@ import '@fontsource/allura/latin-400.css';
 import {prepareInvitation,countdown,calendarFile} from './event.js';
 import ScheduleWave from './ScheduleWave.jsx';
 import EditorialGallery from './EditorialGallery.jsx';
+import SilkAmoeba from './SilkAmoeba.jsx';
 import './style.css';
 import './countdown.css';
 
@@ -105,9 +106,10 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
             </div>
           </>}
         </div>
-        <img className="schedule-portrait" src={`/art/schedule-${variant}-portrait.webp`}
-          width={portraitWidth} height={portraitHeight} style={{'--portrait-ratio': portraitWidth / portraitHeight}}
-          alt="" loading="lazy" decoding="async"/>
+        <div className="schedule-portrait" aria-hidden="true">
+          <img src={`/art/schedule-${variant}-portrait.webp`} width={portraitWidth} height={portraitHeight}
+            alt="" loading="lazy" decoding="async"/>
+        </div>
       </div>
     </div>
   </section>;
@@ -273,6 +275,7 @@ function App({event,copy,gallery}){
          <p className="blessings">{c.blessings}</p>
        </div>
      </div>
+     <SilkAmoeba alt={lang === 'te' ? `${c.name} తన కుటుంబంతో` : `${c.name} with her family`}/>
    </footer>
    </div>
  </main>
