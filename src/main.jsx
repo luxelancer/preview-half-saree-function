@@ -46,8 +46,8 @@ function ScrollSeal(){
 }
 function HeroBotanicals(){
  return <div className="hero-botanicals" aria-hidden="true">
-   <div className="hero-foliage foliage-left"><img src="/art/mango-branch.webp" alt=""/></div>
-   <div className="hero-foliage foliage-right"><img src="/art/mango-branch.webp" alt=""/></div>
+   <div className="hero-foliage foliage-left"><img src="/art/mango-branch-soft.webp" alt=""/></div>
+   <div className="hero-foliage foliage-right"><img src="/art/mango-branch-soft.webp" alt=""/></div>
    <img className="hero-garland garland-left-outer" src="/art/jasmine-long.webp" alt=""/>
    <img className="hero-garland garland-left-inner" src="/art/jasmine-short.webp" alt=""/>
    <img className="hero-garland garland-right-outer" src="/art/jasmine-short.webp" alt=""/>
@@ -78,8 +78,10 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
   return <section className={'detail-card detail-card-'+variant} aria-labelledby={headingId}>
     <span className="detail-surface" aria-hidden="true">
       <span className="detail-paper"/>
-      <span className="detail-glow"/>
-      <span className="detail-shine"/>
+      <span className="detail-flood"><span className="flood-crest"/></span>
+      <span className="detail-relief"/>
+      <span className="detail-glow"><i/></span>
+      <span className="detail-shine"><i/></span>
     </span>
     {variant === 'haldi' && <MarigoldPetals/>}
     {variant === 'ceremony' && <span className="schedule-fronds" aria-hidden="true"/>}
@@ -251,69 +253,91 @@ function App({event,copy,gallery}){
    });
    return()=>obs.disconnect();
  },[]);
- // Scroll-synced panel colour and light. The colour floods down each carved panel to a line near the bottom of the
- // screen (--paint, in px from the top of the panel surface), so it flows from the Haldi panel through the ribbon
- // into the ceremony panel as you scroll, and drains back if you scroll up. It eases toward the line each frame, and
- // its edge is a water line: --wave-x ripples it sideways and --wave-h swells it with the speed of the flow, then
- // both settle and the loop stops once the water is still. Each heading and detail line fades in once the colour has reached it (and out if it is unpainted again),
- // so the text never sits unreadable on bare plaster. --shine (0 to 1 across a panel's pass) moves the light and
- // glints. Reduced motion keeps everything painted, visible and at rest.
+ // Scroll-synced liquid colour in the event panels. Each panel already carries its finished colour; a deeper shade of
+ // the same colour (.detail-flood) covers the part below a water line and slides down out of the way. The line chases
+ // the bottom of the screen with easing, so while you scroll the colour visibly flows down the panel like water, from
+ // the Haldi panel through the ribbon into the ceremony panel, and at rest everything on screen is in its finished
+ // colour. The water line ripples sideways on its own (a CSS animation) and swells with the speed of the flow; a soft
+ // light drifts across each panel and glints along the carving as it passes.
+ // Performance: per frame this reads one rectangle per nearby panel and writes only transforms on a few composited
+ // layers, so the browser never restyles, re-lays-out or repaints the panels while scrolling. The loop sleeps when
+ // the water is still. Reduced motion shows the finished colour, without the flood, ripple or light.
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   const cards=[...document.querySelectorAll('.detail-card')];
-   const lines=new Map(cards.map(card=>[card,[...card.querySelectorAll('.section-name, .detail-inner > .heading-lotus, .info, .schedule-divider')]]));
    const sequence=document.querySelector('.schedule-sequence');
-   sequence?.classList.add('is-painting');
-   const visible=new Set();
-   const painted=new Map();
+   if(!sequence)return;
+   const panels=[...sequence.querySelectorAll('.detail-card')].map(card=>({
+     card,surface:card.querySelector('.detail-surface'),flood:card.querySelector('.detail-flood'),crest:card.querySelector('.flood-crest'),
+     glow:card.querySelector('.detail-glow i'),shine:card.querySelector('.detail-shine i'),
+     shineFrom:card.classList.contains('detail-card-ceremony')?1:0,painted:null,crestHeight:0,
+   }));
+   // At rest the water line sits one crest below the screen, so the settled screen shows no flood at all.
+   const measureCrests=()=>panels.forEach(panel=>{panel.crestHeight=panel.crest.offsetHeight});
+   const near=new Set();
    let frame=0;
-   let ripple=0;
    let energy=0;
-   const paintLine=()=>window.innerHeight*.9;
-   const target=card=>paintLine()-card.querySelector('.detail-surface').getBoundingClientRect().top;
-   const update=()=>{
+   let last=0;
+   // Easing and decay are time-based, so the water feels the same at 60, 90 or 120 frames a second.
+   const place=(panel,height,follow)=>{
+     const box=panel.surface.getBoundingClientRect();
+     // Water line in px from the top of the panel surface: one resting crest below the bottom of the screen, so the
+     // settled screen never shows the flood, while the line's lag shows it flowing during a scroll. Kept just outside
+     // the surface when the panel is off screen.
+     const goal=Math.min(Math.max(height-box.top+panel.crestHeight*1.1+2,0),box.height+160);
+     const current=panel.painted??goal;
+     const next=Math.abs(goal-current)<.5?goal:current+(goal-current)*follow;
+     panel.painted=next;
+     panel.flood.style.transform=`translate3d(0,${next.toFixed(1)}px,0)`;
+     const pass=Math.min(1,Math.max(0,(height-box.top)/(height+box.height)));
+     const at=panel.shineFrom+(1-2*panel.shineFrom)*pass;
+     const light=`translate3d(${(at*100).toFixed(2)}%,0,0)`;
+     panel.glow.style.transform=light;
+     panel.shine.style.transform=light;
+     return [next!==goal,Math.abs(next-current)];
+   };
+   const update=now=>{
      frame=0;
+     const dt=last?Math.min(.1,(now-last)/1000):1/60;
+     last=now;
+     const follow=1-Math.exp(-dt/.2);  // the water trails the screen by about a fifth of a second
      const height=window.innerHeight;
      let moving=false;
      let flow=0;
-     for(const card of visible){
-       const box=card.getBoundingClientRect();
-       card.style.setProperty('--shine',Math.min(1,Math.max(0,(height-box.top)/(height+box.height))).toFixed(3));
-       const goal=target(card);
-       const current=painted.get(card)??goal;
-       const next=Math.abs(goal-current)<.5?goal:current+(goal-current)*.14;
-       if(next!==goal)moving=true;
-       flow=Math.max(flow,Math.abs(next-current));
-       painted.set(card,next);
-       card.style.setProperty('--paint',next.toFixed(1)+'px');
-       const paintedTo=card.querySelector('.detail-surface').getBoundingClientRect().top+next-height*.03;
-       for(const line of lines.get(card)){
-         const box=line.getBoundingClientRect();
-         line.classList.toggle('is-painted',box.top+box.height/2<paintedTo);
-       }
+     for(const panel of near){
+       const [chasing,speed]=place(panel,height,follow);
+       moving||=chasing;
+       flow=Math.max(flow,speed/(dt*60));  // px per 60fps frame
      }
-     energy=Math.max(energy*.95,Math.min(1,flow/45));
-     ripple=(ripple+.6+energy*5)%100000;
-     sequence?.style.setProperty('--wave-x',ripple.toFixed(1)+'px');
-     sequence?.style.setProperty('--wave-h',(26+energy*58).toFixed(1)+'px');
-     if(moving||energy>.03)schedule();
+     energy=Math.max(energy*Math.exp(-dt/.33),Math.min(1,flow/45));
+     const scale=`1 ${(1+energy*1.7).toFixed(3)}`;
+     for(const panel of near)panel.crest.style.scale=scale;
+     if(moving||energy>.02)schedule();
+     else last=0;
    };
    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
-   // Start every panel at its true paint position so nothing flashes before the first scroll.
-   cards.forEach(card=>{const goal=target(card);painted.set(card,goal);card.style.setProperty('--paint',goal.toFixed(1)+'px')});
+   // Start every panel at its true position so nothing flashes before the first scroll.
+   sequence.classList.add('is-flowing');
+   measureCrests();
+   panels.forEach(panel=>place(panel,window.innerHeight,1));
+   const resize=()=>{measureCrests();schedule()};
    const observer=new IntersectionObserver(entries=>{
-     entries.forEach(({target:card,isIntersecting})=>isIntersecting?visible.add(card):visible.delete(card));
+     for(const {target,isIntersecting} of entries){
+       const panel=panels.find(item=>item.card===target);
+       if(isIntersecting)near.add(panel);else near.delete(panel);
+       panel.card.classList.toggle('is-near',isIntersecting);
+     }
      schedule();
-   },{rootMargin:'15% 0px'});
-   cards.forEach(card=>observer.observe(card));
+   },{rootMargin:'25% 0px'});
+   panels.forEach(panel=>observer.observe(panel.card));
    window.addEventListener('scroll',schedule,{passive:true});
-   window.addEventListener('resize',schedule,{passive:true});
+   window.addEventListener('resize',resize,{passive:true});
    return()=>{
      observer.disconnect();
      window.removeEventListener('scroll',schedule);
-     window.removeEventListener('resize',schedule);
+     window.removeEventListener('resize',resize);
      cancelAnimationFrame(frame);
-     sequence?.classList.remove('is-painting');
+     sequence.classList.remove('is-flowing');
+     panels.forEach(panel=>{panel.card.classList.remove('is-near');[panel.flood,panel.glow,panel.shine].forEach(el=>el.style.transform='');panel.crest.style.scale='';});
    };
  },[]);
  const map=event.mapsPin||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.mapsSearch);

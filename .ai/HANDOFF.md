@@ -1,8 +1,8 @@
 # Handoff
 
-- Last updated: 2026-12-12 14:45 IST (UTC+05:30)
+- Last updated: 2026-12-12 15:05 IST (UTC+05:30)
 - Status: completed and committed locally on `main` (not pushed)
-- Branch and checkpoint base: `main` at `395dcbf` (envelope opening). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
+- Branch and checkpoint base: `main` at `61d63f3` (full-screen sealed envelope). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
 
 ## Objective and acceptance
 
@@ -67,6 +67,36 @@ The user asked for the sealed envelope to fill the screen with no spacing, witho
   - Frames at 1440×900, 390×844, 768×1024 and 844×390 (seeked).
   - Behaviour checks, `final10.py` and the contrast checks all pass. The pill's contrast was computed by hand (about 12:1 on velvet, about 7:1 over the gold beads), because axe can't see through its blur.
 
+## Follow-up: event panels on phones (lag, colour, alignment, height)
+
+The user reported, from a phone screenshot, that the event panels showed yellow, their text was misaligned and hard to read, the flowing colour and other animations lagged badly, and the panels looked short. The screenshot matches the live site, which was several commits behind the local `main` at the time.
+
+- **Cause of the lag:** measured with Playwright on a 390×844 phone with the CPU slowed 4×. The paint loop wrote `--paint`, `--wave-x` and `--wave-h` on `.schedule-sequence` and `--shine` on each card every frame, which restyled up to about 1,300 elements a frame. It also re-read every text line's position each frame, and repainted the masked cover. Scrolling the panels ran at a median of 100–117ms per frame.
+- **Colour flow rebuilt (App in `main.jsx`, style.css):**
+  - `.detail-paper` always carries the finished colour.
+  - `.detail-flood` is a deeper shade of the same colour (`--flood-edge` and `--flood-deep`: amber under Haldi, wine under the ceremony). It slides down with `translate3d`.
+  - Its `.flood-crest` is a seamless wave strip that ripples with a CSS `translate` animation and is swelled from script with `scale`.
+  - The water line chases one resting crest below the bottom of the screen, with time-based easing (0.2s lag; the swell decays over 0.33s). So while you scroll, the colour visibly trails up to about 380px at 1,000px/s, and at rest the screen shows no flood at all.
+  - The relief (`.detail-relief`, overlay blend, static) now sits above the flood. The glow and shine are real `<i>` elements moved by transform, and the glow no longer uses `soft-light`.
+  - Text is no longer gated on the paint (`is-painting`/`is-painted` removed); it is always visible.
+  - Per frame, the loop reads one rectangle per nearby panel and writes only transforms, then sleeps when still. Reduced motion and no-JS show no flood.
+- **Centred details:** `.info-grid` is one centred column at every size. The date numeral has the weekday and month beneath it; the time and venue each have their icon above. The subgrid alignment was removed.
+- **Phones (≤670 portrait):**
+  - `.detail-inner` has a min-height of max(600px, 94% of the screen), with its content centred.
+  - Larger type: title 26–40px, info 20–26px, labels 16.5–18.5px (Telugu 18–20px), address 16px.
+  - A wider calm zone in the carving behind the text.
+- **Portrait tablets:** a min-height of 80% of the screen and larger type.
+- **Other lag:**
+  - Plaster: `.plaster-background` uses the pre-blended tiles `plaster-wall.webp` and `plaster-wall-phone.webp` instead of a live overlay blend across the whole lower page. They are pixel-identical: mean difference under 1 level in 255.
+  - Hero branches: they use the pre-blurred `mango-branch-soft.webp` instead of a live `filter: blur()` on their animated container.
+  - Footer outline: `SilkAmoeba` redraws at most 30 times a second.
+  - `tools/bake_textures.py` makes the baked images.
+- **Verified:**
+  - Same throttled phone: the panels, countdown, gallery and footer, and the idle hero all have a median of 16.7ms per frame with no frames over 50ms (before: 117, 83, 67 and 67ms). The envelope opening has a median of 16.7ms.
+  - Panels captured at 360×780, 390×844, 430×932, 768×1024, 820×1180, 844×390, 1440×900 and 1920×1080, in both languages.
+  - At rest, the crest sits below the screen.
+  - Regression (`final10.py`), contrast (`axe10.py`) and envelope behaviour checks all pass.
+
 ## Next action
 
-After pulling, run `npm ci` (gsap is new). Push when the user approves.
+Push when the user approves. The live site will not show any of these fixes until it is pushed and redeployed. After pulling elsewhere, run `npm ci` (gsap is new).

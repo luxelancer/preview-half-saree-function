@@ -90,10 +90,17 @@ export default function SilkAmoeba({alt}) {
       paths.forEach((path, index) => path.setAttribute('d', silhouette(angle, contours[index])));
     }
 
+    // The outline morphs slowly, so it is redrawn at most 30 times a second: each redraw repaints the clipped photo.
+    let lastDrawn = -Infinity;
     function tick(now) {
       nextFrame = null;
       if (lastTime !== null) elapsed += now - lastTime;
       lastTime = now;
+      if (now - lastDrawn < 1000 / 30 - 2) {
+        nextFrame = requestAnimationFrame(tick);
+        return;
+      }
+      lastDrawn = now;
 
       if (elapsed < entranceDuration) {
         const progress = elapsed === 0 ? 0 : entranceEase(elapsed / entranceDuration);
