@@ -177,6 +177,55 @@
 .countdown-calendar:hover { color: #8b2946; }
 .countdown-calendar svg { flex: none; }
 
+/* Save-to-calendar choices: one Google link per event, plus the .ics file holding both. */
+.calendar-menu {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  margin-bottom: clamp(24px, 4.5cqi, 65px);
+}
+
+.calendar-menu .countdown-calendar { margin-bottom: 0; }
+
+.calendar-options {
+  display: grid;
+  gap: 8px;
+  width: min(88%, 380px);
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-options[hidden] { display: none; }
+
+.calendar-options a {
+  display: grid;
+  gap: 1px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid #bb873c;
+  border-radius: 12px;
+  background: #faead5;
+  color: #692035;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 4px 12px -8px #6b142866;
+}
+
+.calendar-options a:hover { background: #fff3e2; }
+.calendar-options a:focus-visible { outline: 2px solid #9a4226; outline-offset: 3px; }
+.calendar-options span { font-size: clamp(16px, 1.5cqi, 20px); font-weight: 600; line-height: 1.25; }
+.calendar-options small { color: #8a4b3a; font-size: clamp(13px, 1.2cqi, 16px); line-height: 1.3; }
+.te .calendar-options span { font-weight: 400; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .calendar-options:not([hidden]) { animation: calendar-options-in 260ms cubic-bezier(.22, 1, .36, 1) both; }
+}
+
+@keyframes calendar-options-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
 .count-card {
   --card-cream: #faead5;
   display: grid;

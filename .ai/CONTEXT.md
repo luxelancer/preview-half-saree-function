@@ -2,16 +2,16 @@
 
 ## Purpose and requirements
 
-This is a bilingual Telugu and English static Pattu Voni invitation. Guests can read the event schedule and venue, open Maps, save an `.ics` calendar event, see a countdown, and browse portraits. Telugu is the default language. The browser stores the language preference locally. The application has no backend, database, analytics, or guest-data collection.
+This is a bilingual Telugu and English static Pattu Voni invitation. Guests can read the event schedule and venue, open Maps, add both events to Google Calendar or another calendar, see a countdown, and browse portraits. Telugu is the default language. The browser stores the language preference locally. The application has no backend, database, analytics, or guest-data collection.
 
 ## Architecture and entry points
 
 | Location | Role |
 | --- | --- |
 | `index.html`, `src/main.jsx` | HTML shell and React 19 entry point. Fetches `/data.json`, prepares copy, and renders the invitation. |
-| `public/data.json`, `src/event.js` | Content for both languages, event data, and gallery metadata. Formats schedules via `Intl`, supplies countdown values, and generates calendar files client-side. |
+| `public/data.json`, `src/event.js` | Content for both languages, event data, and gallery metadata. Formats schedules via `Intl` (Telugu day parts come from a local table), supplies countdown values, and builds the calendar entries, `.ics` text and Google Calendar links. |
 | `src/ScheduleWave.jsx`, `src/style.css`, `src/countdown.css` | Event section transitions, bell motion, responsive layout, and countdown styles. |
-| `src/EditorialGallery.jsx`, `src/gallery.css`, `vite.config.js` | Gallery, dialog viewer, and build-time Telugu gallery fallback for browsers without JavaScript. |
+| `src/EditorialGallery.jsx`, `src/gallery.css`, `vite.config.js` | Gallery, dialog viewer, and build-time Telugu gallery fallback for browsers without JavaScript. `vite.config.js` also writes `invitation-te.ics` and `invitation-en.ics` at build time and serves them in development. |
 | `public/art/`, `public/gallery/` | Local invitation art and photo assets. Paths are served from the site root. |
 
 ## Conventions and integrations

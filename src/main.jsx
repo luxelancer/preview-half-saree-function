@@ -1,10 +1,10 @@
-import React,{useEffect,useId,useState} from 'react';
+import React,{useEffect,useId,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {CalendarDays,AlarmClock,MapPin,ChevronDown} from 'lucide-react';
 import '@fontsource/akaya-telivigala/telugu-400.css';
 import '@fontsource-variable/cormorant-garamond';
 import '@fontsource/allura/latin-400.css';
-import {prepareInvitation,countdown,calendarFile} from './event.js';
+import {prepareInvitation,countdown,calendarEvents,calendarPath,googleCalendarUrl} from './event.js';
 import ScheduleWave from './ScheduleWave.jsx';
 import EditorialGallery from './EditorialGallery.jsx';
 import SilkAmoeba from './SilkAmoeba.jsx';
@@ -141,7 +141,50 @@ function CountdownCard({value, previous, unit}) {
   </div>;
 }
 
-function Counter({c,start,onSaveCalendar}) {
+// Google Calendar can't open .ics files on Android, so each event also gets its own Google link.
+function CalendarMenu({c, lang, events, timeZone}) {
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const root = useRef(null);
+  const toggle = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = event => { if (!root.current.contains(event.target)) setOpen(false); };
+    const escape = event => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      toggle.current.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
+  return <div className="calendar-menu" ref={root}>
+    <button ref={toggle} type="button" className="countdown-calendar" aria-expanded={open} aria-controls={menuId}
+      onClick={() => setOpen(value => !value)}>
+      <CalendarDays size={18} aria-hidden="true"/>{c.calendar}
+    </button>
+    <ul id={menuId} className="calendar-options" hidden={!open}>
+      {events.map(item => <li key={item.uid}>
+        <a href={googleCalendarUrl(item, timeZone)} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+          <span>{c.calendarGoogle}</span><small>{item.title}</small>
+        </a>
+      </li>)}
+      <li>
+        <a href={calendarPath(lang)} type="text/calendar" onClick={() => setOpen(false)}>
+          <span>{c.calendarFile}</span><small>{events.map(item => item.title).join(' · ')}</small>
+        </a>
+      </li>
+    </ul>
+  </div>;
+}
+
+function Counter({c,start,calendar}) {
   const [time, setTime] = useState(() => {
     const current = countdown(start);
     return {current, previous: current};
@@ -169,15 +212,8 @@ function Counter({c,start,onSaveCalendar}) {
         <CountdownCard key={i} value={value} previous={time.previous[i]} unit={c.units[i]}/>
       ))}
     </div>
-    <button type="button" className="countdown-calendar" onClick={onSaveCalendar}>
-      <CalendarDays size={18} aria-hidden="true"/>{c.calendar}
-    </button>
+    {calendar}
   </section>;
-}
-function saveCalendar(event){
- const url=URL.createObjectURL(new Blob([calendarFile(event)],{type:'text/calendar;charset=utf-8'}));
- const a=document.createElement('a');a.href=url;a.download=event.summary.replace(/[^a-z0-9]+/gi,'-')+'.ics';document.body.append(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
 function App({event,copy,gallery}){
  const [lang,setLang]=useState(()=>{try{return localStorage.getItem('invitation-language')==='en'?'en':'te'}catch{return 'te'}});
@@ -261,7 +297,8 @@ function App({event,copy,gallery}){
          directions={{url:map, label:event.mapsPin ? c.pin : c.directions}}/>
        <ScheduleWave position="bottom" above="wine" below="paper"/>
      </div>
-     <Counter c={c} start={event.start} onSaveCalendar={()=>saveCalendar(event)}/>
+     <Counter c={c} start={event.start}
+       calendar={<CalendarMenu c={c} lang={lang} events={calendarEvents(event, copy, lang)} timeZone={event.timeZone}/>}/>
    </section>
    {gallery?.photos?.length >= 4 && c.gallery && <EditorialGallery photos={gallery.photos} copy={c.gallery} lang={lang}/>}
    <footer className="footer">

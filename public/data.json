@@ -1,7 +1,9 @@
 {
   "event": {
     "start": "2026-12-16T12:00:00+05:30",
+    "end": "2026-12-16T15:00:00+05:30",
     "haldiStart": "2026-12-15T16:00:00+05:30",
+    "haldiEnd": "2026-12-15T18:00:00+05:30",
     "mapsPin": "https://maps.app.goo.gl/TgMaNm4RLtqPMRBf6?g_st=aw",
     "timeZone": "Asia/Kolkata",
     "calendarUid": "geethanvitha-pattu-voni-20261216@invitation"
@@ -71,7 +73,7 @@
       "time": "{time} గంటల నుండి",
       "zone": "భారత కాలమానం",
       "venueLabel": "వేదిక",
-      "venue": "ఎ కన్వెన్షన్\u200cస్",
+      "venue": "ఏ కన్వెన్షన్స్",
       "city": "హెచ్‌పీ పెట్రోల్ బంక్ పక్కన, పూల్ బాగ్ రోడ్, విజయనగరం",
       "countdown": "కార్యక్రమానికి మిగిలిన సమయం",
       "saveDate": "తేదీ గుర్తుంచుకోండి",
@@ -85,6 +87,8 @@
       "directions": "వేదిక స్థానం వెతకండి",
       "pin": "మ్యాప్స్‌లో తెరవండి",
       "calendar": "క్యాలెండర్‌లో సేవ్ చేయండి",
+      "calendarGoogle": "గూగుల్ క్యాలెండర్",
+      "calendarFile": "ఐఫోన్ & ఇతర క్యాలెండర్లు",
       "gallery": {
         "title": "గీతాన్విత చిత్రమాలిక",
         "subtitle": "చిన్న చిన్న క్షణాలు, జీవితాంతం నిలిచే జ్ఞాపకాలు.",
@@ -133,6 +137,8 @@
       "directions": "Search in Maps",
       "pin": "Open venue in Maps",
       "calendar": "Save to calendar",
+      "calendarGoogle": "Google Calendar",
+      "calendarFile": "iPhone & other calendars",
       "gallery": {
         "title": "GEETHANVITHA's Gallery",
         "subtitle": "Little moments, a lifetime of memories.",

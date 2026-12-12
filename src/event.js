@@ -1,3 +1,12 @@
+// Telugu invitations name the part of the day the way people say it: 4 PM is సాయంత్రం, not మధ్యాహ్నం.
+const teluguDayParts = [[5, 'ఉదయం'], [12, 'మధ్యాహ్నం'], [16, 'సాయంత్రం'], [19, 'రాత్రి']];
+
+function teluguDayPart(hour) {
+  let part = teluguDayParts.at(-1)[1];
+  for (const [from, name] of teluguDayParts) if (hour >= from) part = name;
+  return part;
+}
+
 function formatSchedule(timestamp, timeZone, lang, {morning, time}) {
   const start = new Date(timestamp);
   const locale = lang + '-IN';
@@ -7,7 +16,8 @@ function formatSchedule(timestamp, timeZone, lang, {morning, time}) {
 
   if (lang === 'te') {
     const parts = format({...clockOptions, dayPeriod: 'long'}).formatToParts(start);
-    morning = parts.find(part => part.type === 'dayPeriod')?.value || morning;
+    const hour = Number(format({hour: 'numeric', hourCycle: 'h23'}).format(start));
+    morning = teluguDayPart(hour);
     clock = parts.filter(part => part.type !== 'dayPeriod').map(part => part.value).join('').trim();
   }
 
@@ -42,6 +52,44 @@ export function countdown(start, now = Date.now()) {
   return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
 }
 
+const hour = 3600 * 1000;
+
+// Both calendar entries for one language, in date order. Expects copy prepared by prepareInvitation.
+export function calendarEvents(event, copy, lang) {
+  const c = copy[lang];
+  const host = c.name + (c.nameSuffix || '');
+  const when = schedule => schedule.day + ', ' + schedule.date + ' · '
+    + (lang === 'te' ? schedule.morning + ' ' : '') + schedule.time;
+  const location = copy.en.venue + ', ' + copy.en.city; // English geocodes reliably in every calendar app
+  const ceremonyTitle = c.pageTitle || c.title;
+  const events = [];
+
+  if (event.haldiStart && c.haldi) {
+    events.push({
+      uid: 'haldi-' + event.calendarUid,
+      title: c.haldi.title,
+      summary: host + ' ' + c.haldi.title,
+      start: event.haldiStart,
+      end: event.haldiEnd || new Date(Date.parse(event.haldiStart) + 2 * hour).toISOString(),
+      location: c.haldi.venue,
+      description: [when(c.haldi), c.haldi.venue].join('\n'),
+    });
+  }
+  events.push({
+    uid: event.calendarUid,
+    title: ceremonyTitle,
+    summary: host + ' ' + ceremonyTitle,
+    start: event.start,
+    end: event.end || new Date(Date.parse(event.start) + 3 * hour).toISOString(),
+    location,
+    description: [when(c), c.venue + ', ' + c.city, event.mapsPin && c.pin + ': ' + event.mapsPin]
+      .filter(Boolean).join('\n'),
+  });
+  return events;
+}
+
+const utcStamp = value => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+
 // Calendar text must be escaped and folded at 75 UTF-8 bytes per line.
 function calendarText(key, value) {
   const escaped = value.replace(/[\\,;]/g, '\\$&').replace(/\r?\n/g, '\\n');
@@ -60,12 +108,36 @@ function calendarText(key, value) {
   return line;
 }
 
-export function calendarFile(event, now = new Date()) {
-  const utc = date => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Invitation//EN', 'CALSCALE:GREGORIAN',
-    'BEGIN:VEVENT', calendarText('UID', event.calendarUid), 'DTSTAMP:' + utc(now),
-    'DTSTART:' + utc(new Date(event.start)), calendarText('SUMMARY', event.summary),
-    calendarText('LOCATION', event.mapsSearch), 'END:VEVENT', 'END:VCALENDAR', ''
-  ].join('\r\n');
+export function calendarFile(events, now = new Date()) {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Invitation//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  for (const item of events) {
+    lines.push(
+      'BEGIN:VEVENT',
+      calendarText('UID', item.uid),
+      'DTSTAMP:' + utcStamp(now),
+      'DTSTART:' + utcStamp(item.start),
+      'DTEND:' + utcStamp(item.end),
+      calendarText('SUMMARY', item.summary),
+      calendarText('LOCATION', item.location),
+      calendarText('DESCRIPTION', item.description),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', calendarText('DESCRIPTION', item.summary), 'TRIGGER:-PT2H', 'END:VALARM',
+      'END:VEVENT',
+    );
+  }
+  lines.push('END:VCALENDAR', '');
+  return lines.join('\r\n');
 }
+
+export function googleCalendarUrl(item, timeZone) {
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: item.summary,
+    dates: utcStamp(item.start) + '/' + utcStamp(item.end),
+    details: item.description,
+    location: item.location,
+  });
+  if (timeZone) params.set('ctz', timeZone);
+  return 'https://calendar.google.com/calendar/render?' + params;
+}
+
+export const calendarPath = lang => `/invitation-${lang}.ics`;
