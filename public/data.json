@@ -2,9 +2,53 @@
   "event": {
     "start": "2026-12-16T12:00:00+05:30",
     "haldiStart": "2026-12-15T16:00:00+05:30",
-    "mapsPin": "https://maps.app.goo.gl/jYuWiqyftj4n59k78",
+    "mapsPin": "https://maps.app.goo.gl/TgMaNm4RLtqPMRBf6?g_st=aw",
     "timeZone": "Asia/Kolkata",
     "calendarUid": "geethanvitha-pattu-voni-20261216@invitation"
+  },
+  "gallery": {
+    "photos": [
+      {
+        "src": "/gallery/jsg-5758.webp", "preview": "/gallery/jsg-5758-preview.webp", "width": 1200, "height": 1804, "position": "50% 100%",
+        "alt": {"te": "పూల మధ్య పట్టు హాఫ్ సారీలో గీతాన్విత", "en": "Geethanvitha in her half saree on a garden path"}
+      },
+      {
+        "src": "/gallery/jsg-5800.webp", "preview": "/gallery/jsg-5800-preview.webp", "width": 1200, "height": 1804, "position": "50% 26%",
+        "alt": {"te": "ఎరుపు దుస్తుల్లో మొక్కను చూస్తున్న గీతాన్విత", "en": "Geethanvitha in red looking down toward a garden plant"}
+      },
+      {
+        "src": "/gallery/jsg-5782.webp", "preview": "/gallery/jsg-5782-preview.webp", "width": 1200, "height": 1804, "position": "50% 45%",
+        "alt": {"te": "ఊదా పూలను పట్టుకుని నవ్వుతున్న గీతాన్విత", "en": "Geethanvitha smiling beside purple flowers"}
+      },
+      {
+        "src": "/gallery/jsg-5828.webp", "preview": "/gallery/jsg-5828-preview.webp", "width": 1200, "height": 1804, "position": "50% 41%",
+        "alt": {"te": "చెవిపోగు సరిచేసుకుంటున్న గీతాన్విత", "en": "Geethanvitha adjusting an earring in the garden"}
+      },
+      {
+        "src": "/gallery/jsg-5794.webp", "preview": "/gallery/jsg-5794-preview.webp", "width": 1200, "height": 1804,
+        "alt": {"te": "గాజులను చూసుకుంటున్న గీతాన్విత", "en": "Geethanvitha looking down at her bangles"}
+      },
+      {
+        "src": "/gallery/jsg-5781.webp", "preview": "/gallery/jsg-5781-preview.webp", "width": 1200, "height": 1804,
+        "alt": {"te": "పూల కొమ్మను పట్టుకున్న గీతాన్విత", "en": "Geethanvitha holding a flowering branch"}
+      },
+      {
+        "src": "/gallery/jsg-5796.webp", "preview": "/gallery/jsg-5796-preview.webp", "width": 1200, "height": 1804,
+        "alt": {"te": "పచ్చని తోటలో గీతాన్విత చిత్రం", "en": "Portrait of Geethanvitha against green leaves"}
+      },
+      {
+        "src": "/gallery/jsg-5823.webp", "preview": "/gallery/jsg-5823-preview.webp", "width": 1200, "height": 1804,
+        "alt": {"te": "చెట్టు పక్కన ఎరుపు దుస్తుల్లో గీతాన్విత", "en": "Geethanvitha in red beside a tree"}
+      },
+      {
+        "src": "/gallery/jsg-5768.webp", "preview": "/gallery/jsg-5768-preview.webp", "width": 1200, "height": 1804,
+        "alt": {"te": "చేతిపై మెహందీతో గీతాన్విత", "en": "Geethanvitha showing the henna on her hand"}
+      },
+      {
+        "src": "/gallery/jsg-5784.webp", "preview": "/gallery/jsg-5784-preview.webp", "width": 1200, "height": 1804,
+        "alt": {"te": "ఆకుల మధ్య గీతాన్విత ముఖచిత్రం", "en": "Close-up of Geethanvitha framed by leaves"}
+      }
+    ]
   },
   "copy": {
     "te": {
@@ -27,7 +71,7 @@
       "time": "{time} గంటల నుండి",
       "zone": "భారత కాలమానం",
       "venueLabel": "వేదిక",
-      "venue": "ఎ కన్వెన్షన్స్",
+      "venue": "ఎ కన్వెన్షన్\u200cస్",
       "city": "హెచ్‌పీ పెట్రోల్ బంక్ పక్కన, పూల్ బాగ్ రోడ్, విజయనగరం",
       "countdown": "కార్యక్రమానికి మిగిలిన సమయం",
       "saveDate": "తేదీ గుర్తుంచుకోండి",
@@ -39,8 +83,15 @@
       ],
       "elapsed": "వేడుక సమయం వచ్చేసింది",
       "directions": "వేదిక స్థానం వెతకండి",
-      "pin": "వేదిక స్థానం చూడండి",
+      "pin": "మ్యాప్స్‌లో తెరవండి",
       "calendar": "క్యాలెండర్‌లో సేవ్ చేయండి",
+      "gallery": {
+        "title": "గీతాన్విత చిత్రమాలిక",
+        "subtitle": "చిన్న చిన్న క్షణాలు, జీవితాంతం నిలిచే జ్ఞాపకాలు.",
+        "close": "ఫోటో వీక్షణను మూసివేయండి",
+        "previous": "మునుపటి ఫోటో",
+        "next": "తదుపరి ఫోటో"
+      },
       "hosts": "ఆహ్వానిస్తున్నవారు",
       "family": "రెడ్డి అప్పలరామ్ & అనసూయ",
       "signoff": "కుటుంబ సభ్యులతో",
@@ -82,6 +133,13 @@
       "directions": "Search in Maps",
       "pin": "Open venue in Maps",
       "calendar": "Save to calendar",
+      "gallery": {
+        "title": "GEETHANVITHA's Gallery",
+        "subtitle": "Little moments, a lifetime of memories.",
+        "close": "Close photo viewer",
+        "previous": "Previous photograph",
+        "next": "Next photograph"
+      },
       "hosts": "Hosted by",
       "family": "Reddi Appalaram & Anasuya",
       "signoff": "and family",

@@ -5,6 +5,8 @@ import '@fontsource/akaya-telivigala/telugu-400.css';
 import '@fontsource-variable/cormorant-garamond';
 import '@fontsource/allura/latin-400.css';
 import {prepareInvitation,countdown,calendarFile} from './event.js';
+import ScheduleWave from './ScheduleWave.jsx';
+import EditorialGallery from './EditorialGallery.jsx';
 import './style.css';
 import './countdown.css';
 
@@ -51,47 +53,49 @@ function HeroBotanicals(){
 }
 function DetailBloom({right=false}){return <img className="detail-bloom" alt="" src={'/art/name-flower-'+(right?'right':'left')+'.webp'}/>}
 
-// Samples along the gold ribbon in the 2172 × 157 trim image, from left to right.
-const trimRibbonY = [
-  9,9,9,11,14,20,29,38,46,57,67,76,85,93,99,106,109,110,108,105,
-  104,105,108,110,108,101,96,88,77,70,60,58,55,56,59,63,68,75,77,77,72
-];
-const trimArtworkScale = 1.01;
-const trimRibbonPoints = trimRibbonY.map((y,i) => ({
-  x: `${Math.max(0,Math.min(100,50+(i*2.5-50)*trimArtworkScale)).toFixed(3)}%`,
-  y: `calc(var(--schedule-trim-height) * ${(y/157).toFixed(5)})`
-}));
-const schedulePaperEdges = {
-  '--schedule-trim-width': `${trimArtworkScale * 100}%`,
-  '--schedule-wave-top': trimRibbonPoints.map(({x,y}) => `${x} ${y}`).join(','),
-  '--schedule-wave-bottom': trimRibbonPoints.slice().reverse()
-    .map(({x,y}) => `${x} calc(100% - var(--schedule-trim-height) + ${y})`).join(',')
-};
-
-// Anchor the top of each chain to the gold ribbon in both border images.
 const eventBellPositions = [
-  {length:'long', x:5, trim:9/157, join:262/724, delay:-1.4},
-  {length:'short', x:10, trim:14/157, join:274/724, delay:-3.7},
-  {length:'short', x:90, trim:68/157, join:371/724, delay:-.8},
-  {length:'long', x:95, trim:77/157, join:376/724, delay:-4.6}
+  {length:'long', x:5, delay:-1.4},
+  {length:'short', x:10, delay:-3.7},
+  {length:'short', x:90, delay:-.8},
+  {length:'long', x:95, delay:-4.6}
 ];
 
-function EventBells({edge}) {
-  return <div className={'event-bells event-bells-'+edge} aria-hidden="true">
-    {eventBellPositions.map(({length,x,trim,join,delay}) => (
+function EventBells() {
+  return <div className="event-bells" aria-hidden="true">
+    {eventBellPositions.map(({length,x,delay}) => (
       <img key={x} className={'event-bell event-bell-'+length} src={'/art/temple-bell-'+length+'.webp'} alt=""
-        style={{'--bell-x':x+'%', '--bell-anchor':edge==='join'?join:trim, '--bell-delay':delay+'s'}}/>
+        style={{'--bell-x':x+'%', '--bell-delay':delay+'s'}}/>
     ))}
   </div>;
 }
 
-function ScheduleCard({variant, title, start, schedule, zone, venueLabel, directions, topBells = false}) {
+function SchedulePlanter() {
+  const artwork = '/art/palm-marigold-corner.webp';
+  const id = useId();
+  return <span className="schedule-planter" aria-hidden="true">
+    <svg className="schedule-planter-fronds" viewBox="110 0 615 1450" preserveAspectRatio="xMaxYMax meet" focusable="false">
+      <image href={artwork} width="725" height="2169"/>
+    </svg>
+    <svg className="schedule-planter-vase" viewBox="211 1424 499 732" focusable="false">
+      <defs>
+        <linearGradient id={`${id}-stem`} gradientUnits="userSpaceOnUse" x1="0" y1="1424" x2="0" y2="1460">
+          <stop stopColor="black"/><stop offset="1" stopColor="white"/>
+        </linearGradient>
+        <mask id={`${id}-vase`} maskUnits="userSpaceOnUse" x="211" y="1424" width="514" height="732">
+          <path d="M211 1424H624V1460H725V2156H211Z" fill="white"/>
+          <rect x="624" y="1424" width="101" height="36" fill={`url(#${id}-stem)`}/>
+        </mask>
+      </defs>
+      <image href={artwork} width="725" height="2169" mask={`url(#${id}-vase)`}/>
+    </svg>
+  </span>;
+}
+
+function ScheduleCard({variant, title, start, schedule, zone, venueLabel, directions}) {
   const headingId = useId();
   return <section className={'detail-card detail-card-'+variant} aria-labelledby={headingId}>
     <span className="detail-paper" aria-hidden="true"/>
-    <span className="schedule-fronds" aria-hidden="true"/>
-    <span className="schedule-corner" aria-hidden="true"/>
-    {topBells && <EventBells edge="trim"/>}
+    {variant === 'ceremony' && <span className="schedule-fronds" aria-hidden="true"/>}
     <div className="detail-inner">
       <div className="section-name"><DetailBloom/><h3 id={headingId}>{title}</h3><DetailBloom right/></div>
       <LotusDivider/>
@@ -111,9 +115,11 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
             <MapPin aria-hidden="true"/>
             <div>
               <div className="info-label">{venueLabel}</div>
-              <strong>{schedule.venue}</strong>
+              <strong className="schedule-venue-name">{schedule.venue}</strong>
               {schedule.city && <p className="schedule-address">{schedule.city}</p>}
-              {directions && <a className="schedule-map-link" href={directions.url} target="_blank" rel="noopener noreferrer">{directions.label}</a>}
+              {directions && <a className="schedule-map-link" href={directions.url} target="_blank" rel="noopener noreferrer">
+                <MapPin size={18} aria-hidden="true"/>{directions.label}
+              </a>}
             </div>
           </div>
         </>}
@@ -186,17 +192,17 @@ function saveCalendar(event){
  const a=document.createElement('a');a.href=url;a.download=event.summary.replace(/[^a-z0-9]+/gi,'-')+'.ics';document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
-function App({event,copy}){
+function App({event,copy,gallery}){
  const [lang,setLang]=useState(()=>{try{return localStorage.getItem('invitation-language')==='en'?'en':'te'}catch{return 'te'}});
  const c=copy[lang];
  const hasHaldi=Boolean(event.haldiStart&&c.haldi);
  useEffect(()=>{document.documentElement.lang=lang;document.title=c.page;try{localStorage.setItem('invitation-language',lang)}catch{}},[lang,c.page]);
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   const all=document.querySelectorAll('.reveal, .detail-card, .heading-lotus, .schedule-join, .schedule-edge-ornament');
+   const all=document.querySelectorAll('.reveal, .detail-card, .heading-lotus, .schedule-wave');
    const obs=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.classList.add('seen');obs.unobserve(target)}}),{threshold:.13});
    all.forEach(e=>{
-     if(e.matches('.heading-lotus, .schedule-join, .schedule-edge-ornament')||e.getBoundingClientRect().top>innerHeight*.88){
+     if(e.matches('.heading-lotus, .schedule-wave')||e.getBoundingClientRect().top>innerHeight*.88){
        e.classList.add('armed');
        obs.observe(e);
      }
@@ -254,24 +260,24 @@ function App({event,copy}){
        <div className="section-name"><DetailBloom/><h2 id="ceremony-title">{c.details}</h2><DetailBloom right/></div>
        <LotusDivider/>
      </div>
-     <div className={hasHaldi ? 'schedule-sequence with-join' : 'schedule-sequence'} style={schedulePaperEdges}>
-       <span className="schedule-edge-ornament schedule-edge-top" aria-hidden="true"/>
+     <div className={hasHaldi ? 'schedule-sequence with-join' : 'schedule-sequence'}>
+       <ScheduleWave position="top" below={hasHaldi ? 'gold' : 'wine'}><EventBells/></ScheduleWave>
        {hasHaldi && <>
-         <ScheduleCard variant="haldi" topBells title={c.haldi.title} start={event.haldiStart}
+         <ScheduleCard variant="haldi" title={c.haldi.title} start={event.haldiStart}
            schedule={c.haldi} zone={c.zone} venueLabel={c.venueLabel}/>
-         <div className="schedule-join" aria-hidden="true">
-           <div className="schedule-join-backdrop"><span className="schedule-join-art"/></div>
-           <span className="schedule-corner schedule-join-pot"/>
-           <EventBells edge="join"/>
-         </div>
+         <ScheduleWave position="join" above="gold" below="wine">
+           <SchedulePlanter/>
+           <EventBells/>
+         </ScheduleWave>
        </>}
-       <ScheduleCard variant="ceremony" topBells={!hasHaldi} title={c.pageTitle || c.title} start={event.start} schedule={c}
+       <ScheduleCard variant="ceremony" title={c.pageTitle || c.title} start={event.start} schedule={c}
          zone={c.zone} venueLabel={c.venueLabel}
          directions={{url:map, label:event.mapsPin ? c.pin : c.directions}}/>
-       <span className="schedule-edge-ornament schedule-edge-bottom" aria-hidden="true"/>
+       <ScheduleWave position="bottom" above="wine" below="paper"><SchedulePlanter/></ScheduleWave>
      </div>
      <Counter c={c} start={event.start} onSaveCalendar={()=>saveCalendar(event)}/>
    </section>
+   {gallery?.photos?.length >= 4 && c.gallery && <EditorialGallery photos={gallery.photos} copy={c.gallery} lang={lang}/>}
    <footer className="footer">
      <div className="family reveal">
        <FooterFlowers/>
@@ -293,8 +299,8 @@ async function loadInvitation() {
   try {
     const response = await fetch('/data.json', {cache: 'no-cache'});
     if (!response.ok) throw new Error('Invitation data HTTP ' + response.status);
-    const invitation = prepareInvitation(await response.json());
-    root.render(<App {...invitation}/>);
+    const data = await response.json();
+    root.render(<App {...prepareInvitation(data)} gallery={data.gallery}/>);
   } catch (error) {
     console.error(error);
     root.render(<main lang="en" role="alert">

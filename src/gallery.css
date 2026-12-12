@@ -1,0 +1,238 @@
+.editorial-gallery,
+.gallery-lightbox {
+  --gallery-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+.editorial-gallery {
+  --gallery-gap: 10px;
+  box-sizing: border-box;
+  max-width: 1152px;
+  margin-inline: auto;
+  padding: clamp(26px, 4vw, 42px) 16px clamp(28px, 4vw, 42px);
+  color: #721b2a;
+  text-align: center;
+}
+
+.gallery-header { margin-bottom: clamp(18px, 3.5vw, 27px); }
+.gallery-ornament {
+  display: block;
+  margin-bottom: 11px;
+  color: #a47635;
+  font: 18px/1 Georgia, serif;
+}
+
+.editorial-gallery h2 {
+  margin: 0;
+  font: 600 clamp(27px, 5.2vw, 48px)/1.12 var(--serif, Georgia, serif);
+  text-wrap: balance;
+}
+
+.gallery-subtitle {
+  margin: 7px 0 0;
+  color: #6d402d;
+  font-size: clamp(14px, 2.2vw, 17px);
+  font-style: italic;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.editorial-gallery[lang="te"] h2 {
+  font-family: var(--telugu, "Akaya Telivigala", "Nirmala UI", serif);
+  font-weight: 400;
+  line-height: 1.22;
+}
+
+.editorial-gallery[lang="te"] .gallery-subtitle { font-style: normal; }
+
+.gallery-mosaic {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "feature wide wide" "feature middle end";
+  gap: var(--gallery-gap);
+  aspect-ratio: 4 / 3;
+  max-height: 160svh;
+}
+
+.gallery-portraits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gallery-gap);
+  margin-block-start: var(--gallery-gap);
+}
+
+.gallery-portraits .gallery-tile { aspect-ratio: 1200 / 1804; }
+
+.gallery-tile {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background: #c49b76;
+  cursor: zoom-in;
+  touch-action: manipulation;
+}
+
+.gallery-mosaic .gallery-tile:nth-child(1) { grid-area: feature; }
+.gallery-mosaic .gallery-tile:nth-child(2) { grid-area: wide; --photo-delay: 120ms; }
+.gallery-mosaic .gallery-tile:nth-child(3) { grid-area: middle; --photo-delay: 240ms; }
+.gallery-mosaic .gallery-tile:nth-child(4) { grid-area: end; --photo-delay: 360ms; }
+
+.gallery-tile, .gallery-control, .gallery-stage {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.gallery-tile img, .gallery-stage img { pointer-events: none; }
+
+.gallery-tile img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery-tile:focus-visible {
+  z-index: 1;
+  outline: 2px solid #fff0cc;
+  outline-offset: -5px;
+}
+
+@media (max-width: 670px) {
+  .editorial-gallery { --gallery-gap: 6px; }
+  .gallery-mosaic { aspect-ratio: 1; }
+  .gallery-portraits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-feature[data-reveal="pending"] .gallery-tile {
+    opacity: 0;
+    transform: translateY(20px) scale(.97);
+  }
+
+  .gallery-feature[data-reveal="playing"] .gallery-tile {
+    animation: gallery-soft-reveal 1200ms var(--gallery-ease) var(--photo-delay, 0ms) both;
+  }
+}
+
+@keyframes gallery-soft-reveal {
+  from { opacity: 0; transform: translateY(20px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .gallery-tile img { transition: transform 1000ms var(--gallery-ease); }
+  .gallery-tile:hover img { transform: scale(1.045); }
+}
+
+html:has(.gallery-lightbox[open]) { overflow: hidden; }
+
+.gallery-lightbox {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: 100%;
+  margin: 0;
+  padding: max(52px, env(safe-area-inset-top)) clamp(20px, 8vw, 84px) max(15px, env(safe-area-inset-bottom));
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 10px;
+  border: 0;
+  overflow: hidden;
+  background: #180f15;
+  color: #fff0d2;
+  opacity: 0;
+}
+
+.gallery-lightbox[open] {
+  display: grid;
+  opacity: 1;
+}
+
+.gallery-lightbox::backdrop { background: #180f15; }
+
+.gallery-stage {
+  position: relative;
+  align-self: center;
+  width: min(100%, 1120px);
+  height: 100%;
+  max-height: 850px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+
+.gallery-stage img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gallery-control {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #f4d19852;
+  border-radius: 50%;
+  background: #2d1926d9;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.gallery-control:hover { background: #553144; }
+.gallery-control:focus-visible { outline: 2px solid #fff0d2; outline-offset: 3px; }
+.gallery-close {
+  top: max(9px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}
+.gallery-previous, .gallery-next { top: 50%; translate: 0 -50%; }
+.gallery-previous { left: max(9px, env(safe-area-inset-left)); }
+.gallery-next { right: max(9px, env(safe-area-inset-right)); }
+.gallery-position { margin: 0; font: 500 13px/1.4 system-ui, sans-serif; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-lightbox {
+    transition: opacity 220ms var(--gallery-ease), display 220ms allow-discrete, overlay 220ms allow-discrete;
+  }
+  @starting-style {
+    .gallery-lightbox[open] { opacity: 0; }
+  }
+  .gallery-lightbox[open] .gallery-stage img {
+    animation: gallery-viewer-fade 230ms var(--gallery-ease) both;
+  }
+}
+
+@keyframes gallery-viewer-fade {
+  from { opacity: .85; }
+  to { opacity: 1; }
+}
+
+.gallery-static {
+  min-height: 100vh;
+  background: #e9c6a3 url('/art/earth-paper.webp') center / 500px auto repeat;
+  font-family: var(--telugu, "Akaya Telivigala", "Nirmala UI", serif);
+}
