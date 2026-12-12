@@ -417,7 +417,7 @@ function preload(src){
  }
  return pictures.get(src);
 }
-function App({event,copy,gallery}){
+function App({event,copy,gallery,portrait}){
  const [lang,setLang]=useState('te');
  const c=copy[lang];
  const hasHaldi=Boolean(event.haldiStart&&c.haldi);
@@ -540,7 +540,7 @@ function App({event,copy,gallery}){
          <p className="blessings">{c.blessings}</p>
        </div>
      </div>
-     <FamilyPortrait alt={lang === 'te' ? `${c.name} తన కుటుంబంతో` : `${c.name} with her family`}/>
+     {portrait && <FamilyPortrait photo={portrait} alt={portrait.alt[lang]}/>}
    </footer>
    <PageEffects/>
    </div>}
@@ -554,7 +554,7 @@ async function loadInvitation() {
     const response = await fetch('/data.json', {cache: 'no-cache'});
     if (!response.ok) throw new Error('Invitation data HTTP ' + response.status);
     const data = await response.json();
-    root.render(<App {...prepareInvitation(data)} gallery={data.gallery}/>);
+    root.render(<App {...prepareInvitation(data)} gallery={data.gallery} portrait={data.portrait}/>);
   } catch (error) {
     console.error(error);
     root.render(<main lang="en" role="alert">

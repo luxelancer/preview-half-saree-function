@@ -4,22 +4,25 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {defineConfig} from 'vite';
 import {GalleryMosaic} from './src/EditorialGallery.jsx';
 import {contours} from './src/vinayakaContours.js';
-import {calendarEvents, calendarFile, calendarPath, prepareInvitation} from './src/event.js';
+import {bilingualTitle, calendarEvents, calendarFile, calendarPath, prepareInvitation} from './src/event.js';
 
 const readData = async () => JSON.parse(await readFile(new URL('./public/data.json', import.meta.url), 'utf8'));
 
+const escapeHtml = text => text.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const imageTypes = {jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp'};
+
+// Every detail of the invitation comes from public/data.json: the title, the description and the preview picture.
 function sharePreview({share}, productionUrl, title) {
-  const imagePath = '/art/invitation-preview.jpg';
-  const imageUrl = productionUrl ? new URL(imagePath, productionUrl).href : imagePath;
+  const {image} = share;
+  const imageUrl = productionUrl ? new URL(image.src, productionUrl).href : image.src;
   const description = `${share.welcome.te} ${share.welcome.en}`;
-  const imageAlt = 'Geethanvitha in a green and burgundy half saree beside a gold welcome message.';
   const openGraph = {
     type: 'website', title, description, locale: 'te_IN', 'locale:alternate': 'en_IN',
     ...(productionUrl && {url: new URL('/', productionUrl).href}),
-    image: imageUrl, 'image:type': 'image/jpeg', 'image:width': '1200', 'image:height': '630',
-    'image:alt': imageAlt,
+    image: imageUrl, 'image:type': imageTypes[image.src.split('.').pop().toLowerCase()],
+    'image:width': String(image.width), 'image:height': String(image.height), 'image:alt': image.alt,
   };
-  const twitter = {card: 'summary_large_image', title, description, image: imageUrl, 'image:alt': imageAlt};
+  const twitter = {card: 'summary_large_image', title, description, image: imageUrl, 'image:alt': image.alt};
   // At the end of <head>, after <meta charset>, which must stay within the page's first 1024 bytes.
   return [
     {tag: 'meta', attrs: {name: 'description', content: description}},
@@ -44,7 +47,12 @@ export default defineConfig({
       const {SITE_URL, VERCEL_PROJECT_PRODUCTION_URL, VERCEL_URL} = process.env;
       const host = VERCEL_PROJECT_PRODUCTION_URL || VERCEL_URL;
       const productionUrl = SITE_URL || (host && `https://${host}`);
-      return sharePreview(await readData(), productionUrl, html.match(/<title>([^<]+)<\/title>/)[1]);
+      const data = await readData();
+      const title = bilingualTitle(data.copy);
+      return {
+        html: html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`),
+        tags: sharePreview(data, productionUrl, title),
+      };
     },
   }, {
     name: 'gallery-no-script-fallback',

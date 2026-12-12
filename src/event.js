@@ -50,6 +50,11 @@ export function prepareInvitation({event, copy}) {
   return {event, copy};
 }
 
+// The page's title before the invitation loads, and in link previews: both languages, from the copy.
+export function bilingualTitle({te, en}) {
+  return `${te.name} ${te.pageTitle || te.title} | ${en.name}${en.nameSuffix || ''} ${en.title}`;
+}
+
 export function countdown(start, now = Date.now()) {
   const s = Math.max(0, Math.floor((Date.parse(start) - now) / 1000));
   return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];

@@ -41,7 +41,8 @@ function outline(waves, t, size) {
   return d + 'Z';
 }
 
-export default function FamilyPortrait({alt}) {
+// The photograph, its sizes and its description come from public/data.json (portrait).
+export default function FamilyPortrait({photo, alt}) {
   const frame = useRef(null);
   const shape = useRef(null);
   const clip = 'portrait-' + useId().replace(/[^a-zA-Z0-9_-]/g, '');   // React's ids hold : or « », awkward in url()
@@ -110,8 +111,8 @@ export default function FamilyPortrait({alt}) {
       {/* loading, sizes and srcSet come before src: React sets attributes in this order, and the browser would start
           fetching src before it knew a better size existed. */}
       <img loading="lazy" decoding="async" sizes="min(98vw, 1080px)"
-        srcSet="/art/family-portrait.webp 1920w, /art/family-portrait-2560.webp 2560w"
-        src="/art/family-portrait.webp" alt={alt} width="1920" height="1277"/>
+        srcSet={photo.sources?.map(({src, width}) => `${src} ${width}w`).join(', ')}
+        src={photo.src} alt={alt} width={photo.width} height={photo.height}/>
     </picture>
   </div>;
 }

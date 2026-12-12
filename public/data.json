@@ -52,10 +52,26 @@
       }
     ]
   },
+  "portrait": {
+    "src": "/art/family-portrait.webp",
+    "sources": [
+      {"src": "/art/family-portrait.webp", "width": 1920},
+      {"src": "/art/family-portrait-2560.webp", "width": 2560}
+    ],
+    "width": 1920,
+    "height": 1277,
+    "alt": {"te": "గీతాన్విత తన కుటుంబంతో", "en": "Geethanvitha with her family"}
+  },
   "share": {
     "welcome": {
       "te": "గీతాన్విత పుష్పాలంకరణ వేడుకకు మీకు సాదర ఆహ్వానం.",
       "en": "Please join us to celebrate Geethanvitha’s Half Saree Ceremony."
+    },
+    "image": {
+      "src": "/art/invitation-preview.jpg",
+      "width": 1200,
+      "height": 630,
+      "alt": "Geethanvitha in a green and burgundy half saree beside a gold welcome message."
     }
   },
   "copy": {
