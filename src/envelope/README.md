@@ -1,6 +1,6 @@
 # Envelope opening
 
-A full-screen layer over the invitation. The guest sees a sealed burgundy envelope, taps it (or presses Enter or Space on it), and watches it open. The seal lifts off, the cord loosens, the flap turns open and the card slides out and comes forward with its text. The card then grows into the page and the hero's own entrance plays. The sequence is a GSAP timeline driven by real layers; there is no video or GIF.
+A full-screen layer over the invitation. The guest sees a sealed burgundy envelope filling the screen, taps it (or presses Enter or Space on it), and watches it open. The seal lifts off, the cord loosens, the flap turns open and the card slides out and comes forward with its text. The card then grows into the page and the hero's own entrance plays. The sequence is a GSAP timeline driven by real layers; there is no video or GIF.
 
 | File | Role |
 | --- | --- |
@@ -26,7 +26,7 @@ The copy lives in `public/data.json` under `copy.te.envelope` and `copy.en.envel
 | State | What the guest sees |
 | --- | --- |
 | `loading` | Plaster background and a "preparing" line (a `role="status"` live region). The envelope is hidden and the button is disabled. Every layer, the Vinayaka art and the web fonts are decoded first, so nothing appears half-drawn. |
-| `ready` | The envelope fades in with idle motion: the tassel sways ±2° about its top, the envelope breathes 1→1.005, a glint crosses the flap every few seconds, and the hint pulses. |
+| `ready` | The envelope fades in with idle motion: the tassel sways ±2° about its top, a glint crosses the flap every few seconds, and the hint pulses. The envelope itself stays still: it fills the screen edge to edge, so breathing would crop it or open a gap at the edges (`IDLE.breathe = 1`; any other value brings it back). |
 | `opening` | The master timeline plays. Further taps are ignored. |
 | `opened` | `onDone`; the layer unmounts. |
 | `error` | Artwork failed or took more than 12 seconds. The layer fades at once and the invitation shows. |
@@ -70,12 +70,19 @@ It needs Pillow and NumPy.
 
 ## Coordinate system and layering
 
-All layers live in `.env`, a box of `--W × --H` with `H = W × 913/1400`, placed by `measure()`:
+The envelope has two states, set by `measure()`.
 
-- `W` is the smallest of 90% of the usable width, 800px, and the width at which the envelope is half the usable height.
-- The box sits slightly below centre, so the opened flap above and the hint below always fit, inside the safe areas.
+**Sealed.** The envelope is as large as the screen allows without cropping or stretching. It touches the screen edges along one axis, exactly (0px), and is centred along the other. The remaining strips come from the artwork's shape (1400 × 913, about 1.53 : 1) differing from the screen's, and they show the plaster background. Only cropping or stretching could remove them.
 
-Positions are fractions of W and H from the artwork:
+On tall screens (portrait phones and tablets), the envelope is shown turned on its side, top edge to the right, wherever that makes it more than 8% larger. A landscape envelope there would fill under a third of the screen. `.tassel-hang` turns the other way, so the tassel still hangs straight down. Set `TURN_ON_TALL_SCREENS = false` in `EnvelopeIntro.jsx` to keep it upright.
+
+The hint sits in the space below the envelope when there is at least 64px. Otherwise it is a small frosted pill over the envelope's lower edge (`data-hint="below"` or `"over"`).
+
+**Working.** On the tap, the envelope pulls back to a working size and turns upright if it was turned. The working size is the smallest of 90% of the usable width, 800px, and half the usable height, sitting slightly below centre inside the safe areas, so the opened flap above it and the card fit.
+
+The layers are laid out at the sealed (largest) size, and the pull-back is a GSAP `scale` on `.env`. So the sealed envelope is drawn at full resolution, and the motion only ever shrinks it. The source artwork is about 1,460px wide, so on screens wider than that (and on high-density displays) the sealed envelope is drawn somewhat above its native size. Its proportions are always kept.
+
+All layers live in `.env`, a box of `--W × --H` with `H = W × 913/1400`. Positions are fractions of W and H from the artwork:
 
 | Element | Position |
 | --- | --- |
@@ -85,7 +92,7 @@ Positions are fractions of W and H from the artwork:
 | Tassel | 0.0937 W wide, top 0.0898 H below the seal centre |
 | Card in the pocket | 0.07 W, 0.14 H, 0.86 W × 0.80 H |
 
-The card is laid out at its reading size (`--read-w × --read-h`, up to 820px wide) so its text is sharp when read. GSAP scales it down into the pocket with `transform-origin: 0 0`.
+The card is laid out at its reading size (`--read-w × --read-h`, up to 820px wide) so its text is sharp when read. GSAP scales it down into the pocket with `transform-origin: 0 0`. Its reading and cover positions are screen positions converted into the envelope's own coordinates through the working transform.
 
 Stacking, bottom to top:
 
@@ -106,7 +113,7 @@ Two swaps happen where nothing overlaps, so the layering never pops:
 - The flap drops from 5 to 2 at exactly 90°, when it is edge-on above the envelope.
 - The card rises to 8 only once the pocket has faded.
 
-The flap is `preserve-3d` with two `backface-visibility: hidden` faces inside the envelope's perspective (`clamp(1000px, 1.5 W, 1600px)`). Fading targets the faces, never the flap, because opacity on the flap itself would flatten its 3D.
+The flap is `preserve-3d` with two `backface-visibility: hidden` faces inside the envelope's perspective (`1.5 W`, so the turn looks the same at every size). Fading targets the faces, never the flap, because opacity on the flap itself would flatten its 3D.
 
 ## Timeline
 
@@ -114,19 +121,20 @@ All values are in `TIMING` in `timeline.js`, in seconds from the tap:
 
 | Time (s) | What happens |
 | --- | --- |
-| 0–0.25 | Press: scale to .99 and back, the hint fades, the seal compresses |
-| 0.25–0.8 | The seal lifts (grows, its shadow drops away), turns 6° and moves aside (`power2.out`). It falls away from 0.85. |
-| 0.25–1.4 | The tassel trails the seal and swings with a diminishing swing |
-| 0.6–1.2 | The cord's freed ends draw back toward the edges, droop and fade |
-| 1.1–2.1 | The flap turns 180° about its top hinge (`power2.inOut`). The front darkens, the inside brightens, and its shadow crosses the pocket. |
-| 2.25–3.5 | The card slides up out of the pocket and slightly toward the viewer (`power3.out`). The pocket masks it. |
-| 3.4–4.3 | The envelope dissolves; the card comes to the centre at reading size |
-| 3.6–4.6 | Text appears in order: symbol, heading, name, date, details |
-| 5.1–6.0 | Hand-over: the card grows past the screen edges and the layer fades as the hero's entrance plays |
+| 0–0.12 | Press: the envelope dips, the hint fades, the seal compresses |
+| 0.12–0.97 | Pull-back: from full screen to working size, turning upright if it was turned (`power2.inOut`) |
+| 0.6–1.15 | The seal lifts (grows, its shadow drops away), turns 6° and moves aside (`power2.out`). It falls away from 1.2. |
+| 0.6–1.75 | The tassel trails the seal and swings with a diminishing swing |
+| 0.95–1.55 | The cord's freed ends draw back toward the edges, droop and fade |
+| 1.45–2.45 | The flap turns 180° about its top hinge (`power2.inOut`). The front darkens, the inside brightens, and its shadow crosses the pocket. |
+| 2.6–3.85 | The card slides up out of the pocket and slightly toward the viewer (`power3.out`). The pocket masks it. |
+| 3.75–4.65 | The envelope dissolves; the card comes to the centre at reading size |
+| 3.95–4.95 | Text appears in order: symbol, heading, name, date, details |
+| 5.45–6.35 | Hand-over: the card grows past the screen edges and the layer fades as the hero's entrance plays |
 
 Positions are read when each phase starts, so a resize mid-opening still lands correctly.
 
-The spec's 3.4–4.5 s hand-over was stretched to 6 s in total. With the card's text only appearing from 3.6 s, finishing at 4.5 s left no time to read it. Shorten `handover.at` to tighten it.
+The spec's 3.4–4.5 s hand-over was stretched to about 6.4 s in total: the card's text needs time to be read, and the pull-back from full screen adds about a third of a second at the start. Shorten `handover.at` to tighten it.
 
 ## Testing notes
 

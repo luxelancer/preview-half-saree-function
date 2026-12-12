@@ -4,22 +4,24 @@ import {gsap} from 'gsap';
 // nothing else in the component hard-codes a time. Phases may overlap on purpose (the seal is still settling when
 // the cord lets go, the card starts to rise while the flap finishes), which is what makes it read as one motion.
 export const TIMING = {
-  press: {at: 0, dur: .25},                       // envelope dips to .99 and back, hint fades, seal is pressed
-  seal: {at: .25, dur: .55, ease: 'power2.out'},  // seal lifts off the wax, turns a few degrees and moves aside
-  sealAway: {at: .85, dur: .45},                  // seal and tassel fall away out of the frame of attention
-  tassel: {at: .25, dur: 1.15},                   // tassel trails its moving attachment and settles
-  cord: {at: .6, dur: .6, ease: 'power2.inOut'},  // freed cord ends slide outward and droop
-  flap: {at: 1.1, dur: 1, ease: 'power2.inOut'},  // flap turns 180° on its top hinge
-  card: {at: 2.25, dur: 1.25, ease: 'power3.out'},// card slides up out of the pocket
-  forward: {at: 3.4, dur: .9, ease: 'power3.inOut'}, // envelope dissolves, card comes forward to reading size
-  text: {at: 3.6, dur: .5, stagger: .12, ease: 'power2.out'}, // symbol, heading, names, date, details
-  handover: {at: 5.1, dur: .9, ease: 'power2.inOut'}, // card fills the screen and gives way to the page
+  press: {at: 0, dur: .12},                        // envelope dips a touch, hint fades, seal is pressed
+  pullback: {at: .12, dur: .85, ease: 'power2.inOut'}, // from full screen back to working size (and upright)
+  seal: {at: .6, dur: .55, ease: 'power2.out'},    // seal lifts off the wax, turns a few degrees and moves aside
+  sealAway: {at: 1.2, dur: .45},                   // seal and tassel fall away out of the frame of attention
+  tassel: {at: .6, dur: 1.15},                     // tassel trails its moving attachment and settles
+  cord: {at: .95, dur: .6, ease: 'power2.inOut'},  // freed cord ends draw back and droop
+  flap: {at: 1.45, dur: 1, ease: 'power2.inOut'},  // flap turns 180° on its top hinge
+  card: {at: 2.6, dur: 1.25, ease: 'power3.out'},  // card slides up out of the pocket
+  forward: {at: 3.75, dur: .9, ease: 'power3.inOut'}, // envelope dissolves, card comes forward to reading size
+  text: {at: 3.95, dur: .5, stagger: .12, ease: 'power2.out'}, // symbol, heading, names, date, details
+  handover: {at: 5.45, dur: .9, ease: 'power2.inOut'}, // card fills the screen and gives way to the page
 };
 
 export const IDLE = {
   tasselSwing: 2,       // degrees either side
   tasselPeriod: 4.2,    // seconds for a full swing
-  breathe: 1.005,       // envelope scale at the top of a breath
+  breathe: 1,           // envelope scale at the top of a breath. 1 = still: the sealed envelope fills the screen edge to
+                        // edge, so any breathing would either crop it (above 1) or open a gap at the edges (below 1)
   breathePeriod: 7,
   glintEvery: 5.5,      // seconds between metallic glints
   hintPulse: 3.2,
@@ -30,7 +32,7 @@ export function idleTimeline(parts) {
   const {envelope, tassel, glint, hint} = parts;
   const tl = gsap.timeline();
   tl.fromTo(tassel, {rotation: -IDLE.tasselSwing}, {rotation: IDLE.tasselSwing, duration: IDLE.tasselPeriod / 2, ease: 'sine.inOut', repeat: -1, yoyo: true}, 0);
-  tl.to(envelope, {scale: IDLE.breathe, duration: IDLE.breathePeriod / 2, ease: 'sine.inOut', repeat: -1, yoyo: true}, 0);
+  if (IDLE.breathe !== 1) tl.to(envelope, {scale: IDLE.breathe, duration: IDLE.breathePeriod / 2, ease: 'sine.inOut', repeat: -1, yoyo: true}, 0);
   tl.fromTo(glint, {xPercent: -120}, {xPercent: 120, duration: 1.7, ease: 'power1.inOut', repeat: -1, repeatDelay: IDLE.glintEvery}, 1.2);
   tl.fromTo(hint, {opacity: .7}, {opacity: 1, duration: IDLE.hintPulse / 2, ease: 'sine.inOut', repeat: -1, yoyo: true, immediateRender: false}, .8);
   return tl;
@@ -40,13 +42,16 @@ export function idleTimeline(parts) {
 // read when each phase starts, so a resize before or during the opening still lands everything correctly.
 // `parts` are DOM elements; `hooks.handover` fires when the card starts to become the page.
 export function openingTimeline(parts, geo, hooks = {}, t = TIMING) {
-  const {envelope, hint, seal, sealGroup, sealShadow, tassel, cordLeft, cordRight, flap, flapDim, flapBackDim,
+  const {envelope, hint, seal, sealGroup, sealShadow, tassel, tasselHang, cordLeft, cordRight, flap, flapDim, flapBackDim,
     flapShade, card, cardLines, fading, stage} = parts;
   const tl = gsap.timeline({paused: true, defaults: {overwrite: 'auto'}});
 
-  // 1. Tap feedback.
-  tl.to(envelope, {scale: .99, duration: t.press.dur / 2, ease: 'power2.out'}, t.press.at)
-    .to(envelope, {scale: 1, duration: t.press.dur / 2, ease: 'power2.inOut'}, t.press.at + t.press.dur / 2)
+  // 1. Tap feedback, then the camera pulls back: the full-screen envelope eases down to its working size (turning
+  // upright if it was shown on its side; the tassel turns with it so it keeps hanging straight down).
+  tl.to(envelope, {scale: .985, duration: t.press.dur, ease: 'power2.out'}, t.press.at)
+    .to(envelope, {x: () => geo().workX, y: () => geo().workY, scale: () => geo().workScale, rotation: 0,
+      duration: t.pullback.dur, ease: t.pullback.ease}, t.pullback.at)
+    .to(tasselHang, {rotation: 0, duration: t.pullback.dur, ease: t.pullback.ease}, t.pullback.at)
     .to(hint, {opacity: 0, duration: .2, ease: 'power1.out'}, t.press.at)
     .to(seal, {scale: .95, duration: .1, ease: 'power2.out'}, t.press.at)
     .to(seal, {scale: 1, duration: .15, ease: 'power2.out'}, t.press.at + .1);
@@ -88,7 +93,7 @@ export function openingTimeline(parts, geo, hooks = {}, t = TIMING) {
   // is lifted above the pocket only once the pocket has gone, so the layering never pops.
   tl.to(fading, {opacity: 0, duration: t.forward.dur * .5, ease: 'power1.out'}, t.forward.at)
     .set(card, {zIndex: 8}, t.forward.at + t.forward.dur * .5)
-    .to(card, {x: () => geo().readX, y: () => geo().readY, scale: 1, duration: t.forward.dur, ease: t.forward.ease}, t.forward.at)
+    .to(card, {x: () => geo().readX, y: () => geo().readY, scale: () => geo().readScale, duration: t.forward.dur, ease: t.forward.ease}, t.forward.at)
     .fromTo(cardLines, {opacity: 0, y: 8}, {opacity: 1, y: 0, duration: t.text.dur, stagger: t.text.stagger, ease: t.text.ease}, t.text.at);
 
   // 7. Hand-over: the card grows past the edges of the screen and the whole layer fades, uncovering the hero, whose

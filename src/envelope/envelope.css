@@ -14,15 +14,11 @@
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:url('/art/plaster-grain.webp') center / 520px repeat;mix-blend-mode:overlay;opacity:.5;
 }
-.envelope-light{
-  position:absolute;z-index:-1;pointer-events:none;
-  left:calc(var(--env-x) - var(--W) * .35);top:calc(var(--env-y) - var(--H) * .7);
-  width:calc(var(--W) * 1.7);height:calc(var(--H) * 2.2);
-  background:radial-gradient(closest-side,#fff4e2b3,#fff4e200);
-}
+.envelope-light{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 60% 55% at 50% 45%,#fff4e2b3,#fff4e200)}
 
 .env{position:absolute;left:var(--env-x);top:var(--env-y);width:var(--W);height:var(--H);
-  perspective:clamp(1000px,calc(var(--W) * 1.5),1600px);perspective-origin:50% 15%}
+  perspective:calc(var(--W) * 1.5);perspective-origin:50% 15%}
 .envelope-intro[data-state=loading] .env,.envelope-intro[data-state=loading] .envelope-hint{opacity:0}
 .env img{display:block;-webkit-user-drag:none;pointer-events:none}
 .env-back,.env-pocket{position:absolute;inset:0;width:100%;height:100%}
@@ -57,12 +53,14 @@
 .cord-left{left:0;transform-origin:0 50%}
 .cord-right{left:50%;transform-origin:100% 50%}
 
-/* Seal and tassel share an origin at the centre of the seal, where the cord is knotted. */
+/* Seal and tassel share an origin at the centre of the seal, where the cord is knotted. .tassel-hang turns about that
+   point to keep the tassel hanging straight down while the envelope is shown on its side. */
 .seal-group{position:absolute;z-index:7;left:50%;top:48.2%;width:0;height:0}
 .env-seal,.seal-shadow{position:absolute;width:calc(var(--W) * .16);height:calc(var(--W) * .157);
   left:calc(var(--W) * -.08);top:calc(var(--W) * -.0786)}
 .seal-shadow{border-radius:50%;background:radial-gradient(closest-side,#2a0508a6 55%,#2a050800);
   translate:0 calc(var(--W) * .008);scale:1.04}
+.tassel-hang{position:absolute;left:0;top:0;width:0;height:0}
 .env-tassel{position:absolute;width:calc(var(--W) * .0937);left:calc(var(--W) * -.04685);top:calc(var(--H) * .0898);
   transform-origin:50% 0}
 
@@ -88,16 +86,22 @@
 .card-support{font-size:3.8cqi;color:#6e3a26}
 .te .card-heading,.te .card-name,.te .card-date,.te .card-support,.te .card-symbol p{line-height:1.3}
 
-/* The whole envelope (and its seal) is one button. */
-.envelope-open{position:absolute;z-index:20;left:var(--env-x);top:var(--env-y);width:var(--W);height:calc(var(--H) * 1.02);
-  padding:0;border:0;border-radius:calc(var(--W) * .015);background:transparent;cursor:pointer;touch-action:manipulation}
+/* The whole envelope (and its seal) is one button, covering the sealed envelope as it is shown on screen. */
+.envelope-open{position:absolute;z-index:20;left:var(--hit-x);top:var(--hit-y);width:var(--hit-w);height:var(--hit-h);
+  padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation}
 .envelope-open:disabled{cursor:default}
-.envelope-open:focus-visible{outline:2px solid #7e1530;outline-offset:10px}
+.envelope-open:focus-visible{outline:2px solid #f3d38c;outline-offset:-8px;border-radius:6px}
 .envelope-intro .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-.envelope-hint{position:absolute;left:0;right:0;top:calc(var(--env-y) + var(--H) + clamp(14px,var(--H) * .09,44px));
+/* Hint: centred in the space below the envelope when there is room, otherwise a small pill over its lower edge. */
+.envelope-hint{position:absolute;z-index:21;left:50%;top:var(--hint-y);translate:-50% -50%;width:max-content;max-width:92vw;
   display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;pointer-events:none;
-  font-size:clamp(15px,calc(var(--W) * .03),21px);line-height:1.25;color:#6a2620;text-shadow:0 1px #fff2dc}
+  font-size:clamp(15px,2.2vmin,21px);line-height:1.25;color:#6a2620;text-shadow:0 1px #fff2dc}
+.envelope-intro[data-hint=over] .envelope-hint{top:auto;bottom:max(14px,calc(env(safe-area-inset-bottom) + 10px));translate:-50% 0;
+  flex-direction:row;gap:.7em;padding:.38em 1.15em;border-radius:999px;font-size:clamp(14px,1.9vmin,19px);
+  color:#f7dfa6;text-shadow:0 1px 2px #2a0307;background:#3a0710a6;border:1px solid #e8c47a73;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 18px #2a03074d}
+.envelope-intro[data-hint=over] .envelope-hint span+span::before{content:"·";margin-right:.7em;opacity:.7}
 .envelope-hint [lang=te]{font-family:var(--telugu);font-weight:400}
 .envelope-hint [lang=en]{font-family:var(--serif);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.78em}
 .envelope-loading{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:16px;color:#7a3a2a;opacity:.75}
