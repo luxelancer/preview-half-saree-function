@@ -6,7 +6,7 @@
 
 ## Objective
 
-Audit Codex's six commits, then make the invitation fast and smooth on every device and network, remove unused files and code, and make it ready for a secure client handoff. Then refine the envelope: a smaller seal and tassel on large screens, the lotus above the seal and the tassel's tip visible everywhere, a phone flap that opens to the centre, and a card that never rises past the top of the screen. Then show the panels' carving whole, hang the bells visibly from the border, and use the new Maps pin. Then space out the panels' details, shorten their dividers on small screens, and stop the carving jumping while scrolling on phones. Then rename the event in Telugu to పుష్పాలంకరణ, make every section's heading stand out, enlarge the English text that was small, and fix how Telugu draws a final virama after a stacked consonant.
+Audit Codex's six commits, then make the invitation fast and smooth on every device and network, remove unused files and code, and make it ready for a secure client handoff. Then refine the envelope: a smaller seal and tassel on large screens, the lotus above the seal and the tassel's tip visible everywhere, and a card that never rises past the top of the screen. Then show the panels' carving whole, hang the bells visibly from the border, and use the new Maps pin. Then space out the panels' details, shorten their dividers on small screens, and stop the carving jumping while scrolling on phones. Then rename the event in Telugu to పుష్పాలంకరణ, make every section's heading stand out, enlarge the English text that was small, and fix how Telugu draws a final virama after a stacked consonant.
 
 ## What changed
 
@@ -28,7 +28,7 @@ Audit Codex's six commits, then make the invitation fast and smooth on every dev
 
 - **Envelope sizing** (second commit; details in `src/envelope/README.md`).
   - The seal keeps the kit's size but never covers the gold lotus above the flap's tip, so on laptops and wide screens it is about half its former size (1440 × 900: 111 px). The tassel scales with it and ends clear of the next gold on the pocket and of the hint pill.
-  - The phone shapes P1 and P2 have rebuilt flap, inner flap and pocket layers, so the open flap's tip reaches 48% of the height. The gold ornaments keep their original size; the other shapes are unchanged.
+  - Phone shapes P1 and P2 briefly had rebuilt, deeper flaps; the owner preferred the kit's originals, so a later commit restored them (all 69 envelope images are the kit's own) and removed the rebuilding code from `tools/envelope_kit.py`.
   - The card starts lower in the pocket and rises less, so its top stops 4% below the top of the screen.
   - Checked on eight screens (360 × 640 to 1920 × 1080, portrait and landscape): the lotus is visible above the seal, the tassel ends clear, and the card's top never goes above the screen during the opening.
 

@@ -61,9 +61,7 @@ Kit layers, per shape:
 | D | `<ID>-flap` | The flap's outer face, cropped to the flap's height |
 | E | `<ID>-flap-in` | The flap's inner face. The kit stores it tip up in the same footprint as D, which is how the flap's back face is drawn here (turned 180° about the hinge). |
 
-**Deeper phone flaps.** The kit's phone shapes (P1, P2) have a shallow flap: its tip sits at 29% and 35% of the height, so on a phone the open envelope showed a short V high on the screen. `tools/envelope_kit.py` rebuilds their flap, inner flap and pocket so the tip reaches 48% of the height, near the centre, as on the other shapes. The flap's beaded edges are stretched straight, its velvet is refilled with the pocket's plain grain under the flap's own lighting, and its gold ornaments (the tip lotus, the top spray and the edge sprigs) are placed back at their original size, so nothing gold is stretched. The pocket's V is moved down to match, keeping a 30 px gap under the flap. The other six shapes are the kit's own.
-
-**Room for the seal and tassel.** The same tool measures, for each shape, the clear velvet above the flap's tip (`sealRoom`, up to the lotus) and below the tassel's top (`tasselRoom`, down to the next gold on the pocket), and writes them to `formats.js`.
+**Room for the seal and tassel.** `tools/envelope_kit.py` measures, for each shape, the clear velvet above the flap's tip (`sealRoom`, up to the lotus) and below the tassel's top (`tasselRoom`, down to the next gold on the pocket), and writes them to `formats.js`.
 
 Shared by every shape: `seal` and `tassel`, each cropped to its visible pixels. The kit's cord is not used: the envelope has no cord.
 

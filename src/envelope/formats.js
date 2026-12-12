@@ -3,9 +3,9 @@
 export const ART = {"seal": [520, 542], "tassel": [422, 620]};
 export const FORMATS = [
   {"id": "L2", "width": 1536, "height": 960, "flapHeight": 471, "pocketLowest": 441.6, "seal": [768.0, 460.8], "sealDiameter": 245.76, "sealRoom": 68.8, "tasselTop": 536.99, "tasselLength": 316.8, "tasselRoom": 401.0},
-  {"id": "P1", "width": 709, "height": 1536, "flapHeight": 737, "pocketLowest": 707.39, "seal": [354.5, 736.58], "sealDiameter": 170.16, "sealRoom": 76.58, "tasselTop": 789.33, "tasselLength": 354.5, "tasselRoom": 314.0},
+  {"id": "P1", "width": 709, "height": 1536, "flapHeight": 440, "pocketLowest": 411.22, "seal": [354.5, 439.58], "sealDiameter": 170.16, "sealRoom": 76.58, "tasselTop": 492.33, "tasselLength": 354.5, "tasselRoom": 611.0},
   {"id": "L3", "width": 1536, "height": 864, "flapHeight": 424, "pocketLowest": 397.44, "seal": [768.0, 414.72], "sealDiameter": 245.76, "sealRoom": 62.72, "tasselTop": 490.91, "tasselLength": 285.12, "tasselRoom": 351.0},
-  {"id": "P2", "width": 864, "height": 1536, "flapHeight": 737, "pocketLowest": 706.69, "seal": [432.0, 736.68], "sealDiameter": 207.36, "sealRoom": 92.68, "tasselTop": 800.96, "tasselLength": 432.0, "tasselRoom": 332.0},
+  {"id": "P2", "width": 864, "height": 1536, "flapHeight": 536, "pocketLowest": 501.12, "seal": [432.0, 535.68], "sealDiameter": 207.36, "sealRoom": 92.68, "tasselTop": 599.96, "tasselLength": 432.0, "tasselRoom": 533.0},
   {"id": "T1", "width": 1024, "height": 1365, "flapHeight": 635, "pocketLowest": 593.92, "seal": [512.0, 634.88], "sealDiameter": 245.76, "sealRoom": 109.88, "tasselTop": 711.07, "tasselLength": 118, "tasselRoom": 237.0},
   {"id": "T2", "width": 1024, "height": 1536, "flapHeight": 635, "pocketLowest": 593.92, "seal": [512.0, 634.88], "sealDiameter": 245.76, "sealRoom": 109.88, "tasselTop": 711.07, "tasselLength": 246, "tasselRoom": 365.0},
   {"id": "L1", "width": 1365, "height": 1024, "flapHeight": 502, "pocketLowest": 471.04, "seal": [682.5, 491.52], "sealDiameter": 218.4, "sealRoom": 73.52, "tasselTop": 559.22, "tasselLength": 337.92, "tasselRoom": 414.0},
