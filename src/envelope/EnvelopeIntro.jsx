@@ -45,14 +45,25 @@ function pickFormat(width, height) {
 function measure(stage, format) {
   const W = stage.clientWidth, H = stage.clientHeight;
   const kx = W / format.width, ky = H / format.height, k = Math.sqrt(kx * ky);
-  // The kit's seal diameter includes its wavy rim's padding: the visible wax is 0.96 of it (fitted to the previews).
-  const sealW = format.sealDiameter * .96 * k;
-  const tasselH = format.tasselLength * k;
+  const sealX = format.seal[0] * kx, sealY = format.seal[1] * ky;
+  // The seal: the kit's size (its visible wax is 0.96 of the kit's diameter, which includes the rim's padding),
+  // but never so large that it covers the small lotus above the flap's tip: its top stays 10% of the gap short of it.
+  // That keeps it in proportion on wide screens, where the kit's seal would be a third of the screen's height.
+  const kitSeal = format.sealDiameter * .96 * k;
+  const roomSeal = 2 * format.sealRoom * ky * .9 * ART.seal[0] / ART.seal[1];
+  const sealW = Math.min(kitSeal, roomSeal);
+  const t = sealW / kitSeal;   // the seal's share of its kit size; the tassel follows it
+  // The tassel hangs from the seal as in the kit, scaled with it, and ends clear of the next gold on the pocket below
+  // (a motif, the corner flowers or the border) and of the "tap to open" pill at the bottom of the screen.
+  const tasselTop = sealY + (format.tasselTop - format.seal[1]) * ky * t;
+  const nextGold = (format.tasselTop + format.tasselRoom) * ky - H * .015;
+  const tasselH = Math.min(format.tasselLength * k * t, nextGold - tasselTop, H - 88 - tasselTop);
   return {
-    W, H, flapH: format.flapHeight * ky, sealW, sealH: sealW * ART.seal[1] / ART.seal[0],
-    sealX: format.seal[0] * kx, sealY: format.seal[1] * ky,
-    tasselW: tasselH * ART.tassel[0] / ART.tassel[1], tasselH, tasselDrop: (format.tasselTop - format.seal[1]) * ky,
-    cardScale: CARD_IN_POCKET, cardX: W * (1 - CARD_IN_POCKET) / 2, cardY: H * .16, lift: H * .2,
+    W, H, flapH: format.flapHeight * ky, sealW, sealH: sealW * ART.seal[1] / ART.seal[0], sealX, sealY,
+    tasselW: tasselH * ART.tassel[0] / ART.tassel[1], tasselH, tasselDrop: tasselTop - sealY,
+    // The card waits in the pocket at 80% size, hidden by the pocket and the closed flap, and rises until its top is
+    // 4% below the top of the screen (never past it), before opening out to fill the screen.
+    cardScale: CARD_IN_POCKET, cardX: W * (1 - CARD_IN_POCKET) / 2, cardY: H * .19, lift: H * .15,
   };
 }
 

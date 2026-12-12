@@ -61,6 +61,10 @@ Kit layers, per shape:
 | D | `<ID>-flap` | The flap's outer face, cropped to the flap's height |
 | E | `<ID>-flap-in` | The flap's inner face. The kit stores it tip up in the same footprint as D, which is how the flap's back face is drawn here (turned 180° about the hinge). |
 
+**Deeper phone flaps.** The kit's phone shapes (P1, P2) have a shallow flap: its tip sits at 29% and 35% of the height, so on a phone the open envelope showed a short V high on the screen. `tools/envelope_kit.py` rebuilds their flap, inner flap and pocket so the tip reaches 48% of the height, near the centre, as on the other shapes. The flap's beaded edges are stretched straight, its velvet is refilled with the pocket's plain grain under the flap's own lighting, and its gold ornaments (the tip lotus, the top spray and the edge sprigs) are placed back at their original size, so nothing gold is stretched. The pocket's V is moved down to match, keeping a 30 px gap under the flap. The other six shapes are the kit's own.
+
+**Room for the seal and tassel.** The same tool measures, for each shape, the clear velvet above the flap's tip (`sealRoom`, up to the lotus) and below the tassel's top (`tasselRoom`, down to the next gold on the pocket), and writes them to `formats.js`.
+
 Shared by every shape: `seal` and `tassel`, each cropped to its visible pixels. The kit's cord is not used: the envelope has no cord.
 
 **Sizes.** The full-size set is the kit's own resolution. The `-sm` set (half size, seal and tassel included) is used when the sealed envelope needs no more than 55% of the shape's width in device pixels, or on a slow connection (2G/3G, an estimated bandwidth under 2.5 Mb/s, or Data Saver; Chromium browsers report these). One visit loads one shape: 0.5–0.7 MB at full size plus 200 KB for the seal and tassel, or 75–120 KB plus 58 KB at half size.
@@ -93,9 +97,9 @@ The hint is a small frosted pill over the envelope's lower edge, clear of the ph
 | Element | Position |
 | --- | --- |
 | Flap | `flapHeight` tall (`--flap-h`), hinged at the top edge |
-| Seal | Centred on `seal`. Its visible wax is 0.96 × `sealDiameter` wide: the kit's diameter includes the padding around the wavy rim, and 0.96 matched every A preview. |
-| Tassel | `tasselLength` tall, centred under the seal, its top 0.31 seal diameters below the seal's centre (partly hidden behind the seal) |
-| Card in the pocket | 80% of the screen's size, centred across, its top 16% down, so the pocket and closed flap hide it |
+| Seal | Centred on `seal`. Its visible wax is 0.96 × `sealDiameter` wide (the kit's diameter includes the padding around the wavy rim), but never so large that it covers the small gold lotus above the flap's tip: its top stays 10% of `sealRoom` short of the lotus. On laptops and wide screens this makes it about half the kit's size, so it stays in proportion; on phones and tablets the kit's size already fits. |
+| Tassel | Scaled with the seal: `tasselLength` tall and hung below the seal's centre as in the kit, both times the seal's share of its kit size. It is also shortened, if needed, to end 1.5% of the screen above the next gold on the pocket below (`tasselRoom`: a motif, the corner flowers or the border), and at least 88 px above the bottom of the screen, clear of the "tap to open" pill. |
+| Card in the pocket | 80% of the screen's size, centred across, its top 19% down, so the pocket and closed flap hide it. It rises 15% of the screen's height, so its top stops 4% below the top of the screen and never runs past it. |
 
 **The card** is laid out at the screen's size (`--W × --H`), so it can open to fill the screen with sharp text, and GSAP scales it down into the pocket with `transform-origin: 0 0`. Its type is sized in `--u`: 1.3% of the screen's width or 0.9% of its height, whichever is smaller, so it reads well on tall phones and wide screens alike.
 

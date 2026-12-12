@@ -1,12 +1,12 @@
 # Handoff
 
-- Updated 2026-12-12 20:07 IST (UTC+05:30)
-- Branch `main`, based on `4516694` (Codex's akshinthalu commit). This snapshot covers the commit that follows it.
+- Updated 2026-12-12 IST (UTC+05:30)
+- Branch `main`, based on `4516694` (Codex's akshinthalu commit). This snapshot covers the two commits that follow it: the audit and handoff commit, then the envelope sizing commit.
 - Status: completed. Ready for client handoff once the owner applies the two manual steps under "Before going live".
 
 ## Objective
 
-Audit Codex's six commits, then make the invitation fast and smooth on every device and network, remove unused files and code, and make it ready for a secure client handoff.
+Audit Codex's six commits, then make the invitation fast and smooth on every device and network, remove unused files and code, and make it ready for a secure client handoff. Then refine the envelope: a smaller seal and tassel on large screens, the lotus above the seal and the tassel's tip visible everywhere, a phone flap that opens to the centre, and a card that never rises past the top of the screen.
 
 ## What changed
 
@@ -25,6 +25,12 @@ Audit Codex's six commits, then make the invitation fast and smooth on every dev
   - The duplicate in-app meta tags, the `@fontsource/allura` dependency, and the exports of panelPattern's helpers.
   - The originals, which moved to `source-art/` (not deployed); `tools/bake_web_assets.py` rebuilds the web files from them.
 - **Security.** `vercel.json`: CSP (`default-src 'self'`, no inline or third-party scripts), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP and HSTS; immutable caching for `/assets`, one day plus stale-while-revalidate for art, envelope, gallery and music.
+
+- **Envelope sizing** (second commit; details in `src/envelope/README.md`).
+  - The seal keeps the kit's size but never covers the gold lotus above the flap's tip, so on laptops and wide screens it is about half its former size (1440 × 900: 111 px). The tassel scales with it and ends clear of the next gold on the pocket and of the hint pill.
+  - The phone shapes P1 and P2 have rebuilt flap, inner flap and pocket layers, so the open flap's tip reaches 48% of the height. The gold ornaments keep their original size; the other shapes are unchanged.
+  - The card starts lower in the pocket and rises less, so its top stops 4% below the top of the screen.
+  - Checked on eight screens (360 × 640 to 1920 × 1080, portrait and landscape): the lotus is visible above the seal, the tassel ends clear, and the card's top never goes above the screen during the opening.
 
 ## Verification (commands run)
 
