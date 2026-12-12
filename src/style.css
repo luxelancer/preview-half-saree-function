@@ -338,6 +338,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --text-halo:0 1px 1px #3f0207b3,0 0 10px #4a040ccc,0 0 22px #5a06108c;
   --text-firm:.25px;
   --panel-ornament:#edc183;
+  padding-bottom:var(--pattern-room,0px);   /* extra height when the details need a larger empty centre (panelPattern.js) */
   --schedule-start-clearance:calc(var(--schedule-wave-height) / 2 + 4px);
   --schedule-end-clearance:calc(var(--schedule-wave-height) / 2 + 14px);
   --title-size:clamp(25px,min(5.5vw,7.1svh),72px);
@@ -352,9 +353,12 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --glow-color:#ff9f6e2e;
   --glint-color:#ffd28af2;
 }
-/* Carved-plaster panels. Each panel's colour flows down it as it scrolls in (see .detail-flood), panel-relief.webp
-   carries the carving through any colour, and while the panel scrolls past a soft light drifts across and a band
-   of light glints along the raised flowers (panel-glints.webp). */
+/* Carved panels. Each panel's colour flows down it as it scrolls in (see .detail-flood). The carving is the
+   peacock-and-lotus pattern (panel-pattern-<shape>.webp), which carries light and shade through any colour, so the
+   panel keeps its own yellow or red. While the panel scrolls past a soft light drifts across it and a band of light
+   glints along the raised carving (panel-glint-<shape>.webp). panelPattern.js picks the shape closest to the panel's,
+   sets data-pattern, --pattern-size and --pattern-at, and moves the details onto the pattern's empty centre
+   (--content-shift). Without script the 16:9 shape covers the panel. */
 /* One carved surface per panel, reaching half a ribbon past each edge and cut along the ribbon's curve
    (masks from ScheduleWave.jsx), so the carving and colour run right up to the gold trim from both sides,
    and the plaster above and below the panels shows through the outer ribbons. */
@@ -429,18 +433,19 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 @keyframes flood-ripple{to{translate:-50% 0}}
 .details .detail-card-haldi{--flood-edge:#b9780f;--flood-deep:#9c600b}
 .details .detail-card-ceremony{--flood-edge:#5e0912;--flood-deep:#3a050c}
+.details .detail-card{--pattern:url('/art/panel-pattern-16x9.webp');--glint:url('/art/panel-glint-16x9.webp')}
+.details .detail-card[data-pattern=wide]{--pattern:url('/art/panel-pattern-wide.webp');--glint:url('/art/panel-glint-wide.webp')}
+.details .detail-card[data-pattern="4x3"]{--pattern:url('/art/panel-pattern-4x3.webp');--glint:url('/art/panel-glint-4x3.webp')}
+.details .detail-card[data-pattern="3x4"]{--pattern:url('/art/panel-pattern-3x4.webp');--glint:url('/art/panel-glint-3x4.webp')}
+.details .detail-card[data-pattern="9x16"]{--pattern:url('/art/panel-pattern-9x16.webp');--glint:url('/art/panel-glint-9x16.webp')}
 .detail-relief{
   position:absolute;
   inset:0;
-  background:url('/art/panel-relief.webp') var(--carving-position,center) / cover no-repeat;
-  -webkit-mask-image:var(--calm-zone);
-  mask-image:var(--calm-zone);
+  background:var(--pattern) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
   mix-blend-mode:overlay;
   opacity:var(--carving-strength,.9);
   pointer-events:none;
 }
-/* Calm zone: the carving is softer behind the details (about 45% strength) and full strength around them. */
-.detail-surface{--calm-zone:radial-gradient(ellipse 40% 38% at 50% 52%,#0007 35%,#000 100%)}
 .detail-glow,.detail-shine{overflow:hidden}
 .detail-glow i,.detail-shine i{
   position:absolute;
@@ -452,8 +457,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .detail-card.is-near :is(.detail-glow,.detail-shine) i{will-change:transform}
 .detail-glow i{background:radial-gradient(ellipse 50% 46% at 50% 44%,var(--glow-color),transparent)}
 .detail-shine{
-  -webkit-mask:url('/art/panel-glints.webp') var(--carving-position,center) / cover no-repeat;
-  mask:url('/art/panel-glints.webp') var(--carving-position,center) / cover no-repeat;
+  -webkit-mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
+  mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
 }
 .detail-shine i{background:linear-gradient(102deg,transparent 22%,var(--glint-color) 50%,transparent 78%)}
 @media(prefers-reduced-motion:no-preference){
@@ -474,13 +479,14 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --schedule-inset:clamp(16px,3.5svh,38px);
   --pad-start:max(var(--schedule-inset),var(--schedule-start-clearance));
   --pad-end:max(calc(var(--schedule-inset) * var(--schedule-end-inset-scale,1)),var(--schedule-end-clearance));
-  --content-gap:clamp(8px,2.3svh,25px);
+  --content-gap:clamp(6px,1.5svh,16px);
   position:relative;
   display:flex;
   flex-direction:column;
   align-items:center;
   padding-inline:clamp(36px,13vw,170px);
   padding-block:var(--pad-start) var(--pad-end);
+  translate:0 var(--content-shift,0px);
 }
 .details .section-name{gap:clamp(10px,1.7vw,25px);margin:0 0 5px}
 .details .schedule-heading{margin-bottom:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
@@ -518,9 +524,9 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:clamp(4px,.9svh,9px);
+  gap:clamp(3px,.6svh,6px);
   width:100%;
-  padding:clamp(8px,1.8svh,20px) 0;
+  padding:clamp(5px,1.1svh,12px) 0;
   line-height:1.12;
   min-width:0;
 }
@@ -650,14 +656,11 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   aspect-ratio:1 / 1.45;
  }
  .details .detail-inner{padding-inline:clamp(12px,3.8vw,25px)}
- .details .detail-card-haldi{--carving-position:right center}
- .details .detail-card-ceremony{--carving-position:left center}
- /* Phones: larger type, and a wider, calmer zone in the carving behind the centred column of text. */
+ /* Phones: larger type. */
  .details .detail-card{
   --title-size:clamp(26px,min(7.8vw,6.6svh),40px);
   --info-size:clamp(20px,min(5.7vw,4.4svh),26px);
  }
- .detail-surface{--calm-zone:radial-gradient(ellipse 72% 40% at 50% 52%,#0005 40%,#000 100%)}
  .details .info > svg{width:24px}
  .schedule-map-link{gap:.4em;padding-inline:14px;font-size:15px}
  .details .section-name .detail-bloom{width:clamp(16px,5vw,26px)}
@@ -691,10 +694,10 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   justify-content:center;
  }
  .schedule-content{
-  margin-top:clamp(12px,2.4svh,24px);
+  margin-top:clamp(8px,1.5svh,14px);
  }
  .details .info{
-  padding-block:clamp(10px,2.1svh,18px);
+  padding-block:clamp(6px,1.2svh,11px);
  }
 }
 @media(max-width:359px){

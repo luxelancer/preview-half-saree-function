@@ -1,4 +1,4 @@
-import React,{useCallback,useEffect,useId,useRef,useState} from 'react';
+import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {CalendarDays,AlarmClock,MapPin,ChevronDown} from 'lucide-react';
 import '@fontsource/akaya-telivigala/telugu-400.css';
@@ -10,6 +10,7 @@ import EditorialGallery from './EditorialGallery.jsx';
 import SilkAmoeba from './SilkAmoeba.jsx';
 import {MarigoldPetals} from './ScheduleArt.jsx';
 import EnvelopeIntro from './envelope/EnvelopeIntro.jsx';
+import {fitPanelPattern} from './panelPattern.js';
 import './style.css';
 import './countdown.css';
 
@@ -72,10 +73,14 @@ function EventBells() {
   </div>;
 }
 
-// Each event panel: heading, then a large date with the time and venue, on the carved panel surface.
+// Each event panel: heading, then a large date with the time and venue, on the carved panel surface. The carving is
+// the peacock-and-lotus pattern in the shape closest to the panel's, with the details in its empty centre
+// (see panelPattern.js).
 function ScheduleCard({variant, title, start, schedule, zone, venueLabel, directions}) {
   const headingId = useId();
-  return <section className={'detail-card detail-card-'+variant} aria-labelledby={headingId}>
+  const card = useRef(null);
+  useLayoutEffect(() => fitPanelPattern(card.current), []);
+  return <section ref={card} className={'detail-card detail-card-'+variant} aria-labelledby={headingId}>
     <span className="detail-surface" aria-hidden="true">
       <span className="detail-paper"/>
       <span className="detail-flood"><span className="flood-crest"/></span>

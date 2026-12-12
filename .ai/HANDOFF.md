@@ -1,8 +1,8 @@
 # Handoff
 
-- Last updated: 2026-12-12 16:09 IST (UTC+05:30)
+- Last updated: 2026-12-12 17:05 IST (UTC+05:30)
 - Status: completed and committed locally on `main` (not pushed)
-- Branch and checkpoint base: `main` at `4600fb6` (red flip-tile countdown). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
+- Branch and checkpoint base: `main` at `4f4f269` (envelope from the eight-shape kit). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
 
 ## Objective and acceptance
 
@@ -84,7 +84,7 @@ The user reported, from a phone screenshot, that the event panels showed yellow,
 - **Phones (≤670 portrait):**
   - `.detail-inner` has a min-height of max(600px, 94% of the screen), with its content centred.
   - Larger type: title 26–40px, info 20–26px, labels 16.5–18.5px (Telugu 18–20px), address 16px.
-  - A wider calm zone in the carving behind the text.
+  - A wider calm zone in the carving behind the text (removed with the peacock-and-lotus pattern; see the last follow-up).
 - **Portrait tablets:** a min-height of 80% of the screen and larger type.
 - **Other lag:**
   - Plaster: `.plaster-background` uses the pre-blended tiles `plaster-wall.webp` and `plaster-wall-phone.webp` instead of a live overlay blend across the whole lower page. They are pixel-identical: mean difference under 1 level in 255.
@@ -182,6 +182,26 @@ The user supplied `pattu-voni-envelope-assets-complete.zip`: the same envelope d
   - Each shape's sealed render at its kit size against its A preview: the correct shape is picked every time and the mean difference is 3.5–4.5 levels (out of 255), mostly WebP compression and where the cord's twist starts.
   - Opening frames (seeked) at 390×844 (P1), 1440×900 (L2), 844×390 (L4) and 820×1180 (T2).
   - Behaviour checks (keyboard, triple tap, reduced motion, failed artwork, deep link, loading), `final10.py` and the contrast checks all pass.
+
+## Follow-up: peacock-and-lotus pattern on the Haldi and ceremony panels
+
+The user supplied an ivory carved pattern (a peacock, a lily, a lotus pond, a swan and a draped saree with its border) in five shapes, asked for it to replace the hibiscus carving on the yellow and red panels with the colours unchanged, and for the details to sit exactly in its empty centre.
+
+- **Artwork:** `tools/bake_panel_pattern.py` turns each picture into `public/art/panel-pattern-<shape>.webp`, the carving as light and shade around neutral grey, laid over the panel colour with `overlay`, so the yellow and red are unchanged. It also writes `panel-glint-<shape>.webp` (the raised highlights, half size) for the passing glint, and `src/panelPatternShapes.js`: per picture, 48 bands of the span that is free of carving.
+- **Shapes:** wide 2.33, 16:9, 4:3, 3:4 and 9:16. The two 16:9 pictures were near-identical; `…03_57_46_PM-4` was used, as it is the sharper of the two.
+- **Placement (`src/panelPattern.js`, called from `ScheduleCard`):**
+  - Picks the picture closest to the panel's shape and covers the panel between the ribbons, stretching by at most 8% and cropping the rest evenly.
+  - Measures the details by their ink (text and icons, not their full-width boxes) and moves them (`--content-shift`) so they sit inside the picture's empty centre, clear of the ribbons.
+  - Where they don't fit at the panel's natural height, the panel grows at the bottom (`--pattern-room`, at most 35%), which enlarges the picture and its empty centre.
+  - It prefers the shortest panel, then the details nearest the middle of the empty area. Text may brush the carving's edge by 1.5% of the width.
+  - It reruns when the panel or the details resize (screen, language, fonts). `data-pattern-miss` reports any px still outside, for tests.
+- **Spacing:** to help the details fit, the gaps inside them were tightened (the padding around date, time and venue, the gap under the heading). The type sizes are unchanged.
+- **Removed:** `panel-relief.webp`, `panel-glints.webp`, the calm-zone mask and `--carving-position`.
+- **Result:**
+  - The Haldi details fit inside the empty centre at every size tested (320×640 to 2560×1440, both languages).
+  - The ceremony panel, which has the address and map button, fits within a few px on laptops and desktops. On the smallest phones and on sideways phones, the map button rests on the drape's first fold.
+  - Panels are now taller: Haldi by about 10–20% and the ceremony by 25–35%, so the drape, lotus and swan stand below the details.
+- **Verified:** screenshots at 320×640, 360×780, 390×844, 430×932, 844×390, 768×1024, 820×1180, 1024×768, 1024×1366, 1280×800, 1366×768, 1440×900, 1920×1080 and 2560×1440 in Telugu and English. `final10.py` and `axe10.py` pass. On a 4×-throttled phone, every section holds a 16.7 ms median frame.
 
 ## Next action
 
