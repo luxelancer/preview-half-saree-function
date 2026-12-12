@@ -71,14 +71,59 @@ function EventBells() {
   </div>;
 }
 
+// Eyelid coordinates follow the pictured eyes at the original illustration size.
+function HaldiGirl() {
+  const lid = useId();
+  return <svg className="haldi-girl" viewBox="0 0 1127 1396" aria-hidden="true">
+    <image href="/art/haldi-girl.webp" width="1127" height="1396"/>
+    <defs>
+      <linearGradient id={lid} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#c27051"/><stop offset=".52" stopColor="#f6ad86"/>
+        <stop offset="1" stopColor="#da825d"/>
+      </linearGradient>
+    </defs>
+    {['translate(347 299) rotate(-20)', 'translate(480 237) rotate(-32) scale(-.91 1)'].map(transform =>
+      <g key={transform} transform={transform}>
+        <g className="haldi-lid">
+          <path fill={`url(#${lid})`} d="M-56 -7 Q-45 -43 2 -36 Q43 -31 48 16 Q7 42 -38 22 Q-57 17 -56 -7Z"/>
+          <path fill="#321313" d="M47 13 Q-2 32 -52 0 L-47 9 L-60 4 Q-27 44 47 13"/>
+        </g>
+      </g>)}
+  </svg>;
+}
+
+// Trace separate strands in the original 724 × 2172 artwork. Each pivots
+// just under the flowers, while the leaves above the joints stay still.
+const mangoLayers = [
+  {path: 'M0 0H724V540H305V327H197V368H114V490H0Z'},
+  {path: 'M47 489H114V630H47Z', pivot: '80px 489px'},
+  {path: 'M114 367H197V810H114Z', pivot: '150px 367px'},
+  {path: 'M197 326H305V911H331V1080H173V911H197Z', pivot: '246px 326px'},
+];
+
+function MangoCorner({side}) {
+  const id = useId();
+  return <svg className={`mango-corner mango-corner-${side}`} viewBox="0 0 590 1080" aria-hidden="true">
+    <defs>
+      <image id={id} href="/art/haldi-flowers.webp" width="724" height="2172"/>
+      {mangoLayers.map(({path}, i) =>
+        <clipPath key={i} id={`${id}-${i}`}><path d={path}/></clipPath>)}
+    </defs>
+    {mangoLayers.map(({pivot}, i) =>
+      <g key={i} className={pivot && 'mango-strand'} style={{transformOrigin: pivot}}>
+        <use href={`#${id}`} clipPath={`url(#${id}-${i})`}/>
+      </g>)}
+  </svg>;
+}
+
 function HaldiPanel({copy, start}) {
   const titleId = useId();
   const {haldi} = copy;
   return <section className="haldi" aria-labelledby={titleId}>
-    <picture>
-      <source media="(min-width: 960px)" srcSet="/art/haldi-wide.webp"/>
-      <img src="/art/haldi-portrait.webp" alt=""/>
-    </picture>
+    <svg aria-hidden="true" className="haldi-frame" viewBox="0 0 600 900" preserveAspectRatio="none">
+      <path d="M300 0 C265 55 150 38 150 92 C43 92 78 180 0 180 V720 C78 720 43 808 150 808 C150 862 265 845 300 900 C335 845 450 862 450 808 C557 808 522 720 600 720 V180 C522 180 557 92 450 92 C450 38 335 55 300 0Z"/>
+    </svg>
+    <HaldiGirl/>
     <h3 id={titleId}>{haldi.title}</h3>
     <p className="haldi-name">{copy.name}</p>
     <time dateTime={start} title={copy.zone} className="haldi-when">
@@ -371,7 +416,7 @@ function preload(src){
  return pictures.get(src);
 }
 function App({event,copy,gallery}){
- const [lang,setLang]=useState(()=>{try{return localStorage.getItem('invitation-language')==='en'?'en':'te'}catch{return 'te'}});
+ const [lang,setLang]=useState('te');
  const c=copy[lang];
  const hasHaldi=Boolean(event.haldiStart&&c.haldi);
  // The sealed envelope opens first, unless the link points straight at a section (#ceremony and so on).
@@ -409,7 +454,7 @@ function App({event,copy,gallery}){
    document.documentElement.classList.toggle('envelope-lock',intro!=='done');
    return()=>document.documentElement.classList.remove('envelope-lock');
  },[intro]);
- useEffect(()=>{document.documentElement.lang=lang;document.title=c.page;try{localStorage.setItem('invitation-language',lang)}catch{}},[lang,c.page]);
+ useEffect(()=>{document.documentElement.lang=lang;document.title=c.page;},[lang,c.page]);
  const map=event.mapsPin||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.mapsSearch);
  return <>
  {intro!=='done'&&<EnvelopeIntro opening={intro==='handover'} c={c} copy={copy} lang={lang} onReady={showPage} pageReady={pageReady} onOpen={music.prepare} onReveal={music.play} onHandover={introHandover} onDone={introDone}/>}
@@ -459,20 +504,19 @@ function App({event,copy,gallery}){
    {restOn&&<div className="plaster-flow">
     <div className="plaster-background" aria-hidden="true"/>
    <section className="details" id="ceremony" aria-labelledby="ceremony-title">
-     <img className="earth-corner earth-corner-left" src="/art/earth-corner.webp" alt=""/>
-     <img className="earth-corner earth-corner-right" src="/art/earth-corner.webp" alt=""/>
+     <MangoCorner side="left"/>
+     <MangoCorner side="right"/>
      <div className="schedule-heading">
        <div className="section-name"><DetailBloom/><h2 id="ceremony-title">{c.details}</h2><DetailBloom right/></div>
        <LotusDivider/>
      </div>
      <div className={hasHaldi ? 'schedule-sequence with-join' : 'schedule-sequence'}>
-       <ScheduleWave position="top">{!hasHaldi && <EventBells/>}</ScheduleWave>
-       {hasHaldi && <>
+       {hasHaldi ? <>
          <HaldiPanel copy={c} start={event.haldiStart}/>
          <ScheduleWave position="join">
            <EventBells/>
          </ScheduleWave>
-       </>}
+       </> : <ScheduleWave position="top"><EventBells/></ScheduleWave>}
        <ScheduleCard title={c.pageTitle || c.title} start={event.start} schedule={c}
          zone={c.zone} venueLabel={c.venueLabel}
          directions={{url:map, label:event.mapsPin ? c.pin : c.directions}}/>

@@ -1,11 +1,13 @@
-:root{color-scheme:light;--ink:#501a1b;--serif:"Cormorant Garamond Variable",Georgia,serif;--telugu:"Akaya Telivigala",serif;scroll-behavior:smooth}
+:root{
+  --mulberry-paper:radial-gradient(ellipse at 50% 30%,#94274b,#660e31 58%,#410920);
+  color-scheme:light;--ink:#501a1b;--serif:"Cormorant Garamond Variable",Georgia,serif;--telugu:"Akaya Telivigala",serif;scroll-behavior:smooth}
 *{box-sizing:border-box}body{margin:0;background:#f6e5c5;color:var(--ink)}button,a{ -webkit-tap-highlight-color:transparent}button{font:inherit}a{color:inherit}svg{display:block}h1,h2,p{margin:0}button:focus-visible,a:focus-visible{outline:2px solid #9a4226;outline-offset:5px}
 .invitation{overflow:clip;font-family:var(--serif);font-weight:600;-webkit-font-smoothing:antialiased}
 .te{font-family:var(--telugu);font-weight:400;font-synthesis-weight:none}.en{font-family:var(--serif)}
-.hero{position:relative;isolation:isolate;display:grid;place-items:center;background:var(--below-hero)}
+.hero{position:relative;isolation:isolate;display:grid;place-items:center;background:var(--wall-tone)}
 .art,.hero-light{position:absolute;inset:0;pointer-events:none}
 .art{z-index:-3;overflow:hidden}.art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top;animation:enscene 2.3s cubic-bezier(.19,1,.22,1) both}
-.hero-light{z-index:-2;background:radial-gradient(ellipse at 57% 44%,#fff0dd3a 0%,transparent 51%);animation:light 9s ease-in-out 2s infinite alternate}
+.hero-light{z-index:-2;background:var(--hero-light);animation:light 9s ease-in-out 2s infinite alternate}
 .language{position:absolute;z-index:2;display:flex;gap:2px;padding:3px;border-radius:50px;background:#f9e9cca8;border:1px solid #f5d695cc;backdrop-filter:blur(8px);box-shadow:0 3px 14px #39160937}
 .language button{border:0;border-radius:32px;background:transparent;color:#541b22;min-height:37px;min-width:53px;padding:0 10px;font:600 14px system-ui,sans-serif;cursor:pointer;transition:background .25s,color .25s}
 .language button[lang=te]{font:400 19px/1 var(--telugu);font-synthesis-weight:none}.language button[aria-pressed=true]{background:#6e1727;color:#fff0cf}.language button:not([aria-pressed=true]):hover{background:#ffefd8}
@@ -87,7 +89,7 @@ h1{font-size:clamp(74px,9.4vw,151px);line-height:1.02;font-weight:700;color:#7e1
 @keyframes light{from{opacity:.55}to{opacity:.88}}
 @media(max-width:900px) and (min-width:671px){.hero-copy{margin-left:17%;width:57vw}.name-flower{width:clamp(65px,9.2vw,83px)}}
 @media(max-width:670px){
- .hero{display:block}.art img{object-position:50% top}.hero-light{background:radial-gradient(ellipse at 50% 39%,#fff0dd3a,transparent 69%)}
+ .hero{display:block}.art img{object-position:50% top}
  .language{padding:2px}.language button{min-height:34px;min-width:49px;font-size:13px}.language button[lang=te]{font-size:17px}
  .hero-copy{margin:0;position:absolute;top:clamp(100px,16.5vw,129px);inset-inline:7%;width:auto}
  .mark{margin-bottom:13px;font-size:15px}.ganesh{width:53px;margin-bottom:7px}.lede{font-size:clamp(20px,5.8vw,30px)}
@@ -296,10 +298,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 /* Letterpress contours and painted botanical corners. */
 .details{--details-gutter:max(15px,3vw);position:relative;overflow:hidden;padding:clamp(48px,4.9vw,72px) var(--details-gutter) 0;text-align:center}
-.earth-corner{position:absolute;pointer-events:none;user-select:none;z-index:-1;height:auto}
-.earth-corner{top:-4px;width:clamp(88px,18.2vw,270px);opacity:.87}
-.earth-corner-left{left:-8px}
-.earth-corner-right{right:-8px;transform:scaleX(-1)}
 .details{
   --schedule-wave-height:clamp(100px,min(20vw,31svh),265px);
   /* The lotus border's height. Its drops are spaced at 0.626 of it, as in the supplied artwork, which shows about
@@ -315,7 +313,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --bell-long-w:clamp(25px,min(6vw,10.4svh),83px);
 }
 .schedule-sequence {
-  --schedule-wine:#790a15;
   --schedule-screen:100vh;
   position:relative;
   display:flow-root;
@@ -406,9 +403,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  to{transform:rotate(var(--bell-end))}
 }
 .details .detail-card {
-  --panel-tone:var(--schedule-wine);
-  --panel-light:var(--panel-tone);
-  --panel-shadow:#770914;
   --panel-ink:#fff6e4;
   --panel-accent:#ffdca0;
   --text-halo:0 1px 1px #3f0207b3,0 0 10px #4a040ccc,0 0 22px #5a06108c;
@@ -426,14 +420,13 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   margin-inline:calc(-1 * var(--details-gutter));
 }
 .details .detail-card-ceremony{
-  --schedule-edge:linear-gradient(to bottom,var(--schedule-wine),transparent 30%,transparent 75%,var(--schedule-wine));
   --carving-strength:1;
   --glow-color:#ff9f6e2e;
   --glint-color:#ffd28af2;
 }
 /* Carved panels. Each panel's colour flows down it as it scrolls in (see .detail-flood). The carving is the
    peacock-and-lotus pattern (panel-pattern-<shape>.webp), which carries light and shade through any colour, so the
-   panel keeps its own yellow or red. While the panel scrolls past a soft light drifts across it and a band of light
+   panel keeps the envelope tint. While the panel scrolls past a soft light drifts across it and a band of light
    glints along the raised carving (panel-glint-<shape>.webp). panelPattern.js picks the shape closest to the panel's,
    sets data-pattern, --pattern-size and --pattern-at, and moves the details onto the pattern's empty centre
    (--content-shift). */
@@ -456,11 +449,11 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .detail-glow{isolation:isolate}
 .detail-paper{
   isolation:isolate;
-  background:var(--schedule-edge,none),radial-gradient(ellipse at 52% 39%,var(--panel-light),var(--panel-tone) 64%,var(--panel-shadow));
+  background:var(--mulberry-paper);
 }
 .with-join .detail-card-ceremony .schedule-fronds{display:none}
 /* Liquid colour. The paper always carries the finished colour. .detail-flood is a deeper shade of the same colour
-   (wine under the ceremony red, never a foreign colour) covering the panel below a water
+   (the darker envelope pocket tones) covering the panel below a water
    line; script slides it down with translate3d so the line chases the bottom of the screen (see App in main.jsx).
    Its crest is a seamless wave (four tiles across a strip twice the panel's width) that ripples sideways by itself
    and is swelled from script with the `scale` property. Everything that moves is a composited transform, so the
@@ -488,7 +481,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   animation:flood-ripple 7s linear infinite;
 }
 @keyframes flood-ripple{to{translate:-50% 0}}
-.details .detail-card-ceremony{--flood-edge:#5e0912;--flood-deep:#3a050c}
+.details .detail-card-ceremony{--flood-edge:#510d26;--flood-deep:#320719}
 /* No picture until panelPattern.js has picked the shape for the panel, so only that one downloads. */
 .details .detail-card{--pattern:none;--glint:linear-gradient(transparent,transparent)}
 .details .detail-card[data-pattern=wide]{--pattern:url('/art/panel-pattern-wide.webp');--glint:url('/art/panel-glint-wide.webp')}
@@ -553,7 +546,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   translate:0 var(--content-shift,0px);
 }
 .details .section-name{gap:clamp(4px,.7vw,11px);margin:0 0 5px}
-.details .schedule-heading{margin-bottom:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
+.details .schedule-heading{margin-bottom:clamp(12px,2vw,25px)}
+.schedule-sequence:not(.with-join){margin-top:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
 .details > .countdown{margin-top:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
 .schedule-heading h2{font-size:clamp(34px,4.8vw,66px);text-wrap:balance}
 .details .section-name h3{margin:0;font-size:var(--title-size);font-weight:650;line-height:1.08;color:var(--panel-ink);text-wrap:balance}
@@ -705,7 +699,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --details-gutter:13px;
   --schedule-wave-height:clamp(76px,min(21vw,15svh),114px);
  }
- .earth-corner{width:clamp(91px,24vw,156px);opacity:.68}
  .schedule-wave-crest{width:min(calc(var(--schedule-wave-height) * 3.1),58%)}
  .event-bell{
   left:clamp(var(--bell-inset),var(--bell-x),calc(100% - var(--bell-inset)));
@@ -801,16 +794,10 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 .details .info strong{display:block;margin-top:4px;font-weight:650}
 .te .details .info strong{font-weight:400}
-/* The plaster under every section below the hero: the hero wall's own grain (plaster-grain.webp, made from
-   ceremony.webp) over the wall tone measured from the rendered hero, repeated at the hero's scale, never stretched.
-   Phones show the peach hero art, so they get its slightly pinker tone and finer grain. */
-.invitation{--below-hero:#e5c5a7;--plaster-grain:600px;--plaster-tile:url('/art/plaster-wall.webp')}
-@media(max-width:1100px) and (max-aspect-ratio:4/5){.invitation{--below-hero:#eac8a9;--plaster-grain:340px;--plaster-tile:url('/art/plaster-wall-phone.webp')}}
-.plaster-flow{position:relative;isolation:isolate;background:var(--below-hero)}
+.plaster-flow{position:relative;isolation:isolate;background:var(--wall-tone)}
 /* The grain is pre-blended into the tile (tools/bake_textures.py does the overlay arithmetic once), so this very
    tall background needs no live blending while the page scrolls and animates over it. */
-.plaster-background{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
-  background:var(--below-hero) var(--plaster-tile) center top / var(--plaster-grain) repeat}
+.plaster-background{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .plaster-flow .family{padding-top:clamp(23px,3.65vw,62px)}
 /* Independent, stem-anchored movement on the lower invitation artwork. */
 .lower-botanical{display:block;pointer-events:none;user-select:none;--breeze-start:-2deg;--breeze-end:2.2deg}

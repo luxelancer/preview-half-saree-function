@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 80" fill="#fff2c5">
+  <g id="bud">
+    <circle cx="8" cy="2" r="1.6"/>
+    <path d="M8 6Q11 13 8 18Q5 13 8 6M8 20L9 28L8 31L7 28Z"/>
+    <path d="M1 25Q6 26 7 32Q2 31 1 25M15 25Q10 26 9 32Q14 31 15 25"/>
+  </g>
+  <use href="#bud" transform="rotate(180 8 40)"/>
+  <path d="M8 33Q10 38 15 40Q10 42 8 47Q6 42 1 40Q6 38 8 33Z" fill="none" stroke="#fff2c5" stroke-width="1.4"/>
+  <circle cx="8" cy="40" r="1.9" fill="#761c36"/>
+</svg>

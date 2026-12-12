@@ -2,7 +2,7 @@
 
 ## Purpose and requirements
 
-This is a bilingual Telugu and English static Pattu Voni invitation. Guests can read the event schedule and venue, open Maps, add both events to Google Calendar or another calendar, see a countdown, and browse portraits. Telugu is the default language. The browser stores the language preference locally. The application has no backend, database, analytics, or guest-data collection.
+This is a bilingual Telugu and English static Pattu Voni invitation. Guests can read the event schedule and venue, open Maps, add both events to Google Calendar or another calendar, see a countdown, and browse portraits. Telugu is the default language. Every page load starts in Telugu. English can be selected during the visit. The application has no backend, database, analytics, or guest-data collection.
 
 ## Architecture and entry points
 
@@ -14,7 +14,7 @@ This is a bilingual Telugu and English static Pattu Voni invitation. Guests can 
 | `src/fonts/`, `tools/fix_akaya_font.py` | The Telugu face, Akaya Telivigala, repaired so a final virama after a stacked consonant (న్స్, ప్స్) sits on the base letter; the stock font draws it to the right of the cluster. The tool rebuilds it from `source-art/fonts`; every other cluster shapes exactly as before. |
 | `src/useInvitationMusic.js`, `public/invitation-music.mp3` | The opening tap prepares Web Audio (and, on fast connections, starts the download at low priority). The hero lift starts continuous music that the hero control can pause and resume. Direct section links require manual play. |
 | `public/data.json`, `src/event.js` | Content for both languages, event data, and gallery metadata. Formats schedules via `Intl` (Telugu day parts come from a local table), supplies countdown values, and builds the calendar entries, `.ics` text and Google Calendar links. |
-| src/haldi.css, src/main.jsx, public/art/haldi-*.webp | Illustrated Haldi panel with live bilingual copy and wide artwork from 960px. |
+| src/haldi.css, src/main.jsx, public/art/haldi-*.webp | Haldi shares the schedule heading’s plaster background and uses mirrored mango and marigold corners with independently swaying jasmine strands and bells, a right-side lamp, a scalloped saffron card and a seated girl with SVG eyelids. Reduced motion keeps her still. |
 | `src/ScheduleWave.jsx`, `src/style.css`, `src/countdown.css`, `tools/bake_lotus_border.py` | The gold lotus border between the event sections (`public/art/lotus-border.webp`, a seamless tile cut by the tool) with the floral pearl ornament (`public/art/floral-pearls-*.webp`) and the temple bells, bell motion, responsive layout, and countdown styles. |
 | `src/Akshinthalu.jsx`, `src/akshinthalu.css` | Falling akshinthalu and click or tap spills that start after the envelope closes or on direct section links. |
 | `src/panelPattern.js`, `src/panelPatternShapes.js`, `tools/bake_panel_pattern.py`, `public/art/panel-pattern-*.webp`, `public/art/panel-glint-*.webp` | The peacock-and-lotus carving on the ceremony panel: five shapes, the one closest to each panel used, fitted between the panel's two borders (never under them, never faded), and the panel's details placed in the pattern's empty centre so that no text touches the carving: the panel may grow, the carving may be shown up to 1.4× larger (cropped at its edges), long body lines wrap, and only as a last resort a heading or block is made slightly smaller. The tool rebuilds the layers and shapes from the supplied pictures. |

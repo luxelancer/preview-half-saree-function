@@ -70,7 +70,7 @@
 .flap-surface {
   clip-path: url(#flap-clip);
   background-size: 160px, cover;
-  background-image: var(--grain),radial-gradient(ellipse at 50% 30%,#94274b,#660e31 58%,#410920);
+  background-image: var(--grain),var(--mulberry-paper);
 }
 .wax {
   z-index: 5;
