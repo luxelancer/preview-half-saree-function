@@ -243,25 +243,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   object-fit:contain;
   filter:drop-shadow(0 3px 3px #54280672);
 }
-.schedule-wave-art::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  opacity:0;
-  background:linear-gradient(105deg,transparent 38%,#ffe3a22e 47%,#fff3d49c 50%,#ffe3a22e 53%,transparent 62%) right center / 250% 100% no-repeat;
-  mask-image:radial-gradient(ellipse 68% 36% at 50% 49%,#000 15%,transparent 94%);
-  mix-blend-mode:screen;
-}
-@media(prefers-reduced-motion:no-preference){
- .schedule-wave.armed.seen .schedule-wave-art::after{
-   animation:schedule-wave-shimmer 2s ease-in-out .18s both;
- }
-}
-@keyframes schedule-wave-shimmer{
-  0%{opacity:0;background-position:right center}
-  22%,78%{opacity:.85}
-  100%{opacity:0;background-position:left center}
-}
 .event-bells{
   position:absolute;
   z-index:1;
@@ -311,15 +292,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --schedule-end-clearance:calc(var(--schedule-wave-height) / 2);
   --title-size:clamp(25px,min(5.5vw,7.1svh),72px);
   --info-size:clamp(17px,min(2.66vw,3.65svh),37px);
-  --panel-screen:var(--schedule-screen);
-  --portrait-share:.42;
-  --arch-line:#d9a24c;
-  --arch-line-light:#ffe7a8;
-  --arch-glow:#ffb862;
-  --arch-glow-strength:.5;
   --date-gild:linear-gradient(180deg,#fff5d6 12%,#f1c56c 88%);
-  --rise-x:-34px;
-  /* No isolation here: each portrait must layer above the ribbon wave it stands on. */
   position:relative;
   margin-inline:calc(-1 * var(--details-gutter));
 }
@@ -358,16 +331,12 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 .detail-glow{isolation:isolate}
 .detail-paper{
+  --paint-edge:clamp(70px,14svh,150px);
   isolation:isolate;
-  background:var(--schedule-edge,none),#f4e1c8;
+  background:var(--schedule-edge,none),radial-gradient(ellipse at 52% 39%,var(--panel-light),var(--panel-tone) 64%,var(--panel-shadow));
 }
 .details .detail-card-haldi {
-  --arch-line:#6a2f06;
-  --arch-line-light:#fff8de;
-  --arch-glow:#fff6d6;
-  --arch-glow-strength:.75;
   --date-gild:linear-gradient(180deg,#5d2b07 10%,#2c1303 90%);
-  --rise-x:34px;
   --carving-strength:.82;
   --glow-color:#fff3cf59;
   --glint-color:#fff6dccc;
@@ -380,12 +349,19 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --schedule-edge:linear-gradient(to bottom,var(--schedule-gold),transparent 30%,transparent 75%,var(--schedule-gold));
 }
 .with-join .detail-card-ceremony .schedule-fronds{display:none}
-.detail-paper::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:var(--schedule-edge,none),radial-gradient(ellipse at 52% 39%,var(--panel-light),var(--panel-tone) 64%,var(--panel-shadow));
-  pointer-events:none;
+/* The panel colour is the paper's own background. Bare cream plaster covers it below --paint (set from scroll)
+   with a soft edge, so the colour appears to paint downward. Without script, or where masks are unsupported,
+   there is no cover and the panel shows its finished colour. */
+@supports (mask-image:linear-gradient(#000,#000)) or (-webkit-mask-image:linear-gradient(#000,#000)){
+ .detail-paper::before{
+   content:"";
+   position:absolute;
+   inset:0;
+   background:#f4e1c8;
+   -webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--paint,200%) - var(--paint-edge)),#000 var(--paint,200%));
+   mask-image:linear-gradient(to bottom,transparent calc(var(--paint,200%) - var(--paint-edge)),#000 var(--paint,200%));
+   pointer-events:none;
+ }
 }
 .detail-paper::after{
   content:"";
@@ -420,24 +396,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .detail-glow,.detail-shine{transition:opacity 1.2s ease .9s}
  .detail-card.armed:not(.seen) :is(.detail-glow,.detail-shine){opacity:0}
 }
-@media(prefers-reduced-motion:no-preference){
- .detail-card.armed .detail-paper::before{
-   mask-image:linear-gradient(90deg,#000 46%,transparent 54%);
-   mask-size:230% 100%;
-   mask-repeat:no-repeat;
-   mask-position:right center;
- }
- .detail-card.armed.seen .detail-paper::before{
-   animation:
-     schedule-color-fill 1.65s cubic-bezier(.32,.05,.22,1) .12s both,
-     schedule-color-settle 2.15s ease-out .12s both;
- }
-}
-@keyframes schedule-color-fill{to{mask-position:left center}}
-@keyframes schedule-color-settle{
- from{filter:saturate(1.06) brightness(1.035)}
- to{filter:none}
-}
 .schedule-fronds{
   position:absolute;
   left:clamp(-24px,-1.4vw,-6px);
@@ -447,19 +405,13 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   background:url('/art/coconut-fronds.webp') left top / contain no-repeat;
   pointer-events:none;
 }
-/* Panel sizing: the portrait takes the room left under the heading (down to the ribbon) or what its column
-   allows, whichever is smaller, and both panels use the same rule, so the two portraits always match in height.
-   The panel then wraps its content, so there is no empty band between the heading and the details. */
+/* Each panel wraps its heading and details, centred, with room above and below for the ribbons. */
 .details .detail-inner{
   --schedule-inset:clamp(16px,3.5svh,38px);
   --pad-start:max(var(--schedule-inset),var(--schedule-start-clearance));
   --pad-end:max(calc(var(--schedule-inset) * var(--schedule-end-inset-scale,1)),var(--schedule-end-clearance));
   --content-gap:clamp(8px,2.3svh,25px);
-  --heading-space:calc(var(--title-size) * 1.08 + 5px + clamp(30px,5svh,52px) + var(--content-gap));
-  --stand-drop:calc(var(--schedule-wave-height) * .5);
-  --portrait-room:calc(var(--panel-screen) - var(--pad-start) - var(--pad-end) - var(--heading-space) + var(--stand-drop));
   position:relative;
-  container-type:inline-size;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -475,96 +427,29 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .details .section-name .detail-bloom{width:clamp(25px,3.6vw,44px);height:auto}
 .detail-inner > .heading-lotus{font-size:clamp(11px,2svh,19px)}
 .schedule-content{
-  --content-gap-x:clamp(16px,3vw,48px);
-  --content-w:min(100cqi,1080px);
-  --portrait-col:calc((var(--content-w) - var(--content-gap-x)) * var(--portrait-share));
-  --portrait-h:max(200px,min(var(--portrait-room),calc(var(--portrait-col) / .5326),780px));
-  display:grid;
-  grid-template-columns:minmax(0,1fr) var(--portrait-col);
-  align-items:center;
-  column-gap:var(--content-gap-x);
-  width:var(--content-w);
+  display:flex;
+  justify-content:center;
+  width:100%;
   margin-top:var(--content-gap);
 }
-.detail-card-ceremony .schedule-content{grid-template-columns:var(--portrait-col) minmax(0,1fr)}
-/* The portrait box is exactly --portrait-h tall and reaches down past the panel's padding, so her feet rest
-   on the ribbon. Its contents, back to front: temple arch, lamp, figure, urli. */
-.schedule-portrait{
-  position:relative;
-  z-index:3;
-  grid-area:1 / 2;
-  align-self:end;
-  height:var(--portrait-h);
-  margin-bottom:calc(-1 * var(--stand-drop));
-  pointer-events:none;
-}
-.detail-card-ceremony .schedule-portrait{grid-column:1}
-.detail-card-ceremony .info-grid{grid-area:1 / 2}
-.schedule-figure{
-  position:absolute;
-  z-index:2;
-  bottom:0;
-  left:50%;
-  width:auto;
-  max-width:none;
-  height:100%;
-  translate:-50% 0;
-}
-.schedule-portrait::before{
-  content:'';
-  position:absolute;
-  z-index:1;
-  bottom:0;
-  left:50%;
-  width:var(--shadow-w,calc(var(--portrait-h) * .46));
-  height:clamp(9px,calc(var(--portrait-h) * .035),24px);
-  translate:-50% 45%;
-  background:radial-gradient(ellipse closest-side,#2a0c05a6,transparent);
-}
-.detail-card-haldi .schedule-portrait{--shadow-w:calc(var(--portrait-h) * .27)}
-.temple-arch{
-  position:absolute;
-  z-index:0;
-  bottom:0;
-  left:50%;
-  width:auto;
-  height:97%;
-  aspect-ratio:132 / 214;
-  translate:-50% 0;
-  overflow:visible;
-}
-.temple-arch-glow{fill-opacity:var(--arch-glow-strength)}
-.schedule-prop{position:absolute;bottom:0;height:auto}
-.prop-urli{z-index:3;left:calc(50% + var(--portrait-h) * .05);width:calc(var(--portrait-h) * .25);translate:0 6%}
-.prop-lamp{z-index:1;right:calc(50% + var(--portrait-h) * .17);width:calc(var(--portrait-h) * .14)}
 .marigold-petals i{
   width:10px;
   height:9px;
   border-radius:55% 45% 50% 50% / 60% 60% 40% 40%;
   background:radial-gradient(circle at 40% 35%,#ffd75c,#f39a17 58%,#d5650a);
 }
+/* While the colour paints with scroll, each heading and detail line appears as the colour reaches it. */
 @media(prefers-reduced-motion:no-preference){
- .detail-card.armed .schedule-figure{opacity:0;transform:translate(var(--rise-x),26px)}
- .detail-card.armed.seen .schedule-figure{animation:schedule-figure-rise 1.35s cubic-bezier(.22,1,.36,1) .2s both}
- .detail-card.armed .temple-arch-line{stroke-dasharray:1 1;stroke-dashoffset:1}
- .detail-card.armed.seen .temple-arch-line{animation:temple-arch-draw 1.9s cubic-bezier(.65,0,.35,1) .05s both}
- .detail-card.armed :is(.temple-arch-glow,.temple-arch-finial,.schedule-prop){opacity:0}
- .detail-card.armed.seen :is(.temple-arch-glow,.temple-arch-finial){animation:schedule-fade-in 1.3s ease .95s both}
- .detail-card.armed.seen .schedule-prop{animation:schedule-prop-in .9s cubic-bezier(.22,1,.36,1) 1.1s both}
- .detail-card.armed .info{opacity:0;translate:0 14px}
- .detail-card.armed.seen .info{animation:schedule-info-in .85s cubic-bezier(.22,1,.36,1) var(--info-delay,.35s) both}
- .info-grid > .info:nth-child(3){--info-delay:.5s}
- .info-grid > .info:nth-child(5){--info-delay:.65s}
- .lamp-flame{transform-box:fill-box;transform-origin:50% 100%;animation:lamp-flicker 2.4s ease-in-out infinite alternate}
- .lamp-halo{transform-box:fill-box;transform-origin:center;animation:lamp-halo 3.1s ease-in-out infinite alternate}
+ .schedule-sequence.is-painting :is(.section-name,.detail-inner > .heading-lotus,.info,.schedule-divider){
+   opacity:0;
+   translate:0 12px;
+   transition:opacity .7s ease,translate .9s cubic-bezier(.22,1,.36,1);
+ }
+ .schedule-sequence.is-painting :is(.section-name,.detail-inner > .heading-lotus,.info,.schedule-divider).is-painted{
+   opacity:1;
+   translate:none;
+ }
 }
-@keyframes schedule-figure-rise{to{opacity:1;transform:none}}
-@keyframes temple-arch-draw{to{stroke-dashoffset:0}}
-@keyframes schedule-fade-in{to{opacity:1}}
-@keyframes schedule-prop-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes schedule-info-in{to{opacity:1;translate:none}}
-@keyframes lamp-flicker{0%{transform:scale(1,1) skewX(0)}45%{transform:scale(.94,1.05) skewX(-2deg)}100%{transform:scale(1.03,.97) skewX(1.5deg)}}
-@keyframes lamp-halo{from{opacity:.75;transform:scale(.94)}to{opacity:1;transform:scale(1.05)}}
 .details .info-grid{
   display:grid;
   grid-template-columns:minmax(0,1fr);
@@ -706,9 +591,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .details .detail-card{
   --title-size:clamp(23px,min(7vw,6.4svh),43px);
   --info-size:clamp(19px,min(5.3vw,4.2svh),25px);
-  --portrait-share:.47;
  }
- .schedule-content{--content-gap-x:clamp(6px,1.6vw,12px);--content-w:min(100cqi,560px)}
  .details .info{grid-template-columns:24px minmax(0,1fr);gap:7px}
  .details .info > svg{width:22px}
  .schedule-map-link{gap:.35em;padding-inline:10px;font-size:14px}
@@ -716,7 +599,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .details .info-label{font-size:clamp(15px,3.3svh,17px)}
 }
 @media(max-width:359px){
- .details .detail-card{--portrait-share:.45}
  .details .info{grid-template-columns:20px minmax(0,1fr);gap:6px}
  .details .info > svg{width:19px}
 }
@@ -725,7 +607,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .schedule-ribbon-wide{display:none}
  .schedule-ribbon-tablet{display:inline}
  .schedule-sequence{--ribbon-above:var(--ribbon-above-tablet);--ribbon-below:var(--ribbon-below-tablet)}
- .details .detail-card{--portrait-share:.45}
  .schedule-wave-crest{width:min(23%,125px)}
  .event-bell-long{
   --bell-anchor:37.3%;
@@ -743,7 +624,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .details .detail-inner{
   --schedule-inset:clamp(54px,11svh,108px);
   --schedule-end-inset-scale:.75;
-  --panel-screen:min(var(--schedule-screen),760px);
  }
  .schedule-content{
   margin-top:clamp(9px,1.8svh,18px);

@@ -8,7 +8,7 @@ import {prepareInvitation,countdown,calendarEvents,calendarPath,googleCalendarUr
 import ScheduleWave, {ribbonMasks} from './ScheduleWave.jsx';
 import EditorialGallery from './EditorialGallery.jsx';
 import SilkAmoeba from './SilkAmoeba.jsx';
-import {TempleArch, MarigoldUrli, BrassLamp, MarigoldPetals} from './ScheduleArt.jsx';
+import {MarigoldPetals} from './ScheduleArt.jsx';
 import './style.css';
 import './countdown.css';
 
@@ -71,12 +71,9 @@ function EventBells() {
   </div>;
 }
 
-// Each event panel: heading, a large date with time and venue, and the portrait standing on the ribbon
-// inside a temple arch, with a marigold urli (Haldi) or a brass lamp (ceremony) at her feet.
+// Each event panel: heading, then a large date with the time and venue, on the carved panel surface.
 function ScheduleCard({variant, title, start, schedule, zone, venueLabel, directions}) {
   const headingId = useId();
-  const portraitWidth = variant === 'haldi' ? 552 : 818;
-  const portraitHeight = 1536;
   return <section className={'detail-card detail-card-'+variant} aria-labelledby={headingId}>
     <span className="detail-surface" aria-hidden="true">
       <span className="detail-paper"/>
@@ -118,13 +115,6 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
               </div>
             </div>
           </>}
-        </div>
-        <div className="schedule-portrait" aria-hidden="true">
-          <TempleArch/>
-          {variant === 'ceremony' && <BrassLamp/>}
-          <img className="schedule-figure" src={`/art/schedule-${variant}-portrait.webp`} width={portraitWidth} height={portraitHeight}
-            alt="" loading="lazy" decoding="async"/>
-          {variant === 'haldi' && <MarigoldUrli/>}
         </div>
       </div>
     </div>
@@ -238,35 +228,62 @@ function App({event,copy,gallery}){
  useEffect(()=>{document.documentElement.lang=lang;document.title=c.page;try{localStorage.setItem('invitation-language',lang)}catch{}},[lang,c.page]);
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   const all=document.querySelectorAll('.reveal, .detail-card, .heading-lotus, .schedule-wave');
+   const all=document.querySelectorAll('.reveal, .detail-card, .heading-lotus');
    const obs=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.classList.add('seen');obs.unobserve(target)}}),{threshold:.13});
    all.forEach(e=>{
-     if(e.matches('.heading-lotus, .schedule-wave')||e.getBoundingClientRect().top>innerHeight*.88){
+     if(e.matches('.heading-lotus')||e.getBoundingClientRect().top>innerHeight*.88){
        e.classList.add('armed');
        obs.observe(e);
      }
    });
    return()=>obs.disconnect();
  },[]);
- // As each carved panel scrolls past, --shine runs 0 to 1, moving its light and glints across the carving.
+ // Scroll-synced panel colour and light. The colour paints down each carved panel to a line near the bottom of the
+ // screen (--paint, in px from the top of the panel surface), so it flows from the Haldi panel through the ribbon
+ // into the ceremony panel as you scroll, and un-paints if you scroll back. It eases toward the line each frame so it
+ // glides. Each heading and detail line fades in once the colour has reached it (and out if it is unpainted again),
+ // so the text never sits unreadable on bare plaster. --shine (0 to 1 across a panel's pass) moves the light and
+ // glints. Reduced motion keeps everything painted, visible and at rest.
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   const cards=[...document.querySelectorAll('.detail-card')];
+   const lines=new Map(cards.map(card=>[card,[...card.querySelectorAll('.section-name, .detail-inner > .heading-lotus, .info, .schedule-divider')]]));
+   const sequence=document.querySelector('.schedule-sequence');
+   sequence?.classList.add('is-painting');
    const visible=new Set();
+   const painted=new Map();
    let frame=0;
+   const paintLine=()=>window.innerHeight*.9;
+   const target=card=>paintLine()-card.querySelector('.detail-surface').getBoundingClientRect().top;
    const update=()=>{
      frame=0;
      const height=window.innerHeight;
+     let moving=false;
      for(const card of visible){
        const box=card.getBoundingClientRect();
        card.style.setProperty('--shine',Math.min(1,Math.max(0,(height-box.top)/(height+box.height))).toFixed(3));
+       const goal=target(card);
+       const current=painted.get(card)??goal;
+       const next=Math.abs(goal-current)<.5?goal:current+(goal-current)*.18;
+       if(next!==goal)moving=true;
+       painted.set(card,next);
+       card.style.setProperty('--paint',next.toFixed(1)+'px');
+       const paintedTo=card.querySelector('.detail-surface').getBoundingClientRect().top+next-Math.min(150,Math.max(70,height*.14))*.4;
+       for(const line of lines.get(card)){
+         const box=line.getBoundingClientRect();
+         line.classList.toggle('is-painted',box.top+box.height/2<paintedTo);
+       }
      }
+     if(moving)schedule();
    };
    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+   // Start every panel at its true paint position so nothing flashes before the first scroll.
+   cards.forEach(card=>{const goal=target(card);painted.set(card,goal);card.style.setProperty('--paint',goal.toFixed(1)+'px')});
    const observer=new IntersectionObserver(entries=>{
-     entries.forEach(({target,isIntersecting})=>isIntersecting?visible.add(target):visible.delete(target));
+     entries.forEach(({target:card,isIntersecting})=>isIntersecting?visible.add(card):visible.delete(card));
      schedule();
-   });
-   document.querySelectorAll('.detail-card').forEach(card=>observer.observe(card));
+   },{rootMargin:'15% 0px'});
+   cards.forEach(card=>observer.observe(card));
    window.addEventListener('scroll',schedule,{passive:true});
    window.addEventListener('resize',schedule,{passive:true});
    return()=>{
@@ -274,6 +291,7 @@ function App({event,copy,gallery}){
      window.removeEventListener('scroll',schedule);
      window.removeEventListener('resize',schedule);
      cancelAnimationFrame(frame);
+     sequence?.classList.remove('is-painting');
    };
  },[]);
  const map=event.mapsPin||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.mapsSearch);
