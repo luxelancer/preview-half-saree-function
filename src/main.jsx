@@ -5,7 +5,7 @@ import '@fontsource/akaya-telivigala/telugu-400.css';
 import '@fontsource-variable/cormorant-garamond';
 import '@fontsource/allura/latin-400.css';
 import {prepareInvitation,countdown,calendarEvents,calendarPath,googleCalendarUrl} from './event.js';
-import ScheduleWave from './ScheduleWave.jsx';
+import ScheduleWave, {ribbonMasks} from './ScheduleWave.jsx';
 import EditorialGallery from './EditorialGallery.jsx';
 import SilkAmoeba from './SilkAmoeba.jsx';
 import {TempleArch, MarigoldUrli, BrassLamp, MarigoldPetals} from './ScheduleArt.jsx';
@@ -78,9 +78,11 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
   const portraitWidth = variant === 'haldi' ? 552 : 818;
   const portraitHeight = 1536;
   return <section className={'detail-card detail-card-'+variant} aria-labelledby={headingId}>
-    <span className="detail-paper" aria-hidden="true"/>
-    <span className="detail-glow" aria-hidden="true"/>
-    <span className="detail-shine" aria-hidden="true"/>
+    <span className="detail-surface" aria-hidden="true">
+      <span className="detail-paper"/>
+      <span className="detail-glow"/>
+      <span className="detail-shine"/>
+    </span>
     {variant === 'haldi' && <MarigoldPetals/>}
     {variant === 'ceremony' && <span className="schedule-fronds" aria-hidden="true"/>}
     <div className="detail-inner">
@@ -321,19 +323,19 @@ function App({event,copy,gallery}){
        <div className="section-name"><DetailBloom/><h2 id="ceremony-title">{c.details}</h2><DetailBloom right/></div>
        <LotusDivider/>
      </div>
-     <div className={hasHaldi ? 'schedule-sequence with-join' : 'schedule-sequence'}>
-       <ScheduleWave position="top" below={hasHaldi ? 'gold' : 'wine'}><EventBells/></ScheduleWave>
+     <div className={hasHaldi ? 'schedule-sequence with-join' : 'schedule-sequence'} style={ribbonMasks}>
+       <ScheduleWave position="top"><EventBells/></ScheduleWave>
        {hasHaldi && <>
          <ScheduleCard variant="haldi" title={c.haldi.title} start={event.haldiStart}
            schedule={c.haldi} zone={c.zone} venueLabel={c.venueLabel}/>
-         <ScheduleWave position="join" above="gold" below="wine">
+         <ScheduleWave position="join">
            <EventBells/>
          </ScheduleWave>
        </>}
        <ScheduleCard variant="ceremony" title={c.pageTitle || c.title} start={event.start} schedule={c}
          zone={c.zone} venueLabel={c.venueLabel}
          directions={{url:map, label:event.mapsPin ? c.pin : c.directions}}/>
-       <ScheduleWave position="bottom" above="wine" below="paper"/>
+       <ScheduleWave position="bottom"/>
      </div>
      <Counter c={c} start={event.start}
        calendar={<CalendarMenu c={c} lang={lang} events={calendarEvents(event, copy, lang)} timeZone={event.timeZone}/>}/>

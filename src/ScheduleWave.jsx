@@ -33,7 +33,16 @@ const ribbonProfiles = {
     trim: 3,
   },
 };
-const paperColors = {paper: 'var(--below-hero)', gold: 'var(--schedule-gold)', wine: 'var(--schedule-wine)'};
+
+// The panels and the plaster show through the ribbon: each event panel's carved surface reaches half a ribbon
+// past its edges and is cut along the ribbon's curve with these masks (see .detail-surface in style.css).
+// Each mask is stretched like the ribbon itself (preserveAspectRatio none), so the cut follows the curve exactly.
+const curveMask = shape => `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 180' preserveAspectRatio='none'><path d='${shape}'/></svg>`)}")`;
+export const ribbonMasks = Object.fromEntries(Object.entries(ribbonProfiles).flatMap(([size, {curve}]) => [
+  [`--ribbon-above-${size}`, curveMask(`${curve}V-1H-5Z`)],
+  [`--ribbon-below-${size}`, curveMask(`${curve}V181H-5Z`)],
+]));
 
 function RibbonProfile({id, size, profile: {curve, drape, pearls, vine, leaves, flowers, silk, trim}}) {
   const above = `${curve}V-1H-5Z`;
@@ -44,11 +53,6 @@ function RibbonProfile({id, size, profile: {curve, drape, pearls, vine, leaves, 
 
   return <g className={`schedule-ribbon-${size}`}>
     <clipPath id={clip}><path d={above}/></clipPath>
-    <g className="schedule-wave-paper" mask={`url(#${id}-paper-mask)`}>
-      <path d={above} fill="var(--wave-above)"/>
-      <path d={below} fill="var(--wave-below)"/>
-      <image className="schedule-wave-grain" href="/art/earth-paper.webp" width="1200" height="180" preserveAspectRatio="xMidYMid slice"/>
-    </g>
     <g clipPath={`url(#${clip})`}>
       <path d={below} fill={`url(#${id}-silk)`} transform={`translate(0 ${-silk})`}/>
     </g>
@@ -73,11 +77,10 @@ function RibbonProfile({id, size, profile: {curve, drape, pearls, vine, leaves, 
   </g>;
 }
 
-export default function ScheduleWave({position, above = 'paper', below = 'gold', children}) {
+export default function ScheduleWave({position, children}) {
   const id = useId();
-  const tones = {'--wave-above': paperColors[above], '--wave-below': paperColors[below]};
 
-  return <div className={`schedule-wave schedule-wave-${position}`} style={tones} aria-hidden="true">
+  return <div className={`schedule-wave schedule-wave-${position}`} aria-hidden="true">
     <div className="schedule-wave-art">
       <svg className="schedule-wave-ribbon" viewBox="0 0 1200 180" preserveAspectRatio="none" focusable="false">
         <defs>
@@ -90,13 +93,6 @@ export default function ScheduleWave({position, above = 'paper', below = 'gold',
           <linearGradient id={`${id}-silk`} x2="0" y2="1" gradientUnits="objectBoundingBox">
             <stop stopColor="#fff5d0" stopOpacity=".66"/><stop offset="1" stopColor="#ffe0a0" stopOpacity=".4"/>
           </linearGradient>
-          <linearGradient id={`${id}-paper-fade`} x2="0" y2="1" gradientUnits="objectBoundingBox">
-            <stop stopColor="white" stopOpacity="0"/><stop offset=".28" stopColor="white"/>
-            <stop offset=".74" stopColor="white"/><stop offset="1" stopColor="white" stopOpacity="0"/>
-          </linearGradient>
-          <mask id={`${id}-paper-mask`} x="0" y="0" width="1200" height="180" maskUnits="userSpaceOnUse">
-            <rect width="1200" height="180" fill={`url(#${id}-paper-fade)`}/>
-          </mask>
           <g id={`${id}-leaf`}>
             <path d="M0 0Q9-15 28-14Q21-1 0 0Z" fill="#e5b057" stroke="#b5772f" strokeWidth="1.25"/>
             <path d="M2-1L24-12" stroke="#ffe6a6" strokeWidth="1.2"/>

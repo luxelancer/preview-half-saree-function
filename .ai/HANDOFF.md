@@ -1,8 +1,8 @@
 # Handoff
 
-- Last updated: 2026-12-12 13:55 IST (UTC+05:30)
+- Last updated: 2026-12-12 14:10 IST (UTC+05:30)
 - Status: completed and committed locally on `main` (not pushed)
-- Branch and checkpoint base: `main` at `e01ec90` (carved-plaster panels). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
+- Branch and checkpoint base: `main` at `5a41178` (event panel redesign). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
 
 ## Objective and acceptance
 
@@ -30,6 +30,15 @@ Apply the eight panel improvements the user approved, on top of the carved-plast
 - **Date leaf:** `src/event.js` adds `dayNumber` and `monthYear`. In `ScheduleCard`, the date row shows a large serif numeral (`--date-gild` text gradient) beside the weekday and month-year, with spaces so screen readers read "15 Tuesday December 2026".
 - **English time label:** `public/data.json` has `"morning": ""` in English, and the time label renders only when non-empty, so Telugu keeps మధ్యాహ్నం and సాయంత్రం.
 - **Entrance (reduced motion off only):** the figure rises from its side (`--rise-x`, +34px for Haldi and -34px for the ceremony), the arch draws in, the glow and finial fade in, the info rows stagger at .35, .5 and .65s, and the props rise at 1.1s.
+
+## Follow-up: carving runs into the ribbons
+
+The ribbon art used to paint flat gold, wine and paper fills, plus an `earth-paper` grain, on either side of its curve. That left plain bands of colour beside the trim.
+
+- `ScheduleWave.jsx` no longer paints those fills, and the `above`/`below` props are gone. It exports `ribbonMasks`: per-profile SVG data URLs (`--ribbon-above-{wide,tablet,phone}`, `--ribbon-below-…`), stretched with `preserveAspectRatio none` exactly like the ribbon.
+- `ScheduleCard` wraps the paper, glow and shine in `.detail-surface`. That wrapper reaches half a ribbon past each edge of the card and is masked: below-curve at the top, solid in the middle, above-curve at the bottom.
+- The carved colour now meets the gold trim from both sides, and the plaster background shows through the outer ribbons. `.detail-glow` gets `isolation:isolate` to keep its earlier look.
+- Verified at 1920, 768 and 390 wide on all three ribbons. Regression checks at four sizes, with and without reduced motion, show no overflow and no errors, and the pour and shine still play.
 
 ## Verification
 
