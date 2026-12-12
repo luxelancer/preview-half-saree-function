@@ -1,8 +1,8 @@
 # Handoff
 
-- Last updated: 2026-12-12 15:53 IST (UTC+05:30)
+- Last updated: 2026-12-12 16:09 IST (UTC+05:30)
 - Status: completed and committed locally on `main` (not pushed)
-- Branch and checkpoint base: `main` at `e835245` (hero garlands and larger bells). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
+- Branch and checkpoint base: `main` at `4600fb6` (red flip-tile countdown). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
 
 ## Objective and acceptance
 
@@ -20,7 +20,7 @@ The user supplied 15 burgundy-and-gold envelope assets and a detailed brief for 
 ## What changed
 
 - **New `src/envelope/`:** `EnvelopeIntro.jsx`, `timeline.js` (`TIMING` and `IDLE` hold every time and ease), `envelope.css` and `README.md`. The README covers the asset mapping, masking, coordinate system, states, timeline and limitations.
-- **Layers:** `public/envelope/`, in full-size and `-sm` (half-size, for phones) WebP: the back panel, pocket front, flap front and inside, cord, seal and tassel. `tools/envelope_assets.py` rebuilds them from the original PNGs.
+- **Layers:** `public/envelope/`, in full-size and `-sm` (half-size, for phones) WebP. These were replaced later by the envelope kit; see the last follow-up.
 - **`src/main.jsx`:**
   - `App` has an `intro` state (`envelope`, then `handover`, then `done`) and renders the layer before `<main>`.
   - While the envelope is up, `<main>` is `inert`, the page cannot scroll (`html.envelope-lock`), and `.envelope-waiting` holds the hero animations until the hand-over.
@@ -56,7 +56,7 @@ The user supplied 15 burgundy-and-gold envelope assets and a detailed brief for 
 The user asked for the sealed envelope to fill the screen with no spacing, without stretching or cropping the art.
 
 - **Fit:** `measure()` lays the envelope out as large as the screen allows. It touches the screen edges exactly along one axis and is centred along the other; the strips left over come from the art's 1.53 : 1 shape and can't go without cropping or stretching.
-- **Tall screens:** where turning the envelope on its side makes it more than 8% larger (portrait phones and tablets), it is shown turned, top edge to the right. `.tassel-hang` counter-turns so the tassel still hangs straight down. `TURN_ON_TALL_SCREENS` switches this off.
+- **Tall screens:** the envelope was shown turned on its side on portrait screens. Removed with the envelope kit, which has portrait shapes of its own.
 - **Pull-back:** a new first phase (0.12–0.97 s) eases the envelope from full screen to the working size, upright, before the seal lifts. Every later phase moved about 0.35 s later; the whole opening takes about 6.4 s.
 - **Sharpness:** the layers are laid out at the sealed size and only ever scaled down. The card's reading and cover positions are converted from screen space through the working transform.
 - **Breathing removed** (`IDLE.breathe = 1`): at the bottom of a breath it opened a 1–6px gap at the fitted edges.
@@ -163,6 +163,25 @@ The user then asked for the countdown to match a reference: red tiles in gold ri
   - Tiles at 320, 390, 768, 1440 and 1920 wide in both languages: the number and unit fit their halves.
   - Regression (`final10.py`) and contrast (`axe10.py`) pass.
   - The countdown section holds a 16.7ms median frame on a 4×-throttled phone.
+
+## Follow-up: registered envelope kit (eight shapes)
+
+The user supplied `pattu-voni-envelope-assets-complete.zip`: the same envelope drawn in eight shapes (L1–L4 wide, T1–T2 tablet, P1–P2 phone), each with layers A (assembled preview), B (back), C (pocket), D (flap), E (flap inside), plus a shared seal, tassel and cord and a `geometry.json`. They asked for the assets to be used thoroughly and properly.
+
+- **Shape per screen:** `pickFormat()` uses the shape closest to the screen's proportions, so the sealed envelope fills phones, tablets and desktops upright with only slim strips. The turned-on-its-side mode, `TURN_ON_TALL_SCREENS` and `.tassel-hang` are gone. Resizing or turning a phone to another shape loads that shape's artwork.
+- **Geometry:** `tools/envelope_kit.py` crops B–E to the envelope box, writes them as WebP (full and `-sm`) and writes `src/envelope/formats.js` from `geometry.json`. `measure()` turns those measurements into px custom properties (`--flap-h`, `--seal-x/y/w/h`, `--tassel-w/h/drop`, `--cord-h`), replacing the old fixed fractions of W and H in `envelope.css`.
+- **Fits found by comparing against the A previews:**
+  - The cord's thickness per shape (about 1% of the width, centred on the seal's line).
+  - The seal's visible wax is 0.96 × `sealDiameter`. The kit's diameter includes the padding around the wavy rim; the kit README says to compensate for it.
+  - The tassel's visible height equals `tasselLength`, with its top 0.31 diameters below the seal's centre, exactly as the kit README says.
+- **Timeline:** the seal's lift and the cord's droop are measured in seal diameters, and the card rises by 55% of its own height, so the opening keeps its proportions in every shape. The working size keeps the envelope and its opened flap within 86% of the usable height.
+- **Pre-existing fix:** the flap's glint stripe was parked partly on the flap, leaving a pale band at its top-left corner, and its sweep stopped short of the right edge. It now parks fully off the flap and crosses it completely.
+- **Removed:** the old envelope WebPs and `tools/envelope_assets.py`.
+- **Weight:** one visit loads one shape: 0.5–0.7 MB at full size or 75–120 KB for the half-size set, plus 231 KB shared.
+- **Verified:**
+  - Each shape's sealed render at its kit size against its A preview: the correct shape is picked every time and the mean difference is 3.5–4.5 levels (out of 255), mostly WebP compression and where the cord's twist starts.
+  - Opening frames (seeked) at 390×844 (P1), 1440×900 (L2), 844×390 (L4) and 820×1180 (T2).
+  - Behaviour checks (keyboard, triple tap, reduced motion, failed artwork, deep link, loading), `final10.py` and the contrast checks all pass.
 
 ## Next action
 

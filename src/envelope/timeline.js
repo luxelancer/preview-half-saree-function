@@ -33,7 +33,8 @@ export function idleTimeline(parts) {
   const tl = gsap.timeline();
   tl.fromTo(tassel, {rotation: -IDLE.tasselSwing}, {rotation: IDLE.tasselSwing, duration: IDLE.tasselPeriod / 2, ease: 'sine.inOut', repeat: -1, yoyo: true}, 0);
   if (IDLE.breathe !== 1) tl.to(envelope, {scale: IDLE.breathe, duration: IDLE.breathePeriod / 2, ease: 'sine.inOut', repeat: -1, yoyo: true}, 0);
-  tl.fromTo(glint, {xPercent: -120}, {xPercent: 120, duration: 1.7, ease: 'power1.inOut', repeat: -1, repeatDelay: IDLE.glintEvery}, 1.2);
+  // The stripe is 40% of the flap wide: it starts just off the left edge and leaves past the right one.
+  tl.fromTo(glint, {xPercent: -101}, {xPercent: 251, duration: 1.7, ease: 'power1.inOut', repeat: -1, repeatDelay: IDLE.glintEvery}, 1.2);
   tl.fromTo(hint, {opacity: .7}, {opacity: 1, duration: IDLE.hintPulse / 2, ease: 'sine.inOut', repeat: -1, yoyo: true, immediateRender: false}, .8);
   return tl;
 }
@@ -42,25 +43,25 @@ export function idleTimeline(parts) {
 // read when each phase starts, so a resize before or during the opening still lands everything correctly.
 // `parts` are DOM elements; `hooks.handover` fires when the card starts to become the page.
 export function openingTimeline(parts, geo, hooks = {}, t = TIMING) {
-  const {envelope, hint, seal, sealGroup, sealShadow, tassel, tasselHang, cordLeft, cordRight, flap, flapDim, flapBackDim,
+  const {envelope, hint, seal, sealGroup, sealShadow, tassel, cordLeft, cordRight, flap, flapDim, flapBackDim,
     flapShade, card, cardLines, fading, stage} = parts;
   const tl = gsap.timeline({paused: true, defaults: {overwrite: 'auto'}});
 
-  // 1. Tap feedback, then the camera pulls back: the full-screen envelope eases down to its working size (turning
-  // upright if it was shown on its side; the tassel turns with it so it keeps hanging straight down).
+  // 1. Tap feedback, then the camera pulls back: the full-screen envelope eases down to its working size, with room
+  // above it for the opened flap.
   tl.to(envelope, {scale: .985, duration: t.press.dur, ease: 'power2.out'}, t.press.at)
-    .to(envelope, {x: () => geo().workX, y: () => geo().workY, scale: () => geo().workScale, rotation: 0,
+    .to(envelope, {x: () => geo().workX, y: () => geo().workY, scale: () => geo().workScale,
       duration: t.pullback.dur, ease: t.pullback.ease}, t.pullback.at)
-    .to(tasselHang, {rotation: 0, duration: t.pullback.dur, ease: t.pullback.ease}, t.pullback.at)
     .to(hint, {opacity: 0, duration: .2, ease: 'power1.out'}, t.press.at)
     .to(seal, {scale: .95, duration: .1, ease: 'power2.out'}, t.press.at)
     .to(seal, {scale: 1, duration: .15, ease: 'power2.out'}, t.press.at + .1);
 
   // 2. The seal lifts toward the viewer (it grows and its shadow drops away), turns and slides aside.
-  tl.to(sealGroup, {x: () => geo().W * .17, y: () => -geo().H * .07, rotation: 6, duration: t.seal.dur, ease: t.seal.ease}, t.seal.at)
+  // Distances are in seal diameters, so the motion keeps its proportions on every envelope shape.
+  tl.to(sealGroup, {x: () => geo().sealW * 1.05, y: () => -geo().sealW * .32, rotation: 6, duration: t.seal.dur, ease: t.seal.ease}, t.seal.at)
     .to(seal, {scale: 1.08, duration: t.seal.dur, ease: t.seal.ease}, t.seal.at)
-    .to(sealShadow, {x: () => geo().W * .012, y: () => geo().H * .05, scale: 1.18, opacity: .35, duration: t.seal.dur, ease: t.seal.ease}, t.seal.at)
-    .to(sealGroup, {opacity: 0, y: () => -geo().H * .02, duration: t.sealAway.dur, ease: 'power1.in'}, t.sealAway.at);
+    .to(sealShadow, {x: () => geo().sealW * .075, y: () => geo().sealW * .22, scale: 1.18, opacity: .35, duration: t.seal.dur, ease: t.seal.ease}, t.seal.at)
+    .to(sealGroup, {opacity: 0, y: () => -geo().sealW * .12, duration: t.sealAway.dur, ease: 'power1.in'}, t.sealAway.at);
 
   // Tassel: hangs from the seal, so it lags behind the seal's sideways move and swings out of it, smaller each time.
   tl.to(tassel, {keyframes: [
@@ -72,7 +73,7 @@ export function openingTimeline(parts, geo, hooks = {}, t = TIMING) {
 
   // 3. The cord, no longer held by the seal, loosens: the freed ends draw back toward the edges and droop as it falls away.
   for (const [strand, side] of [[cordLeft, -1], [cordRight, 1]]) {
-    tl.to(strand, {scaleX: .8, y: () => geo().H * .045, rotation: -side * 10, duration: t.cord.dur, ease: t.cord.ease}, t.cord.at)
+    tl.to(strand, {scaleX: .8, y: () => geo().sealW * .18, rotation: -side * 10, duration: t.cord.dur, ease: t.cord.ease}, t.cord.at)
       .to(strand, {opacity: 0, duration: t.cord.dur * .6, ease: 'power1.in'}, t.cord.at + t.cord.dur * .4);
   }
 
@@ -87,7 +88,7 @@ export function openingTimeline(parts, geo, hooks = {}, t = TIMING) {
     .set(flap, {zIndex: 2}, t.flap.at + t.flap.dur / 2);
 
   // 5. The card slides up out of the pocket (the pocket front masks it) and comes slightly toward the viewer.
-  tl.to(card, {y: () => geo().cardY - geo().H * .44, scale: () => geo().cardScale * 1.03, duration: t.card.dur, ease: t.card.ease}, t.card.at);
+  tl.to(card, {y: () => geo().cardY - geo().lift, scale: () => geo().cardScale * 1.03, duration: t.card.dur, ease: t.card.ease}, t.card.at);
 
   // 6. The envelope dissolves away as the card comes forward to reading size in the middle of the screen. The card
   // is lifted above the pocket only once the pocket has gone, so the layering never pops.

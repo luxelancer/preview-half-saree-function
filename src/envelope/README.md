@@ -6,9 +6,10 @@ A full-screen layer over the invitation. The guest sees a sealed burgundy envelo
 | --- | --- |
 | `EnvelopeIntro.jsx` | Component: geometry, loading and decoding, states, the button, and the card's live text. |
 | `timeline.js` | `TIMING` and `IDLE` (every time and ease), plus `idleTimeline`, `openingTimeline` and `gentleTimeline`. |
-| `envelope.css` | Layer placement in envelope units, shadows, the card, the hint, and the hero hold while the envelope is up. |
-| `public/envelope/*.webp` | The layers: a full-size set and a `-sm` half-size set for phones. |
-| `tools/envelope_assets.py` | Rebuilds those layers from the supplied artwork (see below). |
+| `envelope.css` | Layer placement from the shape's measurements, shadows, the card, the hint, and the hero hold while the envelope is up. |
+| `formats.js` | Generated: the eight envelope shapes and their measurements, plus the shared art sizes. |
+| `public/envelope/*.webp` | The layers: four per shape at full size and a `-sm` half-size set, plus the shared seal, tassel and cord. |
+| `tools/envelope_kit.py` | Rebuilds the layers and `formats.js` from the envelope kit (see below). |
 
 ## Integration
 
@@ -35,62 +36,71 @@ The copy lives in `public/data.json` under `copy.te.envelope` and `copy.en.envel
 
 ## Asset mapping
 
-Fifteen PNGs were supplied. All have real alpha; interiors sit at about 99% opacity, and `tools/envelope_assets.py` makes them fully opaque while keeping soft edges.
+The artwork is the registered envelope kit (`pattu-voni-envelope-assets-complete.zip`, 43 PNGs plus `geometry.json`). It draws the same envelope in eight shapes, each with its own canvas, so the sealed envelope can fill screens of very different proportions without turning or cropping:
 
-| Layer | Source (upload id) | Treatment |
+| Shape | Envelope (px) | Proportions | Typical screen |
+| --- | --- | --- | --- |
+| L4 | 1536 × 709 | 2.17 : 1 | Phones held sideways |
+| L3 | 1536 × 864 | 16 : 9 | Laptops and desktops |
+| L2 | 1536 × 960 | 16 : 10 | MacBooks |
+| L1 | 1365 × 1024 | 4 : 3 | Tablets held sideways |
+| T1 | 1024 × 1365 | 3 : 4 | Tablets |
+| T2 | 1024 × 1536 | 2 : 3 | Tall tablets |
+| P2 | 864 × 1536 | 9 : 16 | Short phones |
+| P1 | 709 × 1536 | 1 : 2.17 | Modern phones |
+
+`pickFormat()` uses the shape whose proportions are closest to the screen's (by ratio, so 2 : 1 is as far from 1 : 1 as 1 : 2 is). Resizing a window or turning a phone to another shape loads that shape's artwork.
+
+Kit layers, per shape:
+
+| Kit layer | Web file | Use |
 | --- | --- | --- |
-| Back panel `envelope-back` | Liner `d50bfbe3` | Plain velvet from the liner's lower area (its ornaments avoided), filling the pocket's box. It darkens toward the top like the inside of an envelope. The alpha is the pocket outline plus a full top half. |
-| Front pocket `envelope-pocket` | Pocket front `51debfee` (`e79031ab` is identical) | Cropped to its outline. It defines the envelope box: 1400 × 913. |
-| Flap front `flap-front` | Top flap `a7470012` | Cropped and scaled to the pocket width; it is 446px tall at the 1400 size. |
-| Flap inside `flap-back` | Flap outline + liner `d50bfbe3` | The flap outline flipped (tip up, as seen when open), filled with liner velvet, with the flap's own gold rim and the liner's lotus ornament. The ornament is cut out by colour (gold has a high green channel; the velvet does not), with its diagonal border masked off. |
-| Cord `gold-cord` | Rope with bow `add0a811` | 436px of the rope's straight run, which is exactly 16 braid repeats (27.25px each), so it tiles without a seam. It is drawn as two strands meeting under the seal. |
-| Seal `wax-seal` | Lotus seal `0e5c982c` | Cropped. |
-| Tassel `gold-tassel` | Tassel `de23bdaa` | Cropped. It hangs from behind the seal. |
+| A | not used | The assembled closed envelope, a preview only. It was used to check the assembly. |
+| B | `<ID>-back` | The inside back panel, behind the card |
+| C | `<ID>-pocket` | The front pocket, over the card |
+| D | `<ID>-flap` | The flap's outer face, cropped to the flap's height |
+| E | `<ID>-flap-in` | The flap's inner face. The kit stores it tip up in the same footprint as D, which is how the flap's back face is drawn here (turned 180° about the hinge). |
 
-**Not used:**
+Shared by every shape: `seal`, `tassel` and `cord`, each cropped to its visible pixels. The cord's ends match, so it tiles; it is drawn as two strands meeting under the seal.
 
-- The side flaps (`2129422f`, `e105151b`, `fe14a30a`, `26f38abc`). This is a pocket-style envelope, not a gatefold, so there are no side panels to open.
-- The second top-flap design (`4e763806`).
-- The sleeve renders (`6ba7a3ef`, `8253e869`). They don't register pixel-for-pixel with the pocket, so the pocket front and a derived back panel were used instead.
-- The rope's bow.
-- The closed reference image (`fba68a67`). It was used only to check the assembly; its elephant seal exists nowhere else as a separate asset.
+**Sizes.** The full-size set is the kit's own resolution. The `-sm` set (half size) is used when the sealed envelope needs no more than 55% of the shape's width in device pixels. One visit loads one shape: 0.5–0.7 MB at full size or 75–120 KB at half size, plus 231 KB shared.
 
 **Missing, and how it was handled:**
 
 - **Invitation card:** none was supplied, so the card is built in CSS. It is ivory paper with a light plaster grain, a double gold rule, the existing `/art/vinayaka-brass.webp`, and live text.
 - **Sound:** no audio was supplied, so there is no sound and no mute control. To add sound, play a licensed file from `open()` after the tap, and add a visible mute toggle.
 
-**Rebuilding the layers:** put the original PNGs in a folder as `<id>-image.png` (for example `d50bfbe3-image.png`) and run:
+**Rebuilding the layers:** unzip the kit and run, from the project root:
 
 ```
-python3 tools/envelope_assets.py <that folder> public/envelope
+python3 tools/envelope_kit.py <unzipped kit folder>
 ```
 
-It needs Pillow and NumPy.
+It needs Pillow. It rewrites `public/envelope/` and `src/envelope/formats.js`.
 
 ## Coordinate system and layering
 
 The envelope has two states, set by `measure()`.
 
-**Sealed.** The envelope is as large as the screen allows without cropping or stretching. It touches the screen edges along one axis, exactly (0px), and is centred along the other. The remaining strips come from the artwork's shape (1400 × 913, about 1.53 : 1) differing from the screen's, and they show the plaster background. Only cropping or stretching could remove them.
-
-On tall screens (portrait phones and tablets), the envelope is shown turned on its side, top edge to the right, wherever that makes it more than 8% larger. A landscape envelope there would fill under a third of the screen. `.tassel-hang` turns the other way, so the tassel still hangs straight down. Set `TURN_ON_TALL_SCREENS = false` in `EnvelopeIntro.jsx` to keep it upright.
+**Sealed.** The envelope is as large as the screen allows without cropping or stretching. It touches the screen edges along one axis, exactly (0px), and is centred along the other. Because the shape closest to the screen is used, the strips left along the other axis are slim (at most a few percent of the screen) and show the plaster background.
 
 The hint sits in the space below the envelope when there is at least 64px. Otherwise it is a small frosted pill over the envelope's lower edge (`data-hint="below"` or `"over"`).
 
-**Working.** On the tap, the envelope pulls back to a working size and turns upright if it was turned. The working size is the smallest of 90% of the usable width, 800px, and half the usable height, sitting slightly below centre inside the safe areas, so the opened flap above it and the card fit.
+**Working.** On the tap, the envelope pulls back to a working size. That is the largest that keeps the envelope and its opened flap within 86% of the usable height, 90% of the usable width and 860px wide. The envelope and the opened flap above it are centred together inside the safe areas.
 
-The layers are laid out at the sealed (largest) size, and the pull-back is a GSAP `scale` on `.env`. So the sealed envelope is drawn at full resolution, and the motion only ever shrinks it. The source artwork is about 1,460px wide, so on screens wider than that (and on high-density displays) the sealed envelope is drawn somewhat above its native size. Its proportions are always kept.
+The layers are laid out at the sealed (largest) size, and the pull-back is a GSAP `scale` on `.env`. So the sealed envelope is drawn at full resolution, and the motion only ever shrinks it. Its proportions are always kept.
 
-All layers live in `.env`, a box of `--W × --H` with `H = W × 913/1400`. Positions are fractions of W and H from the artwork:
+All layers live in `.env`, a box of `--W × --H` in the shape's proportions. `measure()` converts the shape's measurements (in its own envelope pixels, from `geometry.json`) to screen pixels and sets them as custom properties:
 
 | Element | Position |
 | --- | --- |
-| Flap | 0.4885 H tall, hinged at the top edge |
-| Cord | Centred at 0.482 H |
-| Seal | 0.16 W wide, centred at 0.5 W, 0.482 H |
-| Tassel | 0.0937 W wide, top 0.0898 H below the seal centre |
-| Card in the pocket | 0.07 W, 0.14 H, 0.86 W × 0.80 H |
+| Flap | `flapHeight` tall (`--flap-h`), hinged at the top edge |
+| Cord | Centred on the seal's centre line, `cord` thick (about 1% of the width, fitted to each A preview) |
+| Seal | Centred on `seal`. Its visible wax is 0.96 × `sealDiameter` wide: the kit's diameter includes the padding around the wavy rim, and 0.96 matched every A preview. |
+| Tassel | `tasselLength` tall, centred under the seal, its top 0.31 seal diameters below the seal's centre (partly hidden behind the seal) |
+| Card in the pocket | Up to 0.86 W wide (and no more than 0.8 H tall), centred, its top at 0.3 of the flap's height, so the pocket and closed flap hide it |
+
+Motion distances (the seal's lift, the cord's droop) are in seal diameters, and the card's rise is 55% of its own height, so the opening keeps its proportions in every shape.
 
 The card is laid out at its reading size (`--read-w × --read-h`, up to 820px wide) so its text is sharp when read. GSAP scales it down into the pocket with `transform-origin: 0 0`. Its reading and cover positions are screen positions converted into the envelope's own coordinates through the working transform.
 
@@ -122,7 +132,7 @@ All values are in `TIMING` in `timeline.js`, in seconds from the tap:
 | Time (s) | What happens |
 | --- | --- |
 | 0–0.12 | Press: the envelope dips, the hint fades, the seal compresses |
-| 0.12–0.97 | Pull-back: from full screen to working size, turning upright if it was turned (`power2.inOut`) |
+| 0.12–0.97 | Pull-back: from full screen to working size (`power2.inOut`) |
 | 0.6–1.15 | The seal lifts (grows, its shadow drops away), turns 6° and moves aside (`power2.out`). It falls away from 1.2. |
 | 0.6–1.75 | The tassel trails the seal and swings with a diminishing swing |
 | 0.95–1.55 | The cord's freed ends draw back toward the edges, droop and fade |

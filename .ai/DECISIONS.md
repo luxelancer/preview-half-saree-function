@@ -18,7 +18,7 @@ Keep one canonical `AGENTS.md` and a `CLAUDE.md` import. Keep the active checkpo
 
 ## Envelope from layers, not video
 
-The opening is built from the supplied artwork as separate layers in one coordinate system, animated by a single GSAP timeline, rather than as a video or GIF. That keeps it sharp at every size, lets the card carry live bilingual text, and lets the timing be tuned in `timeline.js`. The envelope is pocket-style, so the supplied side flaps stay unused instead of forcing a gatefold. No card or sound assets were supplied: the card is built in CSS around the existing Vinayaka art, and there is no sound.
+The opening is built from the supplied artwork as separate layers in one coordinate system, animated by a single GSAP timeline, rather than as a video or GIF. That keeps it sharp at every size, lets the card carry live bilingual text, and lets the timing be tuned in `timeline.js`. The envelope is pocket-style. The artwork is drawn in eight shapes, and the one closest to the screen's proportions is used, so the sealed envelope fills any screen upright without cropping, stretching or turning it on its side. No card or sound assets were supplied: the card is built in CSS around the existing Vinayaka art, and there is no sound.
 
 The layer must never block the invitation. If the artwork fails, takes more than 12 seconds or the timeline throws, the layer hands over at once; reduced motion gets a half-second fade; a link to a section skips it; and `<main>` is `inert` only while the envelope is up.
 

@@ -1,8 +1,9 @@
 /* Envelope opening: a full-screen layer over the invitation until the guest opens it.
-   Geometry comes from EnvelopeIntro measure() as px custom properties on .envelope-intro:
-   --W/--H envelope width and height, --env-x/--env-y its top-left corner, --read-w/--read-h the card's reading size.
-   Every layer is placed in fractions of --W and --H measured from the artwork (README.md in this folder), so the
-   pieces stay registered at any screen size. Motion uses transforms and opacity only. */
+   Geometry comes from EnvelopeIntro measure() as px custom properties on .envelope-intro, computed from the envelope
+   shape in use (src/envelope/formats.js): --W/--H envelope width and height, --env-x/--env-y its top-left corner,
+   --flap-h the flap, --seal-x/--seal-y/--seal-w/--seal-h the seal, --tassel-w/--tassel-h/--tassel-drop the tassel,
+   --cord-h the cord, --read-w/--read-h the card's reading size. The kit's layers share the envelope box, so they stay
+   registered at any screen size. Motion uses transforms and opacity only. */
 
 .envelope-intro{
   position:fixed;inset:0;z-index:1000;overflow:hidden;isolation:isolate;
@@ -31,7 +32,7 @@
   background:radial-gradient(closest-side,#3a0f0866,#3a0f0800)}
 
 /* Top flap: two faces back to back, hinged on the top edge. It turns about rotateX inside the envelope's perspective. */
-.env-flap{position:absolute;z-index:5;left:0;top:0;width:100%;height:calc(var(--H) * .4885);
+.env-flap{position:absolute;z-index:5;left:0;top:0;width:100%;height:var(--flap-h);
   transform-origin:50% 0;transform-style:preserve-3d}
 .flap-face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .flap-face img{width:100%;height:100%}
@@ -41,27 +42,27 @@
 .flap-dim{background:#1c0307;opacity:0}
 .flap-back .flap-dim{-webkit-mask-image:var(--flap-back);mask-image:var(--flap-back)}
 .flap-glint{overflow:hidden;opacity:.55}
-.flap-glint i{position:absolute;top:0;bottom:0;left:30%;width:40%;transform:translateX(-120%);
+.flap-glint i{position:absolute;top:0;bottom:0;left:0;width:40%;transform:translateX(-101%);  /* parked off the flap */
   background:linear-gradient(100deg,#ffe2a000 22%,#ffe7b273 50%,#ffe2a000 78%)}
 /* The raised flap's shadow on the pocket and card. */
-.flap-shade{position:absolute;z-index:4;left:0;top:0;width:100%;height:58%;opacity:0;pointer-events:none;
+.flap-shade{position:absolute;z-index:4;left:0;top:0;width:100%;height:calc(var(--flap-h) * 1.2);opacity:0;pointer-events:none;
   background:linear-gradient(#22040ab3,#22040a00);border-radius:calc(var(--W) * .01)}
 
-/* The cord, cut at the seal into two strands tiled from a seamless run of the braid (16 whole repeats). */
-.cord{position:absolute;z-index:6;top:calc(var(--H) * .4705);width:50%;height:calc(var(--H) * .023);
-  background:var(--cord) left center / auto 100% repeat-x;filter:drop-shadow(0 1px 1px #2a06084d)}
+/* The cord runs across the envelope on the seal's centre line. It is cut at the seal into two strands, each tiled from
+   the kit's seamless cord (its ends match). */
+.cord{position:absolute;z-index:6;top:calc(var(--seal-y) - var(--cord-h) / 2);width:var(--seal-x);height:var(--cord-h);
+  background:url('/envelope/cord.webp') center / auto 100% repeat-x;filter:drop-shadow(0 1px 1px #2a06084d)}
 .cord-left{left:0;transform-origin:0 50%}
-.cord-right{left:50%;transform-origin:100% 50%}
+.cord-right{left:var(--seal-x);width:calc(var(--W) - var(--seal-x));transform-origin:100% 50%}
 
-/* Seal and tassel share an origin at the centre of the seal, where the cord is knotted. .tassel-hang turns about that
-   point to keep the tassel hanging straight down while the envelope is shown on its side. */
-.seal-group{position:absolute;z-index:7;left:50%;top:48.2%;width:0;height:0}
-.env-seal,.seal-shadow{position:absolute;width:calc(var(--W) * .16);height:calc(var(--W) * .157);
-  left:calc(var(--W) * -.08);top:calc(var(--W) * -.0786)}
+/* Seal and tassel share an origin at the centre of the seal, where the cord is knotted. The kit sizes the seal by its
+   diameter and hangs the tassel's top 0.31 seal diameters below the seal centre, partly hidden behind the seal. */
+.seal-group{position:absolute;z-index:7;left:var(--seal-x);top:var(--seal-y);width:0;height:0}
+.env-seal,.seal-shadow{position:absolute;width:var(--seal-w);height:var(--seal-h);
+  left:calc(var(--seal-w) / -2);top:calc(var(--seal-h) / -2)}
 .seal-shadow{border-radius:50%;background:radial-gradient(closest-side,#2a0508a6 55%,#2a050800);
-  translate:0 calc(var(--W) * .008);scale:1.04}
-.tassel-hang{position:absolute;left:0;top:0;width:0;height:0}
-.env-tassel{position:absolute;width:calc(var(--W) * .0937);left:calc(var(--W) * -.04685);top:calc(var(--H) * .0898);
+  translate:0 calc(var(--seal-w) * .05);scale:1.04}
+.env-tassel{position:absolute;width:var(--tassel-w);height:var(--tassel-h);left:calc(var(--tassel-w) / -2);top:var(--tassel-drop);
   transform-origin:50% 0}
 
 /* The invitation card: laid out at reading size and scaled down into the pocket by GSAP (transform-origin 0 0). */
