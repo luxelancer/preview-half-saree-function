@@ -52,6 +52,12 @@
       }
     ]
   },
+  "share": {
+    "welcome": {
+      "te": "గీతాన్విత పట్టు హాఫ్ సారీ వేడుకకు మీకు సాదర ఆహ్వానం.",
+      "en": "Please join us to celebrate Geethanvitha’s Half Saree Ceremony."
+    }
+  },
   "copy": {
     "te": {
       "invocation": "॥ శ్రీ గణేశాయ నమః ॥",

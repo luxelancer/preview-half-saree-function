@@ -7,9 +7,10 @@ import '@fontsource-variable/cormorant-garamond';
 import {prepareInvitation,countdown,calendarEvents,calendarPath,googleCalendarUrl} from './event.js';
 import ScheduleWave from './ScheduleWave.jsx';
 import EditorialGallery from './EditorialGallery.jsx';
-import SilkAmoeba from './SilkAmoeba.jsx';
+import FamilyPortrait from './FamilyPortrait.jsx';
 import {MarigoldPetals} from './ScheduleArt.jsx';
 import EnvelopeIntro from './envelope/EnvelopeIntro.jsx';
+import VinayakaDrawIn from './VinayakaDrawIn.jsx';
 import {fitPanelPattern} from './panelPattern.js';
 import './style.css';
 import './countdown.css';
@@ -17,9 +18,6 @@ import './english.css';
 
 const mobileHeroArt = '/art/ceremony-mobile-peach.webp';
 
-function Vinayaka(){return <span className="ganesh vinayaka" aria-hidden="true">
-  <img src="/art/vinayaka-brass.webp" alt="" width="440" height="440"/>
-</span>}
 function ScheduleDivider() {
   return <div className="schedule-divider" aria-hidden="true">
     <svg className="schedule-divider-motif" viewBox="92 0 72 25" fill="none" stroke="currentColor" strokeWidth="1">
@@ -387,7 +385,7 @@ function App({event,copy,gallery}){
        </button>
      </div>
      <div className="hero-copy">
-       <div className="hero-item mark"><Vinayaka/><p>{c.invocation}</p></div>
+       <div className="hero-item mark"><VinayakaDrawIn trigger={intro==='done'}/><p>{c.invocation}</p></div>
        <p className="lede hero-item">{c.intro}</p>
        <div className="name-line hero-item"><img className="name-flower" src="/art/name-flower-left.webp" alt="" width="320" height="320"/><h1 id="guest-name" tabIndex={-1}>{c.name}{c.nameSuffix}</h1><img className="name-flower" src="/art/name-flower-right.webp" alt="" width="320" height="320"/></div>
        <LotusDivider/>
@@ -434,7 +432,7 @@ function App({event,copy,gallery}){
          <p className="blessings">{c.blessings}</p>
        </div>
      </div>
-     <SilkAmoeba alt={lang === 'te' ? `${c.name} తన కుటుంబంతో` : `${c.name} with her family`}/>
+     <FamilyPortrait alt={lang === 'te' ? `${c.name} తన కుటుంబంతో` : `${c.name} with her family`}/>
    </footer>
    </div>
  </main>

@@ -9,6 +9,7 @@ import {ART, FORMATS} from './formats.js';
 // used. Each shape has its own artwork (inside back, front pocket, the flap's two faces) and its own measurements for
 // the flap, seal and tassel, all in that shape's envelope pixels.
 const LOAD_TIMEOUT = 12000;
+const CARD_EMBLEM = '/envelope/vinayaka.webp';
 const CARD_IN_POCKET = .8;   // the card's size inside the envelope, as a share of the screen
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,7 +92,7 @@ export default function EnvelopeIntro({c, copy, lang, onOpen, onReveal, onHandov
     const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Envelope artwork timed out')), LOAD_TIMEOUT));
     const fonts = document.fonts?.ready ?? Promise.resolve();
     const files = [...['back', 'pocket', 'flap', 'flap-in'].map(layer => `/envelope/${format.id}-${layer}${suffix}.webp`),
-      '/envelope/seal.webp', '/envelope/tassel.webp', '/art/vinayaka-brass.webp'];
+      '/envelope/seal.webp', '/envelope/tassel.webp', CARD_EMBLEM];
     Promise.race([Promise.all([...files.map(load), fonts]), timeout])
       .then(() => !cancelled && setState('ready'))
       .catch(error => { if (!cancelled) { console.warn(error); setState('error'); } });
@@ -161,7 +162,7 @@ export default function EnvelopeIntro({c, copy, lang, onOpen, onReveal, onHandov
       <img className="env-back env-fade" src={art('back')} alt=""/>
       <div className="env-card">
         <div className="card-content">
-          <div className="card-line card-symbol"><img src="/art/vinayaka-brass.webp" alt=""/><p>{c.invocation}</p></div>
+          <div className="card-line card-symbol"><img src={CARD_EMBLEM} alt="" width="258" height="348"/><p>{c.invocation}</p></div>
           <p className="card-line card-heading">{c.pageTitle || c.title}</p>
           <p className="card-line card-name">{c.name}</p>
           <p className="card-line card-date">{c.day}, {c.date}</p>

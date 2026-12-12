@@ -67,7 +67,7 @@ Shared by every shape: `seal` and `tassel`, each cropped to its visible pixels. 
 
 **Missing, and how it was handled:**
 
-- **Invitation card:** none was supplied, so the card is built in CSS. It is ivory paper with a light plaster grain, a double gold rule, the existing `/art/vinayaka-brass.webp`, and live text.
+- **Invitation card:** ivory paper with a light plaster grain, a double gold rule, live text and the static `/envelope/vinayaka.webp` emblem derived from the supplied gold artwork.
 - **Sound:** no audio was supplied, so there is no sound and no mute control. To add sound, play a licensed file from `open()` after the tap, and add a visible mute toggle.
 
 **Rebuilding the layers:** unzip the kit and run, from the project root:

@@ -1,13 +1,13 @@
 # Handoff
 
-- Updated 2026-12-12 11:56:14 UTC
-- completed on main at d63284532fb97ef16db4b128cf2bf19bd0b8991c
-- Inherited uncommitted English typography, local fonts, music, envelope, hero controls and docs. Includes the countdown spill fix.
+- Updated 2026-12-12 12:20:54 UTC
+- completed on main at ef1f98c3d7c16f587e0e068bd71c522e52335478
+- Prior local Vinayaka hero and family portrait features are included in the release.
 
 ## Objective and acceptance
 
-Match the three calendar links to the red flip cards with gold hinges, verify both languages and calendar links, commit and push pending invitation changes.
+Replace the envelope card’s Vinayaka with the new static emblem. Add the supplied portrait as a landscape link preview with bilingual welcome copy, verify the production build, then commit and push.
 
 ## Verification and next action
 
-Shared countdown gradients and hinges with the three calendar links. Vite production build passed. Chrome verified 12 sizes in both languages, text clearance, link targets and Escape. External calendar apps were not launched. Requested commit includes pending typography, music and countdown spill fix. Next verify Git status and push the release commit to origin/main if still pending.
+Added the static envelope emblem, 1200×630 share JPEG and bilingual HTML metadata. Production build passed with a sample Vercel production domain. Verified actual markup, JPEG dimensions and both full envelope flows in Chrome with no page errors. git diff --check passed. Live messaging app preview remains unverified. Next commit and push the reviewed release to origin/main.
