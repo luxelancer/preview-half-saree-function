@@ -317,16 +317,29 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 .details .detail-card-ceremony{
   --schedule-edge:linear-gradient(to bottom,var(--schedule-wine),transparent 30%,transparent 75%,var(--schedule-wine));
+  --carving-strength:1;
+  --glow-color:#ff9f6e4d;
+  --glint-color:#ffd28af2;
+  --shine-from:1;
+  --shine-to:0;
 }
-.detail-paper{
+/* Carved-plaster panels. The panel colour lies over cream plaster (it pours across as the panel scrolls in),
+   panel-relief.webp carries the carving through any colour, and while the panel scrolls past (--shine 0 to 1)
+   a soft light drifts across and a band of light glints along the raised flowers (panel-glints.webp). */
+.detail-paper,.detail-glow,.detail-shine{
   position:absolute;
   z-index:-1;
-  isolation:isolate;
   inset:0;
-  background:var(--panel-tone);
   pointer-events:none;
 }
+.detail-paper{
+  isolation:isolate;
+  background:var(--schedule-edge,none),#f4e1c8;
+}
 .details .detail-card-haldi {
+  --carving-strength:.82;
+  --glow-color:#fff3cf59;
+  --glint-color:#fff6dccc;
   --panel-tone:var(--schedule-gold);
   --panel-light:#d59728;
   --panel-shadow:#c7891a;
@@ -347,11 +360,34 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   content:"";
   position:absolute;
   inset:0;
-  background:url('/art/earth-paper.webp') center top / 500px auto repeat;
-  filter:grayscale(1) brightness(.68) contrast(1.2);
-  mix-blend-mode:soft-light;
-  opacity:.52;
+  background:url('/art/panel-relief.webp') var(--carving-position,center) / cover no-repeat;
+  mix-blend-mode:overlay;
+  opacity:var(--carving-strength,.9);
   pointer-events:none;
+}
+.detail-glow,.detail-shine{overflow:hidden}
+.detail-glow::before,.detail-shine::before{
+  content:"";
+  position:absolute;
+  inset-block:-12%;
+  left:-50%;
+  width:100%;
+  --shine-at:calc(var(--shine-from,0) + (var(--shine-to,1) - var(--shine-from,0)) * var(--shine,.5));
+  transform:translateX(calc(var(--shine-at) * 100%));
+  will-change:transform;
+}
+.detail-glow::before{
+  background:radial-gradient(ellipse 50% 46% at 50% 44%,var(--glow-color),transparent);
+  mix-blend-mode:soft-light;
+}
+.detail-shine{
+  -webkit-mask:url('/art/panel-glints.webp') var(--carving-position,center) / cover no-repeat;
+  mask:url('/art/panel-glints.webp') var(--carving-position,center) / cover no-repeat;
+}
+.detail-shine::before{background:linear-gradient(102deg,transparent 22%,var(--glint-color) 50%,transparent 78%)}
+@media(prefers-reduced-motion:no-preference){
+ .detail-glow,.detail-shine{transition:opacity 1.2s ease .9s}
+ .detail-card.armed:not(.seen) :is(.detail-glow,.detail-shine){opacity:0}
 }
 @media(prefers-reduced-motion:no-preference){
  .detail-card.armed .detail-paper::before{
@@ -559,6 +595,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   aspect-ratio:1 / 1.45;
  }
  .details .detail-inner{padding-inline:clamp(12px,3.8vw,25px)}
+ .details .detail-card-haldi{--carving-position:right center}
+ .details .detail-card-ceremony{--carving-position:left center}
  .schedule-content{
   grid-template-columns:minmax(0,1fr) minmax(0,40%);
   gap:clamp(6px,1.6vw,12px);

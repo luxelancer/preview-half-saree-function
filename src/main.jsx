@@ -76,6 +76,8 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
   const portraitHeight = 1536;
   return <section className={'detail-card detail-card-'+variant} aria-labelledby={headingId}>
     <span className="detail-paper" aria-hidden="true"/>
+    <span className="detail-glow" aria-hidden="true"/>
+    <span className="detail-shine" aria-hidden="true"/>
     {variant === 'ceremony' && <span className="schedule-fronds" aria-hidden="true"/>}
     <div className="detail-inner">
       <div className="section-name"><DetailBloom/><h3 id={headingId}>{title}</h3><DetailBloom right/></div>
@@ -231,6 +233,34 @@ function App({event,copy,gallery}){
      }
    });
    return()=>obs.disconnect();
+ },[]);
+ // As each carved panel scrolls past, --shine runs 0 to 1, moving its light and glints across the carving.
+ useEffect(()=>{
+   if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   const visible=new Set();
+   let frame=0;
+   const update=()=>{
+     frame=0;
+     const height=window.innerHeight;
+     for(const card of visible){
+       const box=card.getBoundingClientRect();
+       card.style.setProperty('--shine',Math.min(1,Math.max(0,(height-box.top)/(height+box.height))).toFixed(3));
+     }
+   };
+   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+   const observer=new IntersectionObserver(entries=>{
+     entries.forEach(({target,isIntersecting})=>isIntersecting?visible.add(target):visible.delete(target));
+     schedule();
+   });
+   document.querySelectorAll('.detail-card').forEach(card=>observer.observe(card));
+   window.addEventListener('scroll',schedule,{passive:true});
+   window.addEventListener('resize',schedule,{passive:true});
+   return()=>{
+     observer.disconnect();
+     window.removeEventListener('scroll',schedule);
+     window.removeEventListener('resize',schedule);
+     cancelAnimationFrame(frame);
+   };
  },[]);
  const map=event.mapsPin||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.mapsSearch);
  return <main className={'invitation '+lang}>
