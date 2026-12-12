@@ -238,10 +238,11 @@ function App({event,copy,gallery}){
    });
    return()=>obs.disconnect();
  },[]);
- // Scroll-synced panel colour and light. The colour paints down each carved panel to a line near the bottom of the
+ // Scroll-synced panel colour and light. The colour floods down each carved panel to a line near the bottom of the
  // screen (--paint, in px from the top of the panel surface), so it flows from the Haldi panel through the ribbon
- // into the ceremony panel as you scroll, and un-paints if you scroll back. It eases toward the line each frame so it
- // glides. Each heading and detail line fades in once the colour has reached it (and out if it is unpainted again),
+ // into the ceremony panel as you scroll, and drains back if you scroll up. It eases toward the line each frame, and
+ // its edge is a water line: --wave-x ripples it sideways and --wave-h swells it with the speed of the flow, then
+ // both settle and the loop stops once the water is still. Each heading and detail line fades in once the colour has reached it (and out if it is unpainted again),
  // so the text never sits unreadable on bare plaster. --shine (0 to 1 across a panel's pass) moves the light and
  // glints. Reduced motion keeps everything painted, visible and at rest.
  useEffect(()=>{
@@ -253,28 +254,36 @@ function App({event,copy,gallery}){
    const visible=new Set();
    const painted=new Map();
    let frame=0;
+   let ripple=0;
+   let energy=0;
    const paintLine=()=>window.innerHeight*.9;
    const target=card=>paintLine()-card.querySelector('.detail-surface').getBoundingClientRect().top;
    const update=()=>{
      frame=0;
      const height=window.innerHeight;
      let moving=false;
+     let flow=0;
      for(const card of visible){
        const box=card.getBoundingClientRect();
        card.style.setProperty('--shine',Math.min(1,Math.max(0,(height-box.top)/(height+box.height))).toFixed(3));
        const goal=target(card);
        const current=painted.get(card)??goal;
-       const next=Math.abs(goal-current)<.5?goal:current+(goal-current)*.18;
+       const next=Math.abs(goal-current)<.5?goal:current+(goal-current)*.14;
        if(next!==goal)moving=true;
+       flow=Math.max(flow,Math.abs(next-current));
        painted.set(card,next);
        card.style.setProperty('--paint',next.toFixed(1)+'px');
-       const paintedTo=card.querySelector('.detail-surface').getBoundingClientRect().top+next-Math.min(150,Math.max(70,height*.14))*.4;
+       const paintedTo=card.querySelector('.detail-surface').getBoundingClientRect().top+next-height*.03;
        for(const line of lines.get(card)){
          const box=line.getBoundingClientRect();
          line.classList.toggle('is-painted',box.top+box.height/2<paintedTo);
        }
      }
-     if(moving)schedule();
+     energy=Math.max(energy*.95,Math.min(1,flow/45));
+     ripple=(ripple+.6+energy*5)%100000;
+     sequence?.style.setProperty('--wave-x',ripple.toFixed(1)+'px');
+     sequence?.style.setProperty('--wave-h',(26+energy*58).toFixed(1)+'px');
+     if(moving||energy>.03)schedule();
    };
    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
    // Start every panel at its true paint position so nothing flashes before the first scroll.

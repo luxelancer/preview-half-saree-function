@@ -1,6 +1,6 @@
 # Handoff
 
-- Last updated: 2026-12-12 14:30 IST (UTC+05:30)
+- Last updated: 2026-12-12 14:50 IST (UTC+05:30)
 - Status: completed and committed locally on `main` (not pushed)
 - Branch and checkpoint base: `main` at `64f1d7e` (carving runs into the ribbons). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
 
@@ -20,6 +20,22 @@ The user asked for three changes:
   - `.section-name`, the heading lotus, the `.info` rows and the dividers get `.is-painted` once the eased paint passes their middle, and fade in only then, under `.schedule-sequence.is-painting`. That keeps cream text off bare plaster.
   - Reduced motion skips all of this.
 - **Ribbon flash removed.** The `.schedule-wave-art::after` shimmer and its keyframes are gone, and ribbons are no longer armed by the reveal observer.
+
+## Follow-up: readable text and liquid paint
+
+The user reported dull, hard-to-read text and a white flash before the colour arrived.
+
+- **Text:**
+  - Deeper ink: Haldi `#241002` and ceremony `#fff6e4`.
+  - `--text-halo` text shadows: a light-gold glow on yellow and a wine shadow on red. `--text-firm` adds `-webkit-text-stroke` (.35px on yellow, .25px on red), drawn under the fill with `paint-order`, to firm up the thin Telugu strokes.
+  - The date numeral uses `--numeral-halo` drop-shadows instead, because of its gradient fill. The icons get a matching drop-shadow.
+  - On phones, `.schedule-address` is 15.5px.
+- **Calm zone:** the relief `::after` is masked by a radial gradient (about 53% strength in a 36%×34% oval at 50% 52%), so the carving is calmer behind the details and full strength around them.
+- **Liquid paint, no white:**
+  - The cover is now `--paint-cover`: a pale turmeric radial for Haldi, and the Haldi gold for the ceremony, so red floods over yellow.
+  - Its top edge is a seamless 420×100 wave tile in the mask (repeat-x), positioned at `--paint - --wave-h`, plus a solid layer from `--paint`.
+  - The paint loop eases at .14 per frame, tracks flow speed in `energy` (decaying by .95 per frame), advances `--wave-x` (ripple) and sets `--wave-h` (26–84px) on `.schedule-sequence`, and stops once the energy settles. The default `--paint` is now `100000px`, because percentages in `mask-position` resolve against the size difference.
+- Verified: paint frames at 1440 and 390; text close-ups in both languages at both sizes; ripple swells (84px) on a fast scroll and then settles (27.7px) and stops; final regression at 5 sizes with and without reduced motion shows no overflow, no errors, all text visible and no axe violations.
 
 ## Verification
 
