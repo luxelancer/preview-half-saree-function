@@ -235,13 +235,18 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .schedule-wave-ribbon{width:100%;height:100%;overflow:hidden}
 .schedule-ribbon-tablet,.schedule-ribbon-phone{display:none}
 .schedule-wave-crest{
+  /* Sized to the ribbon band and centred on the
+     ribbon (about 93% of the band's height, so it stays inside the band), with the central pearl on the ribbon's
+     centre line. Capped by width so the pearl strands stay clear of the bells. */
   position:absolute;
-  inset:50% auto auto 50%;
-  width:clamp(120px,15vw,184px);
-  height:min(114%,232px);
-  translate:-50% -49%;
-  object-fit:contain;
-  filter:drop-shadow(0 3px 3px #54280672);
+  left:50%;
+  top:50%;
+  width:min(calc(var(--schedule-wave-height) * 2.8),60%);
+  height:auto;
+  aspect-ratio:3 / 1;
+  translate:-50% -54%;
+  filter:drop-shadow(0 3px 3px #5428065c);
+  pointer-events:none;
 }
 .event-bells{
   position:absolute;
@@ -291,7 +296,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --text-firm:.25px;
   --panel-ornament:#edc183;
   --schedule-start-clearance:calc(var(--schedule-wave-height) / 2 + 4px);
-  --schedule-end-clearance:calc(var(--schedule-wave-height) / 2);
+  --schedule-end-clearance:calc(var(--schedule-wave-height) / 2 + 14px);
   --title-size:clamp(25px,min(5.5vw,7.1svh),72px);
   --info-size:clamp(17px,min(2.66vw,3.65svh),37px);
   --date-gild:linear-gradient(180deg,#fff5d6 12%,#f1c56c 88%);
@@ -583,7 +588,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .schedule-ribbon-wide{display:none}
  .schedule-ribbon-phone{display:inline}
  .schedule-sequence{--ribbon-above:var(--ribbon-above-phone);--ribbon-below:var(--ribbon-below-phone)}
- .schedule-wave-crest{top:51%;width:clamp(54px,14vw,79px);height:auto;translate:-50% -50%}
+ .schedule-wave-crest{width:min(calc(var(--schedule-wave-height) * 3.1),62%)}
  .event-bell{
   left:clamp(var(--bell-inset),var(--bell-x),calc(100% - var(--bell-inset)));
   object-fit:cover;
@@ -622,7 +627,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .schedule-ribbon-wide{display:none}
  .schedule-ribbon-tablet{display:inline}
  .schedule-sequence{--ribbon-above:var(--ribbon-above-tablet);--ribbon-below:var(--ribbon-below-tablet)}
- .schedule-wave-crest{width:min(23%,125px)}
  .event-bell-long{
   --bell-anchor:37.3%;
   width:clamp(38px,min(6.8vw,10svh),57px);

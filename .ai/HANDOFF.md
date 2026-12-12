@@ -1,8 +1,8 @@
 # Handoff
 
-- Last updated: 2026-12-12 15:05 IST (UTC+05:30)
+- Last updated: 2026-12-12 15:16 IST (UTC+05:30)
 - Status: completed and committed locally on `main` (not pushed)
-- Branch and checkpoint base: `main` at `61d63f3` (full-screen sealed envelope). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
+- Branch and checkpoint base: `main` at `efde409` (smooth, centred event panels). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
 
 ## Objective and acceptance
 
@@ -96,6 +96,21 @@ The user reported, from a phone screenshot, that the event panels showed yellow,
   - Panels captured at 360×780, 390×844, 430×932, 768×1024, 820×1180, 844×390, 1440×900 and 1920×1080, in both languages.
   - At rest, the crest sits below the screen.
   - Regression (`final10.py`), contrast (`axe10.py`) and envelope behaviour checks all pass.
+
+## Follow-up: new floral pearl ornament on the ribbons
+
+The user supplied a new ornament (a gold lotus with a central pearl, jasmine flowers, green leaves, gold scrolls and pearl strands) in four sizes, to replace the joining pattern on the ribbons.
+
+- **New art:** `public/art/floral-pearls-{780,1440,1536,1920}.webp`, converted from the supplied 3:1 PNGs at WebP quality 90. At display size they are visually identical to the originals (checked side by side) and about a third of the PNG size.
+- **`ScheduleWave.jsx`:** the ornament is one `<img class="schedule-wave-crest">` with a `srcset` of the four widths and `sizes` matching its drawn width, so phones load the 780 file and wide or high-density screens the larger ones. It appears on all three ribbons (top, join and bottom).
+- **Old pattern removed:**
+  - `public/art/schedule-lotus-medallion.svg`.
+  - The code-drawn vines, leaves, five-petal flowers and pearl drapes, with their `<defs>` and profile data. The ribbon profiles now hold only the curve, the silk and the trim.
+- **Placement:**
+  - Centred on the ribbon, with the central pearl on the ribbon's centre line (`translate: -50% -54%`).
+  - Width is 2.8 times the band height, so it stands about 93% of the band's height, capped at 60% of the width (62% on phones), which keeps the pearl strands clear of the inner bells.
+  - `--schedule-end-clearance` gained 14px, so the panel text above each ribbon never meets the ornament's top pearl.
+- **Verified:** captures of every ribbon at 390, 768, 1440 and 1920 wide; each screen chooses the expected file; regression (`final10.py`) passes.
 
 ## Next action
 
