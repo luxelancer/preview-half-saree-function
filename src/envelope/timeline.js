@@ -5,8 +5,8 @@ import {gsap} from 'gsap';
 // and tassel are still fading, the card rises as the flap finishes), which is what makes it read as one motion.
 export const TIMING = {
   press: {at: 0, dur: .15},                         // the seal is pressed, the hint fades
-  seal: {at: .15, dur: 1.4, ease: 'sine.inOut'},    // the seal floats slowly upward as it fades
-  tassel: {at: .25, dur: 1.4, ease: 'sine.inOut'},  // the tassel sinks slowly downward as it fades
+  seal: {at: .15, dur: 1.2, ease: 'power2.in'},     // the seal and tassel fall together, gathering speed, as they fade
+  tassel: {at: .15, dur: 1.2, ease: 'power2.in'},   // (the same start, length and distance: one falling piece)
   flap: {at: 1.3, dur: 1, ease: 'power2.inOut'},    // flap turns 180° on its top hinge, up and out of the screen
   card: {at: 2.2, dur: 1.1, ease: 'power3.out'},    // card slides up out of the pocket
   forward: {at: 3.1, dur: 1, ease: 'power3.inOut'}, // envelope dissolves, card opens out to fill the screen
@@ -58,15 +58,17 @@ export function openingTimeline(parts, geo, hooks = {}, t = TIMING) {
     .to(seal, {scale: .95, duration: .1, ease: 'power2.out'}, t.press.at)
     .to(seal, {scale: 1, duration: .15, ease: 'power2.out'}, t.press.at + .1);
 
-  // 2. The seal floats slowly up off the envelope and fades; its shadow lets go first. The tassel settles from its
-  // sway and sinks slowly down, fading. Nothing moves sideways. Distances follow the seal's and tassel's own sizes,
-  // so the motion keeps its proportions on every screen.
-  tl.to(seal, {y: () => -geo().sealW * .9, scale: 1.04, duration: t.seal.dur, ease: t.seal.ease}, t.seal.at + .1)
-    .to(seal, {opacity: 0, duration: t.seal.dur * .8, ease: 'power1.inOut'}, t.seal.at + t.seal.dur * .3)
-    .to(sealShadow, {opacity: 0, duration: t.seal.dur * .4, ease: 'power1.out'}, t.seal.at + .1)
-    .to(tassel, {rotation: 0, duration: .5, ease: 'sine.out'}, t.press.at)
-    .to(tassel, {y: () => geo().tasselH * .5, duration: t.tassel.dur, ease: t.tassel.ease}, t.tassel.at)
-    .to(tassel, {opacity: 0, duration: t.tassel.dur * .8, ease: 'power1.inOut'}, t.tassel.at + t.tassel.dur * .25);
+  // 2. The seal lets go of the flap and falls with its tassel, together, gathering speed like something dropped, and
+  // fading as they fall; the seal's shadow lets go first. Nothing moves sideways. The fall is the tassel's length
+  // plus half the seal's height, the same for both, so the tassel stays hanging from the seal. Distances follow their
+  // own sizes, so the motion keeps its proportions on every screen.
+  const fall = () => geo().tasselH + geo().sealH * .5;
+  tl.to(seal, {y: fall, duration: t.seal.dur, ease: t.seal.ease}, t.seal.at)
+    .to(seal, {opacity: 0, duration: t.seal.dur * .7, ease: 'power1.in'}, t.seal.at + t.seal.dur * .3)
+    .to(sealShadow, {opacity: 0, duration: t.seal.dur * .3, ease: 'power1.out'}, t.seal.at)
+    .to(tassel, {rotation: 0, duration: .3, ease: 'sine.out'}, t.press.at)
+    .to(tassel, {y: fall, duration: t.tassel.dur, ease: t.tassel.ease}, t.tassel.at)
+    .to(tassel, {opacity: 0, duration: t.tassel.dur * .7, ease: 'power1.in'}, t.tassel.at + t.tassel.dur * .3);
 
   // 3. The flap turns 180° on its top hinge, up and out over the top of the screen. Its front darkens as it tilts away
   // from the light, then the lined inside brightens; it casts a shadow on the pocket while it is raised. Past 90° the

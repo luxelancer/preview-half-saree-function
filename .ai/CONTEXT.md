@@ -10,6 +10,7 @@ This is a bilingual Telugu and English static Pattu Voni invitation. Guests can 
 | --- | --- |
 | `index.html`, `src/main.jsx` | HTML shell and React 19 entry point. Fetches `/data.json`, prepares copy, and renders the invitation. The page mounts in stages behind the envelope (envelope artwork, then the hero, then everything below it); `PageEffects` holds the scroll effects. |
 | `src/english.css` | English typography tokens and local Fontsource WOFF2 faces for Marcellus, Tangerine and Lora. Licenses live in `public/font-licenses`. Keep Telugu styles separate. |
+| `src/FamilyPortrait.jsx` | The footer family portrait in a soft, irregular frame that moves slowly like jelly and opens as it scrolls into view (an SVG clip path drawn each frame while on screen; still with reduced motion). |
 | `src/fonts/`, `tools/fix_akaya_font.py` | The Telugu face, Akaya Telivigala, repaired so a final virama after a stacked consonant (న్స్, ప్స్) sits on the base letter; the stock font draws it to the right of the cluster. The tool rebuilds it from `source-art/fonts`; every other cluster shapes exactly as before. |
 | `src/useInvitationMusic.js`, `public/invitation-music.mp3` | The opening tap prepares Web Audio (and, on fast connections, starts the download at low priority). The envelope stage fade starts continuous music that the hero control can pause and resume. Direct section links require manual play. |
 | `public/data.json`, `src/event.js` | Content for both languages, event data, and gallery metadata. Formats schedules via `Intl` (Telugu day parts come from a local table), supplies countdown values, and builds the calendar entries, `.ics` text and Google Calendar links. |
@@ -19,7 +20,7 @@ This is a bilingual Telugu and English static Pattu Voni invitation. Guests can 
 | `src/EditorialGallery.jsx`, `src/gallery.css`, `vite.config.js` | Gallery, dialog viewer, and build-time Telugu gallery fallback for browsers without JavaScript. `vite.config.js` also writes `invitation-te.ics` and `invitation-en.ics` at build time and serves them in development. |
 | `src/envelope/` (`EnvelopeIntro.jsx`, `timeline.js`, `envelope.css`, `formats.js`), `public/envelope/`, `tools/envelope_kit.py` | Opening envelope over the page: GSAP master timeline, the envelope in eight shapes (one picked per screen) in full and half sizes, and the script that rebuilds the layers and `formats.js` from the envelope kit. See `src/envelope/README.md`. |
 | `public/art/`, `public/gallery/` | Local invitation art and photo assets. Paths are served from the site root. |
-| `source-art/`, `tools/bake_web_assets.py`, `tools/bake_textures.py` | Full-size originals that are never deployed (the family portrait, the Vinayaka drawing, the portrait masks, the countdown artwork, the music, the mango branch) and the tools that make the web-sized files in `public/` from them. |
+| `source-art/`, `tools/bake_web_assets.py`, `tools/bake_textures.py` | Full-size originals that are never deployed (the family portrait, the Vinayaka drawing, the countdown artwork, the music, the mango branch, the favicon) and the tools that make the web-sized files in `public/` from them. |
 
 ## Conventions and integrations
 

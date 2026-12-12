@@ -1,6 +1,6 @@
 # Envelope opening
 
-A full-screen layer over the invitation. The guest sees a sealed burgundy envelope covering the whole screen, taps it (or presses Enter or Space on it), and watches it open. The seal floats up and fades, the tassel sinks and fades, the flap turns open and the card slides out, then opens out to fill the screen with its text. The card then fades softly into the page and the hero's own entrance plays. The sequence is a GSAP timeline driven by real layers; there is no video or GIF.
+A full-screen layer over the invitation. The guest sees a sealed burgundy envelope covering the whole screen, taps it (or presses Enter or Space on it), and watches it open. The seal and tassel fall away together and fade, the flap turns open and the card slides out, then opens out to fill the screen with its text. The card then fades softly into the page and the hero's own entrance plays. The sequence is a GSAP timeline driven by real layers; there is no video or GIF.
 
 | File | Role |
 | --- | --- |
@@ -129,8 +129,7 @@ All values are in `TIMING` in `timeline.js`, in seconds from the tap:
 | Time (s) | What happens |
 | --- | --- |
 | 0–0.15 | Press: the hint fades and the seal is pressed |
-| 0.25–1.65 | The seal floats slowly upward (about one diameter) and fades; its shadow lets go first (`sine.inOut`) |
-| 0.25–1.65 | The tassel settles from its sway and sinks slowly downward (half its length), fading (`sine.inOut`). Nothing moves sideways. |
+| 0.15–1.35 | The seal and tassel fall together as one piece, gathering speed (`power2.in`), by the tassel's length plus half the seal's height, fading from a third of the way; the seal's shadow lets go first. The tassel's sway settles as the tap lands. Nothing moves sideways. |
 | 1.3–2.3 | The flap turns 180° about its top hinge, up and out over the top of the screen (`power2.inOut`). The front darkens, the inside brightens, and its shadow crosses the pocket. |
 | 2.2–3.3 | The card slides up out of the pocket (`power3.out`). The pocket masks it. |
 | 3.1–4.1 | The envelope dissolves; the card opens out to fill the screen, edge to edge (`power3.inOut`) |

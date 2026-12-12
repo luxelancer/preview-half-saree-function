@@ -13,11 +13,14 @@ it is ever drawn at on a high-density screen, so nothing looks soft, and nothing
                                -> public/art/family-portrait-2560.webp  larger for screens needing more, such as a
                                                                        phone held sideways at 3x), quality 84: the same
                                                                        fidelity as the earlier 1920 file, 40% smaller
-  family-brush.png             -> public/art/family-brush.webp      the portrait's brush mask, 2000 px, lossless
-  family-sweep.png             -> public/art/family-sweep.webp      the portrait's reveal sweep, lossless
   countdown-reference.webp     -> public/art/countdown-emblem.webp  the countdown's lehenga emblem, cropped from the
                                                                        supplied countdown artwork
   invitation-music-original.mp3 -> public/invitation-music.mp3     128 kb/s stereo MP3 (needs ffmpeg)
+  invitation-favicon.png       -> public/favicon.ico                the browser tab icon at 16, 32 and 48 px, with its
+                                                                       transparent rounded corners
+                               -> public/apple-touch-icon.png       180 px for iPhone home screens, its corners filled
+                                                                       with the icon's burgundy (iOS rounds them itself
+                                                                       and would show transparency as black)
 
 Needs Pillow; ffmpeg for the music.
 """
@@ -26,6 +29,7 @@ from PIL import Image
 
 SRC = pathlib.Path('source-art')
 ART = pathlib.Path('public/art')
+PUBLIC = pathlib.Path('public')
 
 
 def fit(image, width):
@@ -48,9 +52,6 @@ portrait = Image.open(SRC / 'family-portrait-original.jpg').convert('RGB')
 save(fit(portrait, 1920), 'family-portrait.webp', quality=84)
 save(fit(portrait, 2560), 'family-portrait-2560.webp', quality=84)
 
-save(fit(Image.open(SRC / 'family-brush.png').convert('RGBA'), 2000), 'family-brush.webp', lossless=True)
-save(Image.open(SRC / 'family-sweep.png').convert('RGBA'), 'family-sweep.webp', lossless=True)
-
 reference = Image.open(SRC / 'countdown-reference.webp').convert('RGB')
 save(reference.crop((448, 66, 448 + 552, 66 + 211)), 'countdown-emblem.webp', quality=92)
 
@@ -61,3 +62,11 @@ if shutil.which('ffmpeg'):
     print('public/invitation-music.mp3', f"{pathlib.Path('public/invitation-music.mp3').stat().st_size / 1024:.0f} KB")
 else:
     print('ffmpeg not found: the music was left as it is')
+
+icon = Image.open(SRC / 'invitation-favicon.png').convert('RGBA')
+icon.save(PUBLIC / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
+touch = Image.new('RGBA', icon.size, (110, 24, 45, 255))
+touch.alpha_composite(icon)
+touch.convert('RGB').resize((180, 180), Image.LANCZOS).save(PUBLIC / 'apple-touch-icon.png', optimize=True)
+for name in ('favicon.ico', 'apple-touch-icon.png'):
+    print(f'{PUBLIC / name}  {(PUBLIC / name).stat().st_size / 1024:.1f} KB')

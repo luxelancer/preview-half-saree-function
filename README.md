@@ -12,6 +12,6 @@ The HTML includes bilingual link preview copy from `data.json` and the landscape
 
 The page opens with a sealed envelope that the guest taps to open. It uses GSAP, so run `npm ci` again after pulling this change. Its copy is under `envelope` in each language in `data.json`, its timings are in `src/envelope/timeline.js`, and [src/envelope/README.md](src/envelope/README.md) explains the layers, states and timeline. A link to a section such as `/#ceremony` skips the envelope.
 
-Full-size originals (the family portrait, the Vinayaka drawing, the music and a few masks) live in `source-art/`, which is never deployed. To replace one, swap the original and run `python3 tools/bake_web_assets.py` (see [source-art/README.md](source-art/README.md)); the site only ships the web-sized results.
+Full-size originals (the family portrait, the Vinayaka drawing, the music, the favicon and a few pictures) live in `source-art/`, which is never deployed. To replace one, swap the original and run `python3 tools/bake_web_assets.py` (see [source-art/README.md](source-art/README.md)); the site only ships the web-sized results.
 
 `vercel.json` sets the security headers (a strict same-origin Content Security Policy, frame denial, HSTS and others) and caching: hashed build files for a year, art and music for a day. The page loads in the order guests see it: the envelope first, then the hero, then the rest, with smaller envelope artwork on slow connections.

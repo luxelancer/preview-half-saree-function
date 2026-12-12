@@ -58,6 +58,11 @@ Audit Codex's six commits, then make the invitation fast and smooth on every dev
 
 - **No text on the carving** (last commit). `panelPattern.js` used to accept the least overlap when the details did not fit the carving's empty centre; on the ceremony panel the heading, address and Maps button ran onto the carving at every size. It now keeps every block clear, in this order: grow the panel (35%), show the carving larger (up to 1.4×, anchored at the top and cropped at its edges), wrap long body lines (never below 55% of their width), grow more (80%), and last scale a block down (headings 70%, other text 80%). Headings stay on one line and the Maps button never wraps. Checked clear on both panels at 11 screen sizes in both languages; text keeps its full size at all of them. The small flowers sit closer to every heading.
 
+- **Portrait, favicon and seal** (last commit).
+  - The family portrait is larger (up to 1080 px wide, 98% of a phone's width) in a soft, irregular frame that moves slowly like jelly: an SVG clip path whose outline is an ellipse bent by five slow waves with amplitudes, phases and speeds drawn on each visit. It opens from a small blob as it scrolls into view, moves only while on screen (60 fps at 4× CPU), and is still with reduced motion. The brush masks it replaces (`family-brush`, `family-sweep`) are removed with their originals.
+  - Favicon from the supplied lotus icon (`source-art/invitation-favicon.png`): `public/favicon.ico` (16, 32, 48 px) and `apple-touch-icon.png` (180 px, corners filled with the icon's burgundy), made by `tools/bake_web_assets.py`. The supplied icon is 128 px, so the 180 px home-screen icon is slightly upscaled; a 512 px original would make it sharper.
+  - The seal and tassel now fall together as one piece (same start, length and distance, `power2.in`), fading, instead of the seal floating up and the tassel sinking.
+
 ## Verification (commands run)
 
 - Ran `npm run build`, `git diff --check`, and ESLint (ad hoc config; the repository has none): clean.
