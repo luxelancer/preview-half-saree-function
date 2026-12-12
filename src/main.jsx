@@ -69,60 +69,45 @@ function EventBells() {
   </div>;
 }
 
-function SchedulePlanter() {
-  const artwork = '/art/palm-marigold-corner.webp';
-  const id = useId();
-  return <span className="schedule-planter" aria-hidden="true">
-    <svg className="schedule-planter-fronds" viewBox="110 0 615 1450" preserveAspectRatio="xMaxYMax meet" focusable="false">
-      <image href={artwork} width="725" height="2169"/>
-    </svg>
-    <svg className="schedule-planter-vase" viewBox="211 1424 499 732" focusable="false">
-      <defs>
-        <linearGradient id={`${id}-stem`} gradientUnits="userSpaceOnUse" x1="0" y1="1424" x2="0" y2="1460">
-          <stop stopColor="black"/><stop offset="1" stopColor="white"/>
-        </linearGradient>
-        <mask id={`${id}-vase`} maskUnits="userSpaceOnUse" x="211" y="1424" width="514" height="732">
-          <path d="M211 1424H624V1460H725V2156H211Z" fill="white"/>
-          <rect x="624" y="1424" width="101" height="36" fill={`url(#${id}-stem)`}/>
-        </mask>
-      </defs>
-      <image href={artwork} width="725" height="2169" mask={`url(#${id}-vase)`}/>
-    </svg>
-  </span>;
-}
-
 function ScheduleCard({variant, title, start, schedule, zone, venueLabel, directions}) {
   const headingId = useId();
+  const portraitWidth = variant === 'haldi' ? 552 : 818;
+  const portraitHeight = 1536;
   return <section className={'detail-card detail-card-'+variant} aria-labelledby={headingId}>
     <span className="detail-paper" aria-hidden="true"/>
     {variant === 'ceremony' && <span className="schedule-fronds" aria-hidden="true"/>}
     <div className="detail-inner">
       <div className="section-name"><DetailBloom/><h3 id={headingId}>{title}</h3><DetailBloom right/></div>
       <LotusDivider/>
-      <div className="info-grid">
-        <div className="info">
-          <CalendarDays aria-hidden="true"/>
-          <div><div className="info-label">{schedule.day}</div><strong><time dateTime={start.slice(0,10)}>{schedule.date}</time></strong></div>
-        </div>
-        <ScheduleDivider/>
-        <div className="info">
-          <AlarmClock aria-hidden="true"/>
-          <div><div className="info-label">{schedule.morning}</div><strong><time dateTime={start} title={zone}>{schedule.time}</time></strong></div>
-        </div>
-        {venueLabel && <>
-          <ScheduleDivider/>
-          <div className="info" id={directions ? 'location' : undefined}>
-            <MapPin aria-hidden="true"/>
-            <div>
-              <div className="info-label">{venueLabel}</div>
-              <strong className="schedule-venue-name">{schedule.venue}</strong>
-              {schedule.city && <p className="schedule-address">{schedule.city}</p>}
-              {directions && <a className="schedule-map-link" href={directions.url} target="_blank" rel="noopener noreferrer">
-                <MapPin size={18} aria-hidden="true"/>{directions.label}
-              </a>}
-            </div>
+      <div className="schedule-content">
+        <div className="info-grid">
+          <div className="info">
+            <CalendarDays aria-hidden="true"/>
+            <div><div className="info-label">{schedule.day}</div><strong><time dateTime={start.slice(0,10)}>{schedule.date}</time></strong></div>
           </div>
-        </>}
+          <ScheduleDivider/>
+          <div className="info">
+            <AlarmClock aria-hidden="true"/>
+            <div><div className="info-label">{schedule.morning}</div><strong><time dateTime={start} title={zone}>{schedule.time}</time></strong></div>
+          </div>
+          {venueLabel && <>
+            <ScheduleDivider/>
+            <div className="info" id={directions ? 'location' : undefined}>
+              <MapPin aria-hidden="true"/>
+              <div>
+                <div className="info-label">{venueLabel}</div>
+                <strong className="schedule-venue-name">{schedule.venue}</strong>
+                {schedule.city && <p className="schedule-address">{schedule.city}</p>}
+                {directions && <a className="schedule-map-link" href={directions.url} target="_blank" rel="noopener noreferrer">
+                  <MapPin size={18} aria-hidden="true"/>{directions.label}
+                </a>}
+              </div>
+            </div>
+          </>}
+        </div>
+        <img className="schedule-portrait" src={`/art/schedule-${variant}-portrait.webp`}
+          width={portraitWidth} height={portraitHeight} style={{'--portrait-ratio': portraitWidth / portraitHeight}}
+          alt="" loading="lazy" decoding="async"/>
       </div>
     </div>
   </section>;
@@ -266,14 +251,13 @@ function App({event,copy,gallery}){
          <ScheduleCard variant="haldi" title={c.haldi.title} start={event.haldiStart}
            schedule={c.haldi} zone={c.zone} venueLabel={c.venueLabel}/>
          <ScheduleWave position="join" above="gold" below="wine">
-           <SchedulePlanter/>
            <EventBells/>
          </ScheduleWave>
        </>}
        <ScheduleCard variant="ceremony" title={c.pageTitle || c.title} start={event.start} schedule={c}
          zone={c.zone} venueLabel={c.venueLabel}
          directions={{url:map, label:event.mapsPin ? c.pin : c.directions}}/>
-       <ScheduleWave position="bottom" above="wine" below="paper"><SchedulePlanter/></ScheduleWave>
+       <ScheduleWave position="bottom" above="wine" below="paper"/>
      </div>
      <Counter c={c} start={event.start} onSaveCalendar={()=>saveCalendar(event)}/>
    </section>
