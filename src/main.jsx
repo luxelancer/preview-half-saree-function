@@ -271,11 +271,7 @@ function App({event,copy,gallery}){
      <a className="scroll-link" href="#ceremony" aria-label={c.scroll}><ScrollSeal/><ChevronDown className="seal-chevron" size={22} strokeWidth={2}/></a>
    </section>
    <div className="plaster-flow">
-    <div className="plaster-background" aria-hidden="true">
-      <svg viewBox="475 145 805 505" preserveAspectRatio="none" focusable="false">
-        <image href="/art/ceremony.webp" width="1536" height="1024"/>
-      </svg>
-    </div>
+    <div className="plaster-background" aria-hidden="true"/>
    <section className="details" id="ceremony" aria-labelledby="ceremony-title">
      <img className="earth-corner earth-corner-left" src="/art/earth-corner.webp" alt=""/>
      <img className="earth-corner earth-corner-right" src="/art/earth-corner.webp" alt=""/>

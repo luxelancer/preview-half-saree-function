@@ -631,11 +631,18 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 .details .info strong{display:block;margin-top:3px;font-weight:650}
 .te .details .info strong{font-weight:400}
-/* Use one continuous crop from the hero artwork so the plaster runs under every section. */
-.invitation{--below-hero:#e9c6a3}
+/* The plaster under every section below the hero: the hero wall's own grain (plaster-grain.webp, made from
+   ceremony.webp) repeated at the hero's scale, never stretched, over the wall tone measured from the rendered hero.
+   Phones show the peach hero art, so they get its slightly pinker tone and finer grain. */
+.invitation{--below-hero:#e5c5a7;--plaster-grain:600px;--plaster-grain-strength:.6}
+@media(max-width:1100px) and (max-aspect-ratio:4/5){.invitation{--below-hero:#eac8a9;--plaster-grain:340px;--plaster-grain-strength:.38}}
 .plaster-flow{position:relative;isolation:isolate;background:var(--below-hero)}
-.plaster-background{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.plaster-background svg{display:block;width:100%;height:100%;overflow:hidden}
+.plaster-background{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--below-hero)}
+.plaster-background::before{
+  content:"";position:absolute;inset:0;
+  background:url('/art/plaster-grain.webp') center top / var(--plaster-grain) repeat;
+  mix-blend-mode:overlay;opacity:var(--plaster-grain-strength);
+}
 .plaster-flow .family{padding-top:clamp(23px,3.65vw,62px)}
 /* Independent, stem-anchored movement on the lower invitation artwork. */
 .lower-botanical{display:block;pointer-events:none;user-select:none;--breeze-start:-2deg;--breeze-end:2.2deg}
