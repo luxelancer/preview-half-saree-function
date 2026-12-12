@@ -1,5 +1,6 @@
 # Handoff
 
-2026-12-13 01:24 +05:30 main ffaeac9 (gallery and countdown commits pending push). Inherited untracked public/art/haldi-buta.svg and marigold-corner.webp remain untouched.
-Preserve local ceremony arch edits in src/style.css, src/ScheduleWave.jsx and public/art/ceremony-arch.svg. Existing Haldi texture changes in src/main.jsx and src/haldi.css. Extend ceremony artwork and shine through both tips without changing the shared mask or bells. Unused haldi-frame.svg remains local.
-Implementation completed. npm run build, git diff --check and Chrome checks at 12 widths in both languages passed for full artwork coverage and matching masks. Next commit, push and verify origin/main.
+2026-12-13 01:25 +05:30 main 1bb30c8. Completed and verified on GitHub main, including preceding gallery and countdown commits.
+Both cards share public/art/ceremony-arch.svg. The full-width Haldi paper and ceremony relief, shine and bells are in src/haldi.css, src/style.css, src/main.jsx and src/ScheduleWave.jsx.
+npm run build, git diff --check and staged checks passed. Chrome verified matching masks and full artwork coverage at 12 widths in both languages. No physical device tests.
+No implementation steps remain. Leave unused untracked public/art/haldi-buta.svg, haldi-frame.svg and marigold-corner.webp local.
