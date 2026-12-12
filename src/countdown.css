@@ -227,19 +227,12 @@
 }
 
 .count-card {
-  --card-cream: #faead5;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  row-gap: .65cqi;
+  /* Red flip tile in a gold rim. The card is the size container, so everything inside is sized in cqi of the tile
+     itself and keeps its proportions at every screen size. */
+  container-type: inline-size;
+  position: relative;
   min-width: 0;
-  aspect-ratio: 1.12;
-  padding: 1.55cqi .3cqi 1.8cqi;
-  color: #6b1428;
-  background: var(--card-cream);
-  border: clamp(1px, .18cqi, 3px) solid #bb873c;
-  border-radius: clamp(9px, 2.15cqi, 32px);
-  box-shadow: inset 0 0 0 1px #f9db9e, 0 .75cqi 1.15cqi #80511f26;
+  aspect-ratio: 1;
 }
 
 .count-readable {
@@ -250,95 +243,196 @@
   clip-path: inset(50%);
 }
 
-.count-digits {
+.count-tile {
+  --tile-red: radial-gradient(ellipse 78% 72% at 50% 50%, #e21d14 0%, #c40d0d 30%, #9b0508 62%, #6c0207 100%);
   position: relative;
-  width: 100%;
-  height: 1.06em;
-  overflow: clip;
-  font: 700 clamp(29px, 7.95cqi, 116px)/1 var(--serif);
-  font-variant-numeric: lining-nums tabular-nums;
+  display: block;
+  height: 100%;
+  border: 1.6cqi solid transparent;
+  border-radius: 9.4cqi;
+  background: linear-gradient(140deg, #fde7a4 0%, #d3973a 22%, #f7d684 46%, #b0701f 70%, #f1c86f 88%, #c4852b 100%) border-box;
+  perspective: 260cqi;
+  box-shadow: 0 2.4cqi 4.5cqi -1cqi #5d0d1259, 0 .6cqi 1cqi #7a3a1233, inset 0 0 0 .3cqi #5e0306;
 }
 
-.count-number {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  inset: 0;
-}
-
-.count-unit {
-  font-size: clamp(11px, 2.62cqi, 38px);
-  font-weight: inherit;
-  line-height: 1.1;
-  color: #77501c;
-  white-space: nowrap;
-}
-
-.en .count-unit {
-  letter-spacing: .075em;
-}
-
-/* The old top folds away before the new bottom folds down over the old one. */
-.count-flip {
-  position: absolute;
-  inset: 0;
-  perspective: 5em;
-}
-
-.count-flap {
+/* The two halves, each showing its half of one continuous red gradient. */
+.count-half,
+.count-face {
   position: absolute;
   inset-inline: 0;
   height: 50%;
+  display: grid;
+  place-items: center;
   overflow: hidden;
-  background: var(--card-cream);
-  backface-visibility: hidden;
+  background: var(--tile-red);
+  background-size: 100% 200%;
 }
 
-.count-flap .count-number {
-  height: 200%;
-}
-
-.count-flap-top {
+.count-top,
+.count-face-front {
   top: 0;
-  z-index: 2;
-  transform-origin: bottom;
-  animation: count-fold-up 265ms cubic-bezier(.52, .04, .7, .59) both;
+  border-radius: 7.8cqi 7.8cqi 0 0;
+  background-position: 50% 0;
 }
 
-.count-flap-top .count-number {
-  bottom: auto;
-}
-
-.count-flap-hold, .count-flap-bottom {
+.count-bottom,
+.count-face-back {
   bottom: 0;
+  border-radius: 0 0 7.8cqi 7.8cqi;
+  background-position: 50% 100%;
 }
 
-.count-flap-hold {
-  animation: count-release 570ms step-end both;
+/* Inner light: a faint sheen from above and a soft vignette at the edges. */
+.count-half::after,
+.count-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.count-flap-bottom {
+.count-top::after,
+.count-face-front::after {
+  background: linear-gradient(#ffd7c21a, transparent 45%), radial-gradient(ellipse 90% 120% at 50% 100%, transparent 55%, #3b00031f);
+}
+
+.count-bottom::after,
+.count-face-back::after {
+  background: linear-gradient(transparent 55%, #2c00022e), radial-gradient(ellipse 90% 120% at 50% 0, transparent 55%, #3b00031f);
+}
+
+.count-number {
+  position: relative;
   z-index: 1;
-  transform-origin: top;
-  animation: count-fold-down 305ms cubic-bezier(.2, .62, .29, 1) 265ms both;
+  margin-top: 6cqi;
+  font: 700 43cqi/1 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.01em;
+  color: #fbe6ba;
+  text-shadow: 0 .9cqi 1.1cqi #45000699, 0 -.25cqi 0 #fff6de40;
 }
 
-.count-flap-hold .count-number, .count-flap-bottom .count-number {
-  top: auto;
+.count-unit {
+  position: relative;
+  z-index: 1;
+  margin-top: -4cqi;
+  font-size: 12.5cqi;
+  line-height: 1.2;
+  color: #fbe6ba;
+  white-space: nowrap;
+  text-shadow: 0 .6cqi .8cqi #45000699;
 }
 
-@keyframes count-fold-up {
-  from { transform: rotateX(0); }
-  to { transform: rotateX(-90deg); visibility: hidden; }
+.te .count-unit {
+  font-size: 14.5cqi;
 }
 
-@keyframes count-fold-down {
-  from { transform: rotateX(90deg); }
-  to { transform: rotateX(0); }
+.en .count-unit {
+  font-size: 11.5cqi;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
 }
 
-@keyframes count-release {
-  to { visibility: hidden; }
+/* The hinge: a gold rod across the split, held by two gold clips. */
+.count-hinge {
+  position: absolute;
+  z-index: 4;
+  inset-inline: 3.5cqi;
+  top: 50%;
+  height: 1cqi;
+  translate: 0 -50%;
+  border-radius: 1cqi;
+  background: linear-gradient(#fff0bd, #d49a3c 55%, #8a5114);
+  box-shadow: 0 .45cqi .6cqi #3a000388;
+  pointer-events: none;
+}
+
+.count-hinge i {
+  position: absolute;
+  top: 50%;
+  width: 4.6cqi;
+  height: 12cqi;
+  translate: 0 -50%;
+  border-radius: 1.4cqi;
+  background: linear-gradient(90deg, #8a5114, #f3cd78 28%, #fff1c2 46%, #d2973a 70%, #7d4710);
+  box-shadow: 0 .6cqi .9cqi #3a000399, inset 0 0 0 .25cqi #6d3a0b80;
+}
+
+.count-hinge i:first-child { left: 0; }
+.count-hinge i:last-child { right: 0; }
+
+/* The flip. The leaf covers the upper half, hinged on its lower edge. It falls forward (rotateX to -180deg),
+   speeding up as it goes like a real leaf, lands with a tiny bounce, and ends showing its back face, which is the
+   lower half, exactly where the lower half is. It darkens as it turns away from the light, the back brightens as it
+   lands, and its shadow passes over the lower half. Transforms and opacity only. */
+.count-leaf {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 50%;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  animation: count-leaf-fall 640ms both;
+}
+
+.count-leaf .count-face {
+  inset: 0;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.count-face-back {
+  transform: rotateX(180deg);
+}
+
+.count-face-front::before,
+.count-face-back::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+  background: #2a0003;
+  pointer-events: none;
+}
+
+.count-face-front::before { animation: count-leaf-dim 640ms both; }
+.count-face-back::before { animation: count-leaf-light 640ms both; }
+
+.count-shade {
+  position: absolute;
+  z-index: 2;
+  inset: 50% 0 0;
+  border-radius: 0 0 7.8cqi 7.8cqi;
+  background: linear-gradient(#1c0002cc, #1c000233 70%, transparent);
+  pointer-events: none;
+  animation: count-shade 640ms both;
+}
+
+@keyframes count-leaf-fall {
+  0% { transform: rotateX(0); animation-timing-function: cubic-bezier(.55, .02, .85, .45); }
+  72% { transform: rotateX(-180deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  84% { transform: rotateX(-171deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  100% { transform: rotateX(-180deg); }
+}
+
+@keyframes count-leaf-dim {
+  0% { opacity: 0; }
+  18% { opacity: .06; }
+  38% { opacity: .5; }
+  100% { opacity: .5; }
+}
+
+@keyframes count-leaf-light {
+  0%, 36% { opacity: .5; }
+  72%, 100% { opacity: 0; }
+}
+
+@keyframes count-shade {
+  0% { opacity: 0; }
+  40% { opacity: .55; }
+  72%, 100% { opacity: 0; }
 }
 
 @media (min-width: 1024px) {
@@ -355,17 +449,15 @@
     gap: 1.8cqi;
   }
 
-  .count-card {
-    aspect-ratio: 1;
-  }
-
   .en .count-unit {
-    letter-spacing: .035em;
+    font-size: 12.5cqi;
+    letter-spacing: .05em;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .count-flip {
+  .count-leaf,
+  .count-shade {
     display: none;
   }
 }

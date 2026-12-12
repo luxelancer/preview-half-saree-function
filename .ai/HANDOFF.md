@@ -1,8 +1,8 @@
 # Handoff
 
-- Last updated: 2026-12-12 15:32 IST (UTC+05:30)
+- Last updated: 2026-12-12 15:53 IST (UTC+05:30)
 - Status: completed and committed locally on `main` (not pushed)
-- Branch and checkpoint base: `main` at `3f35851` (floral pearl ornament on the ribbons). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
+- Branch and checkpoint base: `main` at `e835245` (hero garlands and larger bells). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
 
 ## Objective and acceptance
 
@@ -137,6 +137,32 @@ The user supplied six garland images: replace the hero's hanging jasmine strands
   - The garlands sway and bend on independent phases, and are still with reduced motion.
   - The hero holds a 16.7ms median frame on a 4×-throttled phone.
   - Regression (`final10.py`) and contrast (`axe10.py`) pass.
+
+## Follow-up: red flip-tile countdown (Vinayaka drawing rolled back)
+
+A Vinayaka line drawing with a draw-in animation was built, then rolled back at the user's request before it was committed. The brass `vinayaka-brass.webp` hero image is unchanged.
+
+The user then asked for the countdown to match a reference: red tiles in gold rims, a gold hinge with two clips across the middle, the number above it and the unit below, with a real, smooth flip.
+
+- **`CountdownCard` (main.jsx):**
+  - Structure: `.count-card` (the size container) holds a `.count-tile` with a top half (the number), a bottom half (the unit) and a `.count-hinge` (rod and two clips).
+  - Flip: when the value changes, a keyed `.count-leaf` covers the top half. Its front shows the old number and its back face is the lower half (the unit), plus a `.count-shade` on the lower half.
+  - The readable text is now "value unit".
+- **Flip (countdown.css):**
+  - The leaf is hinged on its lower edge and falls to rotateX(-180deg) over 640ms, speeding up like a real leaf (ease-in to 72%), then settles with a small bounce (to -171deg and back).
+  - Its front darkens as it turns from the light, its back brightens as it lands, and its shadow passes over the lower half.
+  - The back face lands exactly over the lower half, so the end state is seamless.
+  - Transforms and opacity only. Reduced motion: no leaf, no shade.
+- **Tile:**
+  - Gold gradient rim (a transparent border with a border-box background) and drop shadow.
+  - Each half shows its half of one radial red gradient (#e21d14 to #6c0207, `background-size: 100% 200%`).
+  - Sheen and vignette; cream numbers (Cormorant 700, 43cqi) with an emboss shadow; units at 14.5cqi (Telugu) or 11.5–12.5cqi in uppercase (English).
+  - Everything is in cqi of the tile, because the card is its own size container. The rim and shadow sit on the inner tile, since an element's own cqi resolves against its parent.
+- **Verified:**
+  - A single flip frozen at 0–640ms shows the old number darkening, falling past edge-on and the back landing.
+  - Tiles at 320, 390, 768, 1440 and 1920 wide in both languages: the number and unit fit their halves.
+  - Regression (`final10.py`) and contrast (`axe10.py`) pass.
+  - The countdown section holds a 16.7ms median frame on a 4×-throttled phone.
 
 ## Next action
 

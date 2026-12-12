@@ -130,23 +130,26 @@ function LotusDivider() {
   </span>;
 }
 
+// A red flip tile: the number on the upper leaf, the unit on the lower half, a gold hinge between. When the value
+// changes, the leaf carrying the old number falls forward over the hinge and reveals the new number beneath it; its
+// back face is the lower half, so it lands exactly over it. See .count-card in countdown.css.
 function CountdownCard({value, previous, unit}) {
   const digits = String(value).padStart(2, '0');
   const oldDigits = String(previous).padStart(2, '0');
+  const flipping = previous !== value;
 
   return <div className="count-card">
-    <span className="count-readable">{value}</span>
-    <span className="count-digits" aria-hidden="true">
-      <span className="count-number">{digits}</span>
-      {previous !== value && (
-        <span className="count-flip" key={value}>
-          <span className="count-flap count-flap-top"><span className="count-number">{oldDigits}</span></span>
-          <span className="count-flap count-flap-hold"><span className="count-number">{oldDigits}</span></span>
-          <span className="count-flap count-flap-bottom"><span className="count-number">{digits}</span></span>
-        </span>
-      )}
+    <span className="count-readable">{value} {unit}</span>
+    <span className="count-tile" aria-hidden="true">
+      <span className="count-half count-top"><span className="count-number">{digits}</span></span>
+      <span className="count-half count-bottom"><span className="count-unit">{unit}</span></span>
+      {flipping && <span className="count-shade" key={'shade' + value}/>}
+      {flipping && <span className="count-leaf" key={value}>
+        <span className="count-face count-face-front"><span className="count-number">{oldDigits}</span></span>
+        <span className="count-face count-face-back"><span className="count-unit">{unit}</span></span>
+      </span>}
+      <span className="count-hinge"><i/><i/></span>
     </span>
-    <span className="count-unit">{unit}</span>
   </div>;
 }
 
