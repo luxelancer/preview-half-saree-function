@@ -62,8 +62,8 @@ export default function useInvitationMusic() {
     if (player.current !== current || !current.active || current.started) return;
     const source = context.createBufferSource();
     source.buffer = buffer;
+    source.loop = true;
     source.connect(gain);
-    source.onended = current.finish;
     current.started = true;
     source.start();
     gain.gain.setTargetAtTime(.45, context.currentTime, .65);

@@ -65,7 +65,7 @@ export default function FamilyPortrait({alt}) {
     <picture>
       <img src="/art/family-portrait.webp"
         srcSet="/art/family-portrait.webp 1920w, /art/family-portrait-original.jpg 6048w"
-        sizes="(max-width: 670px) 126vw, 100vw"
+        sizes="min(82vw, 540px)"
         alt={alt} width="6048" height="4024" decoding="async" loading="lazy"/>
     </picture>
   </div>;

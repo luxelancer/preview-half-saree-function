@@ -1,13 +1,13 @@
 # Handoff
 
-- Updated 2026-12-12 12:20:54 UTC
-- completed on main at ef1f98c3d7c16f587e0e068bd71c522e52335478
-- Prior local Vinayaka hero and family portrait features are included in the release.
+- Updated 2026-12-12 12:27:56 UTC
+- completed on main at 7ad29adadabf213a9955595798e91f8ff368db1f
+- Includes pending and previously verified family portrait size and mask changes.
 
 ## Objective and acceptance
 
-Replace the envelope card’s Vinayaka with the new static emblem. Add the supplied portrait as a landscape link preview with bilingual welcome copy, verify the production build, then commit and push.
+Loop the background song after it starts. Preserve envelope-triggered playback and pause/resume. Build, verify the loop in Chrome, then commit and push together with the pending family portrait updates.
 
 ## Verification and next action
 
-Added the static envelope emblem, 1200×630 share JPEG and bilingual HTML metadata. Production build passed with a sample Vercel production domain. Verified actual markup, JPEG dimensions and both full envelope flows in Chrome with no page errors. git diff --check passed. Live messaging app preview remains unverified. Next commit and push the reviewed release to origin/main.
+Production build passed. Instrumented Chrome verified audio remained audible after crossing the track boundary at an accelerated test rate. Verified envelope timing, reduced-motion opening, direct-link manual play, language switching and pause/resume without restarting the source. The pending portrait refinements were previously checked at five widths and in reduced motion. Next commit the reviewed files and push to origin/main.
