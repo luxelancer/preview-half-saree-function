@@ -48,10 +48,10 @@ function HeroBotanicals(){
  return <div className="hero-botanicals" aria-hidden="true">
    <div className="hero-foliage foliage-left"><img src="/art/mango-branch-soft.webp" alt=""/></div>
    <div className="hero-foliage foliage-right"><img src="/art/mango-branch-soft.webp" alt=""/></div>
-   <img className="hero-garland garland-left-outer" src="/art/jasmine-long.webp" alt=""/>
-   <img className="hero-garland garland-left-inner" src="/art/jasmine-short.webp" alt=""/>
-   <img className="hero-garland garland-right-outer" src="/art/jasmine-short.webp" alt=""/>
-   <img className="hero-garland garland-right-inner" src="/art/jasmine-long.webp" alt=""/>
+   {/* Hanging flower garlands: on the left the gold-capped garland with a slender jasmine strand inside it, on the
+       right one gold-capped garland, with the language buttons hung just inside it. */}
+   {[['left-outer','gold-cap'],['left-inner','jasmine-rose'],['right-outer','gold-cap']].map(([place,art])=>
+     <span key={place} className={'hero-garland garland-'+place+' garland-'+art}><img src={'/art/garland-'+art+'.webp'} alt="" decoding="async"/></span>)}
  </div>
 }
 function DetailBloom({right=false}){return <img className="detail-bloom" alt="" src={'/art/name-flower-'+(right?'right':'left')+'.webp'}/>}

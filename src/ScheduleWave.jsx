@@ -70,7 +70,7 @@ export default function ScheduleWave({position, children}) {
           matches the drawn width (see .schedule-wave-crest) and the screen's pixel density. */}
       <img className="schedule-wave-crest" src="/art/floral-pearls-1440.webp"
         srcSet="/art/floral-pearls-780.webp 780w, /art/floral-pearls-1440.webp 1440w, /art/floral-pearls-1536.webp 1536w, /art/floral-pearls-1920.webp 1920w"
-        sizes="(max-width: 670px) 62vw, (max-width: 1023px) 60vw, 830px" width="1920" height="640" alt="" decoding="async"/>
+        sizes="(max-width: 670px) 58vw, (max-width: 1023px) 60vw, 830px" width="1920" height="640" alt="" decoding="async"/>
     </div>
     {children}
   </div>;

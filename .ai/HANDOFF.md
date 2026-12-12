@@ -1,8 +1,8 @@
 # Handoff
 
-- Last updated: 2026-12-12 15:16 IST (UTC+05:30)
+- Last updated: 2026-12-12 15:32 IST (UTC+05:30)
 - Status: completed and committed locally on `main` (not pushed)
-- Branch and checkpoint base: `main` at `efde409` (smooth, centred event panels). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
+- Branch and checkpoint base: `main` at `3f35851` (floral pearl ornament on the ribbons). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
 
 ## Objective and acceptance
 
@@ -111,6 +111,32 @@ The user supplied a new ornament (a gold lotus with a central pearl, jasmine flo
   - Width is 2.8 times the band height, so it stands about 93% of the band's height, capped at 60% of the width (62% on phones), which keeps the pearl strands clear of the inner bells.
   - `--schedule-end-clearance` gained 14px, so the panel text above each ribbon never meets the ornament's top pearl.
 - **Verified:** captures of every ribbon at 390, 768, 1440 and 1920 wide; each screen chooses the expected file; regression (`final10.py`) passes.
+
+## Follow-up: new hero garlands, larger bells
+
+The user supplied six garland images: replace the hero's hanging jasmine strands, without clutter, with natural swaying; make the event bells a little larger and swing a little faster.
+
+- **Garlands used:** the two that hang straight down from the top edge. `garland-gold-cap.webp` (the wavy garland under a gold cap) and `garland-jasmine-rose.webp` (the slender jasmine, rose and lotus-bud strand) are trimmed, sized to 1,100px tall, and have a soft contact shadow baked in. The diagonal, S-curved and horizontal ones would have to float or cross the text, so they were not used.
+- **Layout:**
+  - Left: the gold-capped garland outside, the jasmine strand inside.
+  - Right: one gold-capped garland, mirrored, with the language buttons placed just inside it (`.hero .language` right = the garland's offset + its half-width + 10px), so the buttons never cover a garland at any size.
+  - Phones held sideways (max-height 520px, landscape): only the outer garlands, shorter, so nothing reaches the girl's head.
+- **Motion:**
+  - Each wrapper swings like a pendulum from its pin (the `rotate` property, ±1.4–1.8°, 2.2–2.75s per swing, with shorter garlands quicker).
+  - The image inside bends on its own beat (`skewX`, ±1°, 2.9–3.6s), so the motion never repeats and no two garlands move in step.
+  - Transforms only; the old live drop-shadow filter was removed. Reduced motion: still.
+- **Removed:** `jasmine-long.webp` and `jasmine-short.webp`.
+- **Bells:** about 15% larger at every size; the swing period went from 3.4s to 2.9s (long bells) and from 2.85s to 2.45s (short bells).
+- **Clearance on phones:** the ribbon ornament is capped at 58% of the width (54% under 360px) and the inner bells are inset max(54px, 15vw), leaving at least 9px between them at 320–600px wide.
+- **Hero text on sideways phones (fixes a problem that predates this change):**
+  - The scroll seal overlapped the last invitation line. Short landscape screens now get a smaller, narrower text block, and the seal is 42px.
+  - Phones under 671px wide held sideways got the portrait phone layout; they now have a compact layout of their own.
+  - The last line clears the seal at 667×375, 740×360, 844×390 and 932×430.
+- **Verified:**
+  - Hero captures at 1440, 1920, 768×1024, 390×844, 844×390 and 667×375.
+  - The garlands sway and bend on independent phases, and are still with reduced motion.
+  - The hero holds a 16.7ms median frame on a 4×-throttled phone.
+  - Regression (`final10.py`) and contrast (`axe10.py`) pass.
 
 ## Next action
 
