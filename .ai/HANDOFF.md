@@ -56,6 +56,8 @@ Audit Codex's six commits, then make the invitation fast and smooth on every dev
   - The Haldi panel has no text glow or shadow (owner's choice): its dark ink sits directly on the gold. The ceremony panel keeps its dark shadow.
   - Gilded headings no longer crop Telugu: gradient text is painted only inside the element's box, and Akaya's vowel signs and stacked consonants reach past the line box, so these headings get room around their text (0.25em above, 0.7em below) taken back by equal negative margins (`--ink-mt`, `--ink-mb` carry a heading's own margins).
 
+- **No text on the carving** (last commit). `panelPattern.js` used to accept the least overlap when the details did not fit the carving's empty centre; on the ceremony panel the heading, address and Maps button ran onto the carving at every size. It now keeps every block clear, in this order: grow the panel (35%), show the carving larger (up to 1.4×, anchored at the top and cropped at its edges), wrap long body lines (never below 55% of their width), grow more (80%), and last scale a block down (headings 70%, other text 80%). Headings stay on one line and the Maps button never wraps. Checked clear on both panels at 11 screen sizes in both languages; text keeps its full size at all of them. The small flowers sit closer to every heading.
+
 ## Verification (commands run)
 
 - Ran `npm run build`, `git diff --check`, and ESLint (ad hoc config; the repository has none): clean.

@@ -9,14 +9,26 @@
 // 3. If they cannot fit inside the empty centre at the panel's natural height, the panel grows at the bottom
 //    (--pattern-room), which enlarges the picture and its empty centre with it, until they do.
 // Of the positions that fit, the one nearest the middle of the empty centre is used.
+// 4. The empty centre is an oval, narrowest at the top and bottom, where the heading and the address sit. Until no
+//    text touches the carving, in this order: the panel grows by up to GROWTH; body text wider than the oval where it
+//    sits wraps (max-width); the panel grows by up to MAX_GROWTH; then a block still too wide is scaled down a little
+//    (zoom, never below MIN_SCALE). A heading stays on one line, scaled down (never below MIN_HEADING_SCALE), and wraps
+//    only past that, boxed to its longest word so the small flowers beside it stay close. The Maps button never wraps.
 import {PATTERNS} from './panelPatternShapes.js';
 
 // How far a picture may be stretched to fit a panel whose shape falls between two pictures. Past this the picture is
 // cropped instead: evenly from both sides, or from the bottom only, so the birds and flowers along its top edge always
 // show whole below the border and never look squashed.
 const MAX_STRETCH = 1.08;
-const MAX_GROWTH = .35;    // the panel grows by at most 35% of its natural height
-const BRUSH = .015;        // text may brush the carving's edge by up to 1.5% of the panel's width on each side
+const ZOOMS = [1, 1.1, 1.2, 1.3, 1.4];   // the carving may be shown up to 40% larger (cropped at the edges) before
+                                          // the panel grows further or any text changes
+const GROWTH = .35;        // the panel grows by up to 35% of its natural height before any text is changed
+const MAX_GROWTH = .8;     // and by up to 80% before any text is made smaller
+const MIN_SCALE = .8;      // a block too wide for the oval even when wrapped is scaled down to at most this
+const MIN_HEADING_SCALE = .7;   // headings are large, so one can go further (a long Telugu word cannot wrap)
+const MIN_WRAP = .55;      // wrapped text keeps at least this share of its one-line width
+const PASSES = 8;          // place, narrow, place again: at most this many rounds
+const BRUSH = 0;           // text never reaches into the carving (the measured empty centre already keeps a margin)
 const ROOM_STEP = 6;       // px
 const SHIFT_STEP = 3;      // px
 
@@ -86,50 +98,104 @@ export function fitPanelPattern(card) {
     ...inner.querySelectorAll('.info-grid > *, .schedule-map-link')].filter(Boolean);
   let shift = 0, room = 0;
 
-  const fit = () => {
+  // The best placement of the details as they are laid out now (see steps 1-3), or null.
+  const place = (growth, zooms = [1]) => {
     const cardBox = card.getBoundingClientRect();
     const width = cardBox.width;
     const natural = cardBox.height - room;
-    if (!width || natural <= 0) return;
+    if (!width || natural <= 0) return null;
     // The carving's space: below the border at the top of the panel and above the one at its bottom.
     const art = relief.getBoundingClientRect();
     const artTop = art.top - cardBox.top, artBottom = cardBox.bottom - art.bottom;
 
     // The details where they are laid out, without the current shift, in the card's coordinates.
-    const blocks = parts().map(ink).filter(Boolean).map(r => ({
-      left: r.left - cardBox.left, right: r.right - cardBox.left,
-      top: r.top - cardBox.top - shift, bottom: r.bottom - cardBox.top - shift,
+    const els = parts();
+    const blocks = els.map(el => [el, ink(el)]).filter(([, r]) => r).map(([el, r]) => ({
+      el, left: r.left - cardBox.left, right: r.right - cardBox.left,   // 3px above and below: a block on the
+      top: r.top - cardBox.top - shift - 3, bottom: r.bottom - cardBox.top - shift + 3,   // edge of a band counts it
     }));
-    if (!blocks.length) return;
+    if (!blocks.length) return null;
     const top = Math.min(...blocks.map(b => b.top)), bottom = Math.max(...blocks.map(b => b.bottom));
     const style = getComputedStyle(inner);
     const clearTop = parseFloat(style.paddingTop), clearBottom = parseFloat(style.paddingBottom);
 
     let best = null;
-    for (let extra = 0; extra <= natural * MAX_GROWTH; extra += ROOM_STEP) {
+    for (let extra = 0; extra <= natural * growth; extra += ROOM_STEP) {
       const height = natural + extra;
       const space = height - artTop - artBottom;
-      if (space <= 0) return;
+      if (space <= 0) return null;
       const pattern = pickPattern(width / space);
-      const [w, h] = coverSize(pattern.aspect, width, space);
-      const x = (width - w) / 2, y = artTop;   // in the card's coordinates
-      const low = clearTop - top, high = height - clearBottom - bottom;   // shifts that keep clear of the ribbons
-      const middle = y + pattern.middle * h - (top + bottom) / 2;          // the shift that centres the details
-      const shifts = low <= high ? [] : [(low + high) / 2];
-      for (let s = low; s <= high; s += SHIFT_STEP) shifts.push(s);
-      for (const s of shifts) {
-        const miss = overflow(blocks, pattern.spans, x, y, w, h, s, width * BRUSH);
-        // Prefer: fewer px outside the empty centre, then a shorter panel, then details nearer its middle.
-        const score = miss * 1000 + extra * 2 + Math.abs(s - middle);
-        if (!best || score < best.score) best = {score, miss, extra, s, pattern, w, h, x, y};
+      const [w0, h0] = coverSize(pattern.aspect, width, space);
+      for (const zoom of zooms) {
+        const w = w0 * zoom, h = h0 * zoom;
+        const x = (width - w) / 2, y = artTop;   // in the card's coordinates: centred across, from the top
+        const low = clearTop - top, high = height - clearBottom - bottom;   // shifts that keep clear of the ribbons
+        const middle = y + pattern.middle * h - (top + bottom) / 2;          // the shift that centres the details
+        const shifts = low <= high ? [] : [(low + high) / 2];
+        for (let s = low; s <= high; s += SHIFT_STEP) shifts.push(s);
+        for (const s of shifts) {
+          const miss = overflow(blocks, pattern.spans, x, y, w, h, s, width * BRUSH);
+          // Prefer: fewer px outside the empty centre, then the carving at its own size, then a shorter panel,
+          // then details nearer its middle.
+          const score = miss * 1000 + (zoom - 1) * 1500 + extra * 2 + Math.abs(s - middle);
+          if (!best || score < best.score) best = {score, miss, extra, s, pattern, w, h, x, y};
+        }
       }
       if (best.miss === 0) break;   // the shortest panel that fits
     }
+    return best && {...best, blocks, width, artTop};
+  };
+
+  // Step 4: narrow (then, if need be, scale down) each block that is wider than the oval where it sits. The details
+  // are centred, so a block fits when half its width fits on each side of the panel's centre. Returns whether
+  // anything changed.
+  const narrow = ({blocks, pattern, x, y, w, h, s, width}, shrink) => {
+    const bands = pattern.spans.length, centre = width / 2, brush = width * BRUSH;
+    let changed = false;
+    for (const block of blocks) {
+      const first = Math.max(0, Math.floor((block.top + s - y) / h * bands));
+      const last = Math.min(bands - 1, Math.ceil((block.bottom + s - y) / h * bands) - 1);
+      let half = Infinity;
+      for (let band = first; band <= last; band++) {
+        const [l, r] = pattern.spans[band];
+        half = Math.min(half, r > l ? Math.min(centre - (x + l * w), x + r * w - centre) + brush : 0);
+      }
+      const allowed = 2 * half, wide = block.right - block.left;
+      if (!(allowed > 0) || allowed === Infinity || wide <= allowed + 1) continue;   // fits, or only moving or growing helps
+      const el = block.el, heading = el.matches('.section-name'), button = el.matches('.schedule-map-link');
+      const scale = parseFloat(el.style.zoom || 1);
+      const floor = button ? (shrink ? MIN_SCALE : .85) : heading ? (shrink ? MIN_HEADING_SCALE : .75) : MIN_SCALE;
+      const smaller = Math.max(floor, scale * allowed / wide);
+      if ((heading || button || shrink) && smaller < scale - .005 && (heading || button || el.style.maxWidth)) {
+        el.style.zoom = smaller.toFixed(3);   // headings and the button: smaller on one line; body text: last resort
+      } else if (!button && !el.style.maxWidth && (!heading || shrink)) {
+        // Wrap, but keep lines of a few words: never narrower than MIN_WRAP of the block's own width.
+        el.style.maxWidth = `${Math.floor(Math.max(allowed, wide * MIN_WRAP) / scale)}px`;
+        if (heading) el.querySelector('h2, h3').style.width = 'min-content';
+      } else {
+        continue;
+      }
+      changed = true;
+    }
+    return changed;
+  };
+
+  const fit = () => {
+    // Start from the natural layout, without the narrowing of an earlier fit (the screen or the text may have changed).
+    for (const el of parts()) { el.style.removeProperty('max-width'); el.style.removeProperty('zoom'); }
+    for (const el of card.querySelectorAll('.section-name :is(h2, h3)')) el.style.removeProperty('width');
+    // In order, until no text touches the carving: grow a little; wrap the body text; grow more; make text smaller.
+    let best = place(GROWTH, ZOOMS);
+    for (let pass = 1; best && best.miss > 0 && pass < PASSES && narrow(best, false); pass++) best = place(GROWTH, ZOOMS);
+    if (best && best.miss > 0) best = place(MAX_GROWTH, ZOOMS);
+    for (let pass = 1; best && best.miss > 0 && pass < PASSES && narrow(best, false); pass++) best = place(MAX_GROWTH, ZOOMS);
+    for (let pass = 1; best && best.miss > 0 && pass < PASSES && narrow(best, true); pass++) best = place(MAX_GROWTH, ZOOMS);
+    if (!best) return;
 
     card.dataset.pattern = best.pattern.shape;
     card.dataset.patternMiss = Math.round(best.miss);   // px outside the empty centre: 0 when the details fit
     card.style.setProperty('--pattern-size', `${best.w.toFixed(1)}px ${best.h.toFixed(1)}px`);
-    card.style.setProperty('--pattern-at', `${best.x.toFixed(1)}px ${(best.y - artTop).toFixed(1)}px`);   // in .detail-relief
+    card.style.setProperty('--pattern-at', `${best.x.toFixed(1)}px ${(best.y - best.artTop).toFixed(1)}px`);   // in .detail-relief
     if (Math.abs(best.extra - room) >= 1) {
       room = best.extra;
       card.style.setProperty('--pattern-room', `${room}px`);
