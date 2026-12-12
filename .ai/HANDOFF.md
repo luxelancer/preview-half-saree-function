@@ -42,7 +42,6 @@ Audit Codex's six commits, then make the invitation fast and smooth on every dev
   - On phones held upright the panels' height followed `100dvh`, which changes as the address bar hides while scrolling. The panel grew, `panelPattern.js` refitted the carving mid-scroll (it jumped larger), and the repeated refits stuttered. The height now follows `svh`, which stays fixed.
   - More space between the heading, date, time and venue, and inside each block. The dividers between them are about half the screen on phones (150–230 px) and 220–290 px on tablets.
   - On phones the details start below the long bells, so the ceremony heading never sits between them.
-  - The text glow on the Haldi panel (`--text-halo`) is unchanged, pending the owner's choice.
 
 - **Event name, headings and Telugu font** (fifth commit).
   - Telugu: పట్టు హాఫ్ సారీ is now పుష్పాలంకరణ in the hero ribbon, the ceremony panel, the envelope card, the welcome message and the page title. The gallery photo's alt text still says she wears a half saree, as it describes the clothing. English still says Half Saree Ceremony.
@@ -54,6 +53,8 @@ Audit Codex's six commits, then make the invitation fast and smooth on every dev
   - The link-preview tags are placed after `<meta charset>` (it had been pushed past the first 1024 bytes by the long Telugu text).
   - The Haldi heading's gradient starts darker (#552606), so its lightest part keeps 4.2 : 1 contrast on the panel's darkest gold.
   - The countdown heading no longer names Allura, a font removed earlier (both languages already set their own).
+  - The Haldi panel has no text glow or shadow (owner's choice): its dark ink sits directly on the gold. The ceremony panel keeps its dark shadow.
+  - Gilded headings no longer crop Telugu: gradient text is painted only inside the element's box, and Akaya's vowel signs and stacked consonants reach past the line box, so these headings get room around their text (0.25em above, 0.7em below) taken back by equal negative margins (`--ink-mt`, `--ink-mb` carry a heading's own margins).
 
 ## Verification (commands run)
 

@@ -132,7 +132,6 @@
   --text-firm: 0;
   --text-halo: none;
 }
-.en .details .detail-card-haldi { --heading-halo: none; }
 .en .details .date-day {
   font-size: calc(var(--type-date) * 2.45);
   line-height: 1;
