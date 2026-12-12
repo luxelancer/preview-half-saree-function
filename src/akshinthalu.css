@@ -1,0 +1,26 @@
+.akshinthalu-field {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.akshinthalu-grain {
+  position: absolute;
+  top: 0;
+  aspect-ratio: 3.15;
+  border-radius: 72% 38% 68% 42% / 65% 49% 56% 46%;
+  background: linear-gradient(165deg, #fff3a7 5%, #f8ce54 37%, #e8a022 72%, #ab6a15);
+  box-shadow: inset 0 -.45px .6px #92540e80;
+  pointer-events: none;
+}
+
+.akshinthalu-grain.ivory-grain {
+  background: linear-gradient(165deg, #fffdf0 8%, #f5e7c0 45%, #d7bd82 88%);
+}
+
+.spilled-grain {
+  position: fixed;
+  z-index: 2;
+}

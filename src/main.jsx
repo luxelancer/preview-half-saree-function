@@ -8,7 +8,7 @@ import {prepareInvitation,countdown,calendarEvents,calendarPath,googleCalendarUr
 import ScheduleWave from './ScheduleWave.jsx';
 import EditorialGallery from './EditorialGallery.jsx';
 import FamilyPortrait from './FamilyPortrait.jsx';
-import {MarigoldPetals} from './ScheduleArt.jsx';
+import Akshinthalu from './Akshinthalu.jsx';
 import EnvelopeIntro from './envelope/EnvelopeIntro.jsx';
 import VinayakaDrawIn from './VinayakaDrawIn.jsx';
 import {fitPanelPattern} from './panelPattern.js';
@@ -30,8 +30,6 @@ function FooterFlowers(){
    <img src="/art/family-rose-sprig.webp" alt="" decoding="async" loading="lazy"/>
  </span>);
 }
-const petals = [[30,25,-2,14],[75,18,-6,18],[82,58,-8,21],[17,14,-9,19],[66,40,-4,23],[42,12,-7,17]];
-function Petals(){return <div className="petals" aria-hidden="true">{petals.map(([x,y,delay,dur])=><i key={x} style={{'--x':x+'%','--y':y+'%','--delay':delay+'s','--dur':dur+'s'}}/>)}</div>}
 function ScrollSeal(){
  const outer='M32 3C39 3 39 10 45 11C51 12 53 13 53 19C53 25 61 25 61 32C61 39 54 39 53 45C52 51 51 53 45 53C39 54 39 61 32 61C25 61 25 54 19 53C13 52 11 51 11 45C10 39 3 39 3 32C3 25 10 25 11 19C12 13 13 11 19 11C25 10 25 3 32 3Z';
  return <svg className="seal-face" viewBox="0 0 64 64" aria-hidden="true">
@@ -87,7 +85,6 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
       <span className="detail-glow"><i/></span>
       <span className="detail-shine"><i/></span>
     </span>
-    {variant === 'haldi' && <MarigoldPetals/>}
     {variant === 'ceremony' && <span className="schedule-fronds" aria-hidden="true"/>}
     <div className="detail-inner">
       <div className="section-name"><DetailBloom/><h3 id={headingId}>{title}</h3><DetailBloom right/></div>
@@ -354,6 +351,7 @@ function App({event,copy,gallery}){
  const map=event.mapsPin||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.mapsSearch);
  return <>
  {intro!=='done'&&<EnvelopeIntro c={c} copy={copy} lang={lang} onOpen={music.prepare} onReveal={music.play} onHandover={introHandover} onDone={introDone}/>}
+ {intro==='done'&&<Akshinthalu/>}
  <main className={'invitation '+lang+(intro==='envelope'?' envelope-waiting':'')} inert={intro==='envelope'}>
    <meta name="description" content={event.description}/>
    <meta property="og:title" content={event.summary}/>
@@ -374,7 +372,7 @@ function App({event,copy,gallery}){
          <svg key={part} viewBox={'0 '+y+' 850 '+height} preserveAspectRatio="none" focusable="false">
            <defs><image id={'phone-art-'+part} href={mobileHeroArt} width="850" height="1275"/></defs>
            {/* Use wider edge strips for the carved pillars in all three horizontal bands. */}
-           {[[0,28,0,48],[28,794,48,754],[822,28,802,48]].map(([sourceX,sourceWidth,x,width])=>
+           {[[0,28,0,70],[28,794,70,710],[822,28,780,70]].map(([sourceX,sourceWidth,x,width])=>
              <svg key={x} x={x} y={y} width={width} height={height}
                viewBox={[sourceX,y,sourceWidth,height].join(' ')} preserveAspectRatio="none">
                <use href={'#phone-art-'+part}/>
@@ -383,7 +381,7 @@ function App({event,copy,gallery}){
          </svg>
        )}
      </div>
-     <div className="hero-light" aria-hidden="true"/><HeroBotanicals/><Petals/>
+     <div className="hero-light" aria-hidden="true"/><HeroBotanicals/>
      <div className="language" role="group" aria-label={lang==='te'?'భాష మరియు సంగీతం':'Language and music'}>
        <button type="button" lang="te" aria-label="తెలుగు" aria-pressed={lang==='te'} onClick={()=>setLang('te')}>తె</button>
        <button type="button" lang="en" aria-label="English" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>EN</button>

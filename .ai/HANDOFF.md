@@ -1,12 +1,12 @@
 # Handoff
 
-- Updated 2026-12-12 18:24 IST
-- Completed locally on main at cf8d1af. Earlier local changes cover the mobile garlands and Maps button.
+- Updated 2026-12-12 18:39 IST
+- Completed locally on main at 1756f4f. The local portrait pillar adjustment and akshinthalu implementation are included in the working tree.
 
-## Objective and implementation
+## Implementation
 
-Widen the carved wooden pillars framing the portrait hero. The three mobile artwork bands now use the same wider edge strips in src/main.jsx. The grid sizing rule in src/style.css applies to the outer SVGs.
+Removed the Haldi floating particles and hero rose-petal layer, including their unused CSS and component. Akshinthalu mounts when the envelope and card fade finishes, or immediately for direct section links. The falling grains and click or tap spills respect reduced motion.
 
 ## Verification
 
-Production build and git diff --check passed. Reviewed Chrome screenshots at 320×568, 375×812 and 430×932. Both pillars frame the parchment and the center text stays clear. No pending implementation steps.
+The production build and git diff --check passed. Chrome at 1440px and 390px confirmed the particle layer is absent on the sealed envelope, card and handover, and that the falling grains and click spills start on the hero. Direct section navigation and reduced motion also passed. No pending implementation steps.

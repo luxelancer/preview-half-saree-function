@@ -3,7 +3,7 @@
 .invitation{overflow:clip;font-family:var(--serif);font-weight:600;-webkit-font-smoothing:antialiased}
 .te{font-family:var(--telugu);font-weight:400;font-synthesis-weight:none}.en{font-family:var(--serif)}
 .hero{position:relative;isolation:isolate;display:grid;place-items:center;background:var(--below-hero)}
-.art,.hero-light,.petals{position:absolute;inset:0;pointer-events:none}
+.art,.hero-light{position:absolute;inset:0;pointer-events:none}
 .art{z-index:-3;overflow:hidden}.art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top;animation:enscene 2.3s cubic-bezier(.19,1,.22,1) both}
 .hero-light{z-index:-2;background:radial-gradient(ellipse at 57% 44%,#fff0dd3a 0%,transparent 51%);animation:light 9s ease-in-out 2s infinite alternate}
 .language{position:absolute;z-index:2;display:flex;gap:2px;padding:3px;border-radius:50px;background:#f9e9cca8;border:1px solid #f5d695cc;backdrop-filter:blur(8px);box-shadow:0 3px 14px #39160937}
@@ -22,7 +22,6 @@ h1{font-size:clamp(74px,9.4vw,151px);line-height:1.02;font-weight:700;color:#7e1
 .ribbon{position:relative;place-items:center;max-width:100%;font-size:clamp(23px,3.05vw,45px);line-height:1.1}
 .ribbon span{display:block}
 .inviting{margin:clamp(17px,2.05vw,30px) auto 13px;font-size:clamp(21px,2.23vw,30px);line-height:1.26}.inviting span{display:block}
-.petals{overflow:hidden;z-index:0}.petals i{position:absolute;left:var(--x);top:var(--y);width:8px;height:13px;border-radius:94% 10% 82% 24%;background:linear-gradient(125deg,#ce5267,#821a30 75%);opacity:0;animation:drift var(--dur) linear var(--delay) infinite;box-shadow:1px 3px 5px #6f15332a}
 .section-name{display:flex;align-items:center;justify-content:center;gap:clamp(9px,2vw,26px);color:#721a23;margin-bottom:2px}
 .section-name h2,.family h2{font-size:clamp(32px,4.1vw,59px);line-height:1.05;font-weight:650}
 .te h2{font-weight:400}
@@ -67,7 +66,6 @@ h1{font-size:clamp(74px,9.4vw,151px);line-height:1.02;font-weight:700;color:#7e1
 .reveal.armed{opacity:0;transform:translateY(24px)}.reveal.armed.seen{opacity:1;transform:none;transition:opacity .95s ease,transform 1.05s cubic-bezier(.19,1,.22,1)}.reveal.armed:focus-within,.reveal.armed:target{opacity:1;transform:none}
 @keyframes enscene{from{transform:scale(1.035);filter:brightness(.91)}to{transform:scale(1);filter:brightness(1)}}
 @keyframes ink-in{from{opacity:0;transform:translateY(13px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-@keyframes drift{0%,96%,100%{opacity:0;transform:translate(0,-12px) rotate(8deg)}15%{opacity:.75}72%{opacity:.55}95%{opacity:0;transform:translate(-13px,115px) rotate(190deg)}}
 @keyframes light{from{opacity:.55}to{opacity:.88}}
 @media(max-width:900px) and (min-width:671px){.hero-copy{margin-left:17%;width:57vw}.name-flower{width:clamp(65px,9.2vw,83px)}}
 @media(max-width:670px){
@@ -79,7 +77,7 @@ h1{font-size:clamp(74px,9.4vw,151px);line-height:1.02;font-weight:700;color:#7e1
  .ribbon{font-size:clamp(20px,6.2vw,34px)}.inviting{font-size:clamp(19px,5.5vw,25px);margin:13px auto 8px}
 }
 @media(max-width:365px){.hero-copy{inset-inline:9%;top:92px}.te h1,h1{font-size:62px}}
-@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal.armed{opacity:1;transform:none}.petals{display:none}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal.armed{opacity:1;transform:none}}
 /* Keep the scroll cue above the next section. */
 .hero{z-index:1}
 /* Hide only the browser bar; touch, mouse, keyboard and anchor scrolling remain native. */
@@ -564,12 +562,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   justify-content:center;
   width:100%;
   margin-top:var(--content-gap);
-}
-.marigold-petals i{
-  width:10px;
-  height:9px;
-  border-radius:55% 45% 50% 50% / 60% 60% 40% 40%;
-  background:radial-gradient(circle at 40% 35%,#ffd75c,#f39a17 58%,#d5650a);
 }
 /* Every detail is centred under the heading: the date numeral with its weekday and month beneath it, then the
    time and the venue, each with its icon above. One centred column at every screen size. */
