@@ -94,7 +94,7 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
     {topBells && <EventBells edge="trim"/>}
     <div className="detail-inner">
       <div className="section-name"><DetailBloom/><h3 id={headingId}>{title}</h3><DetailBloom right/></div>
-      <LotusDivider heading/>
+      <LotusDivider/>
       <div className="info-grid">
         <div className="info">
           <CalendarDays aria-hidden="true"/>
@@ -122,9 +122,9 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
   </section>;
 }
 
-function LotusDivider({heading = false}) {
-  return <span className={heading ? 'count-divider heading-lotus' : 'count-divider'} aria-hidden="true">
-    <span className={heading ? 'heading-lotus-emblem' : 'count-art count-lotus'}/>
+function LotusDivider() {
+  return <span className="heading-lotus" aria-hidden="true">
+    <span className="heading-lotus-emblem"/>
   </span>;
 }
 
@@ -144,7 +144,6 @@ function CountdownCard({value, previous, unit}) {
         </span>
       )}
     </span>
-    <LotusDivider/>
     <span className="count-unit">{unit}</span>
   </div>;
 }
@@ -171,7 +170,7 @@ function Counter({c,start,onSaveCalendar}) {
     <h2 id="countdown-title" className={active ? undefined : 'count-elapsed'}>
       {active ? c.saveDate || c.countdown : c.elapsed}
     </h2>
-    <LotusDivider heading/>
+    <LotusDivider/>
     <div className="countdown-clock" role="timer" aria-label={c.countdown}>
       {time.current.map((value, i) => (
         <CountdownCard key={i} value={value} previous={time.previous[i]} unit={c.units[i]}/>
@@ -236,11 +235,10 @@ function App({event,copy}){
        <div className="hero-item mark"><Vinayaka/><p>{c.invocation}</p></div>
        <p className="lede hero-item">{c.intro}</p>
        <div className="name-line hero-item"><img className="name-flower" src="/art/name-flower-left.webp" alt="" width="320" height="320"/><h1 id="guest-name">{c.name}{c.nameSuffix}</h1><img className="name-flower" src="/art/name-flower-right.webp" alt="" width="320" height="320"/></div>
-       <LotusDivider heading/>
+       <LotusDivider/>
        <div className="ribbon hero-item"><img className="ribbon-art" src="/art/ceremony-label.webp" alt=""/><span>{c.title}</span></div>
        <p className="inviting hero-item">{c.invite.map(line=><span key={line}>{line}</span>)}</p>
      </div>
-     <div className="hero-seam" aria-hidden="true"/>
      <a className="scroll-link" href="#ceremony" aria-label={c.scroll}><ScrollSeal/><ChevronDown className="seal-chevron" size={22} strokeWidth={2}/></a>
    </section>
    <div className="plaster-flow">
@@ -254,7 +252,7 @@ function App({event,copy}){
      <img className="earth-corner earth-corner-right" src="/art/earth-corner.webp" alt=""/>
      <div className="schedule-heading">
        <div className="section-name"><DetailBloom/><h2 id="ceremony-title">{c.details}</h2><DetailBloom right/></div>
-       <LotusDivider heading/>
+       <LotusDivider/>
      </div>
      <div className={hasHaldi ? 'schedule-sequence with-join' : 'schedule-sequence'} style={schedulePaperEdges}>
        <span className="schedule-edge-ornament schedule-edge-top" aria-hidden="true"/>
@@ -277,8 +275,13 @@ function App({event,copy}){
    <footer className="footer">
      <div className="family reveal">
        <FooterFlowers/>
-       <p className="footer-label">{c.hosts}</p><h2>{c.family}</h2><LotusDivider heading/>
-       <p>{c.signoff}</p><p className="blessings">{c.blessings}</p>
+       <div className="family-copy">
+         <p className="footer-label">{c.hosts}</p>
+         <LotusDivider/>
+         <h2>{c.family}</h2>
+         <p>{c.signoff}</p>
+         <p className="blessings">{c.blessings}</p>
+       </div>
      </div>
    </footer>
    </div>

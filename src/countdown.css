@@ -49,42 +49,26 @@
   margin-bottom: 1.4cqi;
 }
 
-.count-divider {
+.heading-lotus {
+  --lotus-delay: .12s;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: .78em;
+  width: clamp(140px, 23vw, 320px);
+  max-width: 78%;
+  margin: clamp(4px, .65vw, 9px) auto 0;
   color: #a16b24;
+  font-size: clamp(12px, 1.45vw, 20px);
 }
 
-.count-divider::before,
-.count-divider::after {
+.heading-lotus::before,
+.heading-lotus::after {
   content: '';
   flex: 1;
   height: max(1px, .028em);
   background: linear-gradient(90deg, transparent, currentColor 30%, #c2944d);
   border-radius: 50%;
-}
-
-.count-divider::after {
-  transform: scaleX(-1);
-}
-
-.count-lotus {
-  --crop-x: 679;
-  --crop-y: 434;
-  --crop-width: 88;
-  --crop-height: 71;
-  width: 2.24em;
-  mask-image: radial-gradient(ellipse 65% 73%, #000 47%, transparent 89%);
-}
-
-.heading-lotus {
-  --lotus-delay: .12s;
-  width: clamp(140px, 23vw, 320px);
-  max-width: 78%;
-  margin: clamp(4px, .65vw, 9px) auto 0;
-  font-size: clamp(12px, 1.45vw, 20px);
 }
 
 .heading-lotus-emblem {
@@ -100,7 +84,6 @@
 }
 
 .heading-lotus::after {
-  transform: none;
   transform-origin: left;
   background: linear-gradient(90deg, #c2944d, currentColor 70%, transparent);
 }
@@ -119,8 +102,9 @@
   margin: clamp(1px, .3vw, 4px) auto clamp(7px, 1.05vw, 14px);
 }
 
-.family > .heading-lotus {
-  margin-bottom: clamp(4px, .65vw, 9px);
+.family-copy > .heading-lotus {
+  width: clamp(110px, 17vw, 216px);
+  margin: 0 auto clamp(5px, .9vw, 11px);
 }
 
 .countdown > .heading-lotus {
@@ -194,6 +178,7 @@
   display: grid;
   justify-items: center;
   align-content: center;
+  row-gap: .65cqi;
   min-width: 0;
   aspect-ratio: 1.12;
   padding: 1.55cqi .3cqi 1.8cqi;
@@ -226,12 +211,6 @@
   place-items: center;
   position: absolute;
   inset: 0;
-}
-
-.count-card .count-divider {
-  width: 65%;
-  margin-top: .45cqi;
-  font-size: clamp(4px, 1.12cqi, 16px);
 }
 
 .count-unit {
