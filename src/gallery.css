@@ -1,6 +1,7 @@
 .editorial-gallery,
 .gallery-lightbox {
   --gallery-ease: cubic-bezier(.22, 1, .36, 1);
+  --gallery-ease-inout: cubic-bezier(.77, 0, .175, 1);
 }
 
 .editorial-gallery {
@@ -73,15 +74,18 @@
   border: 0;
   border-radius: 0;
   appearance: none;
-  background: #c49b76;
+  background: none;
   cursor: zoom-in;
   touch-action: manipulation;
 }
 
+/* --tile is the tile's column, so each row wipes open left to right. */
 .gallery-mosaic .gallery-tile:nth-child(1) { grid-area: feature; }
-.gallery-mosaic .gallery-tile:nth-child(2) { grid-area: wide; --photo-delay: 120ms; }
-.gallery-mosaic .gallery-tile:nth-child(3) { grid-area: middle; --photo-delay: 240ms; }
-.gallery-mosaic .gallery-tile:nth-child(4) { grid-area: end; --photo-delay: 360ms; }
+.gallery-mosaic .gallery-tile:nth-child(2) { grid-area: wide; --tile: 1; }
+.gallery-mosaic .gallery-tile:nth-child(3) { grid-area: middle; --tile: 1; }
+.gallery-mosaic .gallery-tile:nth-child(4) { grid-area: end; --tile: 2; }
+.gallery-portraits .gallery-tile:nth-child(3n + 2) { --tile: 1; }
+.gallery-portraits .gallery-tile:nth-child(3n) { --tile: 2; }
 
 .gallery-tile, .gallery-control, .gallery-stage {
   -webkit-tap-highlight-color: transparent;
@@ -90,6 +94,14 @@
 }
 
 .gallery-tile img, .gallery-stage img { pointer-events: none; }
+
+.gallery-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: #c49b76;
+}
 
 .gallery-tile img {
   position: absolute;
@@ -110,27 +122,35 @@
   .editorial-gallery { --gallery-gap: 6px; }
   .gallery-mosaic { aspect-ratio: 1; }
   .gallery-portraits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery-portraits .gallery-tile:nth-child(n) { --tile: 0; }
+  .gallery-portraits .gallery-tile:nth-child(2n) { --tile: 1; }
 }
 
+/* Royal Traditional reveal: the frame wipes open top-down while the photo settles from a close zoom.
+   data-motion is set by script only when motion is allowed, so photos never wait hidden without it. */
 @media (prefers-reduced-motion: no-preference) {
-  .gallery-feature[data-reveal="pending"] .gallery-tile {
-    opacity: 0;
-    transform: translateY(20px) scale(.97);
+  .editorial-gallery[data-motion] .gallery-frame {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 1.3s var(--gallery-ease-inout) calc(var(--tile, 0) * 130ms);
   }
 
-  .gallery-feature[data-reveal="playing"] .gallery-tile {
-    animation: gallery-soft-reveal 1200ms var(--gallery-ease) var(--photo-delay, 0ms) both;
-  }
-}
+  .editorial-gallery[data-motion] .gallery-tile[data-in] .gallery-frame { clip-path: inset(0); }
 
-@keyframes gallery-soft-reveal {
-  from { opacity: 0; transform: translateY(20px) scale(.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  .editorial-gallery[data-motion] .gallery-tile img {
+    scale: 1.14; /* headroom so the scroll drift never shows an edge */
+    transform: scale(1.22);
+    transition: transform 1.7s var(--gallery-ease) calc(var(--tile, 0) * 130ms);
+    will-change: translate;
+  }
+
+  .editorial-gallery[data-motion] .gallery-tile[data-in] img { transform: none; }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .gallery-tile img { transition: transform 1000ms var(--gallery-ease); }
-  .gallery-tile:hover img { transform: scale(1.045); }
+  .editorial-gallery[data-motion] .gallery-tile[data-in]:hover img {
+    transform: scale(1.06);
+    transition: transform 1.1s var(--gallery-ease) 0s;
+  }
 }
 
 html:has(.gallery-lightbox[open]) { overflow: hidden; }
@@ -162,7 +182,8 @@ html:has(.gallery-lightbox[open]) { overflow: hidden; }
   opacity: 1;
 }
 
-.gallery-lightbox::backdrop { background: #180f15; }
+/* The viewer paints its own full-screen background, so it fades over the page as a whole. */
+.gallery-lightbox::backdrop { background: transparent; }
 
 .gallery-stage {
   position: relative;
@@ -174,8 +195,12 @@ html:has(.gallery-lightbox[open]) { overflow: hidden; }
   min-height: 0;
   margin: 0;
   overflow: hidden;
-  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform, opacity;
 }
+
+.gallery-stage:active { cursor: grabbing; }
 
 .gallery-stage img {
   position: absolute;
@@ -213,23 +238,6 @@ html:has(.gallery-lightbox[open]) { overflow: hidden; }
 .gallery-previous { left: max(9px, env(safe-area-inset-left)); }
 .gallery-next { right: max(9px, env(safe-area-inset-right)); }
 .gallery-position { margin: 0; font: 500 13px/1.4 system-ui, sans-serif; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .gallery-lightbox {
-    transition: opacity 220ms var(--gallery-ease), display 220ms allow-discrete, overlay 220ms allow-discrete;
-  }
-  @starting-style {
-    .gallery-lightbox[open] { opacity: 0; }
-  }
-  .gallery-lightbox[open] .gallery-stage img {
-    animation: gallery-viewer-fade 230ms var(--gallery-ease) both;
-  }
-}
-
-@keyframes gallery-viewer-fade {
-  from { opacity: .85; }
-  to { opacity: 1; }
-}
 
 .gallery-static {
   min-height: 100vh;
