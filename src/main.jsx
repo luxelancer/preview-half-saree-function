@@ -1,9 +1,9 @@
 import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {CalendarDays,AlarmClock,MapPin,ChevronDown} from 'lucide-react';
+import {CalendarDays,AlarmClock,MapPin,ChevronDown,Volume2,VolumeX} from 'lucide-react';
+import useInvitationMusic from './useInvitationMusic.js';
 import '@fontsource/akaya-telivigala/telugu-400.css';
 import '@fontsource-variable/cormorant-garamond';
-import '@fontsource/allura/latin-400.css';
 import {prepareInvitation,countdown,calendarEvents,calendarPath,googleCalendarUrl} from './event.js';
 import ScheduleWave from './ScheduleWave.jsx';
 import EditorialGallery from './EditorialGallery.jsx';
@@ -13,6 +13,7 @@ import EnvelopeIntro from './envelope/EnvelopeIntro.jsx';
 import {fitPanelPattern} from './panelPattern.js';
 import './style.css';
 import './countdown.css';
+import './english.css';
 
 const mobileHeroArt = '/art/ceremony-mobile-peach.webp';
 
@@ -190,11 +191,13 @@ function CalendarMenu({c, lang, events, timeZone}) {
       {events.map(item => <li key={item.uid}>
         <a href={googleCalendarUrl(item, timeZone)} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
           <span>{c.calendarGoogle}</span><small>{item.title}</small>
+          <span className="count-hinge" aria-hidden="true"><i/><i/></span>
         </a>
       </li>)}
       <li>
         <a href={calendarPath(lang)} type="text/calendar" onClick={() => setOpen(false)}>
           <span>{c.calendarFile}</span><small>{events.map(item => item.title).join(' · ')}</small>
+          <span className="count-hinge" aria-hidden="true"><i/><i/></span>
         </a>
       </li>
     </ul>
@@ -239,6 +242,8 @@ function App({event,copy,gallery}){
  // The sealed envelope opens first, unless the link points straight at a section (#ceremony and so on).
  // 'envelope' while it waits and opens, 'handover' while its card dissolves into the hero, then 'done'.
  const [intro,setIntro]=useState(()=>location.hash?'done':'envelope');
+ const music=useInvitationMusic();
+ const musicLabel=lang==='te'?(music.playing?'సంగీతం ఆపండి':'సంగీతం వినండి'):(music.playing?'Pause music':'Play music');
  const introHandover=useCallback(()=>{window.scrollTo({top:0,behavior:'instant'});setIntro('handover')},[]);
  const introDone=useCallback(()=>{
    setIntro('done');
@@ -350,7 +355,7 @@ function App({event,copy,gallery}){
  },[]);
  const map=event.mapsPin||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.mapsSearch);
  return <>
- {intro!=='done'&&<EnvelopeIntro c={c} copy={copy} lang={lang} onHandover={introHandover} onDone={introDone}/>}
+ {intro!=='done'&&<EnvelopeIntro c={c} copy={copy} lang={lang} onOpen={music.prepare} onReveal={music.play} onHandover={introHandover} onDone={introDone}/>}
  <main className={'invitation '+lang+(intro==='envelope'?' envelope-waiting':'')} inert={intro==='envelope'}>
    <meta name="description" content={event.description}/>
    <meta property="og:title" content={event.summary}/>
@@ -374,9 +379,12 @@ function App({event,copy,gallery}){
        )}
      </div>
      <div className="hero-light" aria-hidden="true"/><HeroBotanicals/><Petals/>
-     <div className="language" role="group" aria-label="Language">
+     <div className="language" role="group" aria-label={lang==='te'?'భాష మరియు సంగీతం':'Language and music'}>
        <button type="button" lang="te" aria-label="తెలుగు" aria-pressed={lang==='te'} onClick={()=>setLang('te')}>తె</button>
        <button type="button" lang="en" aria-label="English" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>EN</button>
+       <button type="button" className="music-toggle" aria-label={musicLabel} title={musicLabel} onClick={music.toggle}>
+         {music.playing?<Volume2 size={17} aria-hidden="true"/>:<VolumeX size={17} aria-hidden="true"/>}
+       </button>
      </div>
      <div className="hero-copy">
        <div className="hero-item mark"><Vinayaka/><p>{c.invocation}</p></div>

@@ -83,7 +83,7 @@ export function openingTimeline(parts, geo, hooks = {}, t = TIMING) {
   tl.call(() => hooks.handover?.(), null, t.handover.at)
     .to(cardLines, {opacity: 0, duration: t.handover.dur * .4, ease: 'power1.out'}, t.handover.at)
     .to(card, {x: () => -geo().W * .02, y: () => -geo().H * .02, scale: 1.04, duration: t.handover.dur, ease: t.handover.ease}, t.handover.at)
-    .to(stage, {opacity: 0, duration: t.handover.dur * .7, ease: 'power1.inOut'}, t.handover.at + t.handover.dur * .3);
+    .to(stage, {opacity: 0, duration: t.handover.dur * .7, ease: 'power1.inOut', onStart: hooks.reveal}, t.handover.at + t.handover.dur * .3);
   return tl;
 }
 
@@ -93,5 +93,5 @@ export function gentleTimeline(parts, hooks = {}) {
   const {stage} = parts;
   return gsap.timeline({paused: true})
     .call(() => hooks.handover?.(), null, 0)
-    .to(stage, {opacity: 0, duration: .55, ease: 'power1.inOut'}, 0);
+    .to(stage, {opacity: 0, duration: .55, ease: 'power1.inOut', onStart: hooks.reveal}, 0);
 }

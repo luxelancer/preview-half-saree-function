@@ -48,7 +48,7 @@ function load(src) {
   return image.decode();
 }
 
-export default function EnvelopeIntro({c, copy, lang, onHandover, onDone}) {
+export default function EnvelopeIntro({c, copy, lang, onOpen, onReveal, onHandover, onDone}) {
   const stage = useRef(null);
   const geo = useRef(null);
   const timeline = useRef(null);
@@ -124,10 +124,11 @@ export default function EnvelopeIntro({c, copy, lang, onHandover, onDone}) {
   const open = () => {
     if (busy.current || state !== 'ready') return;  // one opening only, however many taps arrive
     busy.current = true;
+    onOpen();
     setState('opening');
     idle.current?.kill();
     // From the hand-over on, the fading layer lets taps and scrolling through to the page.
-    const hooks = {handover: () => { stage.current.style.pointerEvents = 'none'; onHandover(); }};
+    const hooks = {reveal: onReveal, handover: () => { stage.current.style.pointerEvents = 'none'; onHandover(); }};
     try {
       const tl = reduceMotion()
         ? gentleTimeline({stage: stage.current}, hooks)
@@ -143,6 +144,7 @@ export default function EnvelopeIntro({c, copy, lang, onHandover, onDone}) {
     } catch (error) {
       console.error(error);
       onHandover();
+      onReveal();
       onDone();
     }
   };

@@ -196,6 +196,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .language{gap:2px;padding:2px}
 .language button{min-width:32px;min-height:30px;padding:0 4px;display:grid;place-items:center;font-size:11px;line-height:1;font-weight:700;letter-spacing:.055em}
 .language button[lang=te]{font-size:17px;letter-spacing:0;padding-top:2px}
+.language .music-toggle{margin-left:4px;background:#fff0cf;box-shadow:inset 0 0 0 1px #ba803e80;color:#6e1727}
+.language .music-toggle:focus-visible{outline:2px solid #6e1727;outline-offset:2px}
 /* A quiet brass reflection, not a flashing highlight on the image. */
 .hero .vinayaka{position:relative;display:block;isolation:isolate;width:clamp(64px,6.55vw,96px);aspect-ratio:1;line-height:0}
 .vinayaka::before{content:"";position:absolute;z-index:-1;inset:-24%;border-radius:50%;background:radial-gradient(ellipse at 50% 47%,#fff0bba8 0%,#efb85344 36%,#edab4321 51%,transparent 71%);opacity:.46;animation:vinayaka-aura 6.8s ease-in-out .4s infinite}
@@ -209,7 +211,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .hero .ribbon.hero-item{display:inline-grid;isolation:isolate;aspect-ratio:6.12;container-type:inline-size;color:#fff0c8;text-shadow:0 1px 2px #54100288}
 .ribbon-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:fill;pointer-events:none}
 .hero .ribbon span{max-width:79%;font-size:clamp(16px,7.35cqi,47px);line-height:.95;padding-top:.04em;white-space:nowrap}
-.en .hero .ribbon span{font-size:clamp(17px,7.1cqi,46px)}
 /* Keep the invitation copy within the clear part of the artwork. */
 .hero-copy .mark p{font-size:clamp(14px,1.25vw,18px)}
 .hero-copy .lede{font-size:clamp(18px,2vw,29px);line-height:1.2;margin-bottom:3px}
@@ -217,7 +218,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .hero-copy .name-flower{width:clamp(57px,6.1vw,96px)}
 .hero .hero-copy .ribbon.hero-item{width:min(78%,clamp(285px,31.1vw,456px))}
 .hero .hero-copy .ribbon span{font-size:clamp(15px,6.65cqi,41px)}
-.en .hero .hero-copy .ribbon span{font-size:clamp(16px,6.6cqi,41px)}
 .hero-copy .inviting{font-size:clamp(17px,1.9vw,25px);line-height:1.3;max-width:87%;margin:clamp(15px,1.75vw,26px) auto 12px}
 
 @media(max-width:670px){
@@ -392,6 +392,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   position:absolute;
   z-index:-1;
   inset:0;
+  /* Keep the moving water and its crest inside their own panel as they scroll out. */
+  overflow:hidden;
   pointer-events:none;
 }
 .detail-paper,.detail-glow,.detail-shine{
@@ -779,9 +781,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 /* Fit the full name between the flowers at every hero width. */
 .hero-copy .name-line{container-type:inline-size;gap:1.5%;--flower-inset:2.5%;margin-bottom:0}
 .hero-copy .name-line .name-flower{width:10%}
-.en .hero-copy h1{font-size:11.8cqi;white-space:nowrap}
 .te .hero-copy h1{font-size:16cqi;white-space:nowrap;padding-block:.17em}
-.en .hero-copy .inviting{max-width:100%;font-size:min(4.25cqi,22px);text-wrap:balance}
 .en .hero-copy{container-type:inline-size}
 .family h2{text-wrap:balance}
 

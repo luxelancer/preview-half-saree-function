@@ -9,6 +9,8 @@ This is a bilingual Telugu and English static Pattu Voni invitation. Guests can 
 | Location | Role |
 | --- | --- |
 | `index.html`, `src/main.jsx` | HTML shell and React 19 entry point. Fetches `/data.json`, prepares copy, and renders the invitation. |
+| `src/english.css` | English typography tokens and local Fontsource WOFF2 faces for Marcellus, Tangerine and Lora. Licenses live in `public/font-licenses`. Keep Telugu styles separate. |
+| `src/useInvitationMusic.js`, `public/invitation-music.mp3` | The opening tap prepares Web Audio. The envelope stage fade starts the song once. Direct section links require manual play from the hero control. |
 | `public/data.json`, `src/event.js` | Content for both languages, event data, and gallery metadata. Formats schedules via `Intl` (Telugu day parts come from a local table), supplies countdown values, and builds the calendar entries, `.ics` text and Google Calendar links. |
 | `src/ScheduleWave.jsx`, `src/style.css`, `src/countdown.css`, `tools/bake_lotus_border.py` | The gold lotus border between the event sections (`public/art/lotus-border.webp`, a seamless tile cut by the tool) with the floral pearl ornament (`public/art/floral-pearls-*.webp`) and the temple bells, bell motion, responsive layout, and countdown styles. |
 | `src/ScheduleArt.jsx` | The marigold petals that drift across the Haldi panel. |
