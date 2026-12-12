@@ -24,6 +24,8 @@ function formatSchedule(timestamp, timeZone, lang, {morning, time}) {
   return {
     day: format({weekday: 'long'}).format(start),
     date: format({day: 'numeric', month: 'long', year: 'numeric'}).format(start),
+    dayNumber: format({day: 'numeric'}).format(start),
+    monthYear: format({month: 'long', year: 'numeric'}).format(start),
     morning,
     time: time.replace('{time}', clock)
   };

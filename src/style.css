@@ -311,8 +311,18 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --panel-ornament:#edc183;
   --schedule-start-clearance:calc(var(--schedule-wave-height) / 2 + 4px);
   --schedule-end-clearance:calc(var(--schedule-wave-height) / 2);
+  --title-size:clamp(25px,min(5.5vw,7.1svh),72px);
+  --info-size:clamp(17px,min(2.66vw,3.65svh),37px);
+  --panel-screen:var(--schedule-screen);
+  --portrait-share:.42;
+  --arch-line:#d9a24c;
+  --arch-line-light:#ffe7a8;
+  --arch-glow:#ffb862;
+  --arch-glow-strength:.5;
+  --date-gild:linear-gradient(180deg,#fff5d6 12%,#f1c56c 88%);
+  --rise-x:-34px;
+  /* No isolation here: each portrait must layer above the ribbon wave it stands on. */
   position:relative;
-  isolation:isolate;
   margin-inline:calc(-1 * var(--details-gutter));
 }
 .details .detail-card-ceremony{
@@ -337,6 +347,12 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   background:var(--schedule-edge,none),#f4e1c8;
 }
 .details .detail-card-haldi {
+  --arch-line:#6a2f06;
+  --arch-line-light:#fff8de;
+  --arch-glow:#fff6d6;
+  --arch-glow-strength:.75;
+  --date-gild:linear-gradient(180deg,#5d2b07 10%,#2c1303 90%);
+  --rise-x:34px;
   --carving-strength:.82;
   --glow-color:#fff3cf59;
   --glint-color:#fff6dccc;
@@ -416,71 +432,124 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   background:url('/art/coconut-fronds.webp') left top / contain no-repeat;
   pointer-events:none;
 }
+/* Panel sizing: the portrait takes the room left under the heading (down to the ribbon) or what its column
+   allows, whichever is smaller, and both panels use the same rule, so the two portraits always match in height.
+   The panel then wraps its content, so there is no empty band between the heading and the details. */
 .details .detail-inner{
   --schedule-inset:clamp(16px,3.5svh,38px);
+  --pad-start:max(var(--schedule-inset),var(--schedule-start-clearance));
+  --pad-end:max(calc(var(--schedule-inset) * var(--schedule-end-inset-scale,1)),var(--schedule-end-clearance));
+  --content-gap:clamp(8px,2.3svh,25px);
+  --heading-space:calc(var(--title-size) * 1.08 + 5px + clamp(30px,5svh,52px) + var(--content-gap));
+  --stand-drop:calc(var(--schedule-wave-height) * .5);
+  --portrait-room:calc(var(--panel-screen) - var(--pad-start) - var(--pad-end) - var(--heading-space) + var(--stand-drop));
   position:relative;
+  container-type:inline-size;
   display:flex;
   flex-direction:column;
-  justify-content:center;
   align-items:center;
-  min-height:var(--schedule-screen);
   padding-inline:clamp(36px,13vw,170px);
-  padding-block:
-    max(var(--schedule-inset),var(--schedule-start-clearance))
-    max(calc(var(--schedule-inset) * var(--schedule-end-inset-scale,1)),var(--schedule-end-clearance));
+  padding-block:var(--pad-start) var(--pad-end);
 }
 .details .section-name{gap:clamp(10px,1.7vw,25px);margin:0 0 5px}
 .details .schedule-heading{margin-bottom:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
 .details > .countdown{margin-top:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
 .schedule-heading h2{font-size:clamp(28px,4.1vw,57px);text-wrap:balance}
-.details .section-name h3{margin:0;font-size:clamp(25px,min(5.5vw,7.1svh),72px);font-weight:650;line-height:1.08;color:var(--panel-ink);text-wrap:balance}
+.details .section-name h3{margin:0;font-size:var(--title-size);font-weight:650;line-height:1.08;color:var(--panel-ink);text-wrap:balance}
 .te .details .section-name h3{font-weight:400}
 .details .section-name .detail-bloom{width:clamp(25px,3.6vw,44px);height:auto}
 .detail-inner > .heading-lotus{font-size:clamp(11px,2svh,19px)}
 .schedule-content{
+  --content-gap-x:clamp(16px,3vw,48px);
+  --content-w:min(100cqi,1080px);
+  --portrait-col:calc((var(--content-w) - var(--content-gap-x)) * var(--portrait-share));
+  --portrait-h:max(200px,min(var(--portrait-room),calc(var(--portrait-col) / .5326),780px));
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,.75fr);
+  grid-template-columns:minmax(0,1fr) var(--portrait-col);
   align-items:center;
-  flex:1 0 auto;
-  gap:clamp(16px,3vw,48px);
-  width:min(100%,1080px);
-  margin-top:clamp(8px,2.3svh,25px);
+  column-gap:var(--content-gap-x);
+  width:var(--content-w);
+  margin-top:var(--content-gap);
 }
-.detail-card-ceremony .schedule-content{grid-template-columns:minmax(0,.75fr) minmax(0,1fr)}
+.detail-card-ceremony .schedule-content{grid-template-columns:var(--portrait-col) minmax(0,1fr)}
+/* The portrait box is exactly --portrait-h tall and reaches down past the panel's padding, so her feet rest
+   on the ribbon. Its contents, back to front: temple arch, lamp, figure, urli. */
 .schedule-portrait{
   position:relative;
+  z-index:3;
   grid-area:1 / 2;
-  align-self:stretch;
-  min-height:clamp(160px,48svh,560px);
-  container-type:size;
+  align-self:end;
+  height:var(--portrait-h);
+  margin-bottom:calc(-1 * var(--stand-drop));
+  pointer-events:none;
 }
-.schedule-portrait img{
+.detail-card-ceremony .schedule-portrait{grid-column:1}
+.detail-card-ceremony .info-grid{grid-area:1 / 2}
+.schedule-figure{
   position:absolute;
-  inset:auto 0 0;
-  width:100%;
+  z-index:2;
+  bottom:0;
+  left:50%;
+  width:auto;
+  max-width:none;
   height:100%;
-  object-fit:contain;
-  object-position:center bottom;
-  mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);
+  translate:-50% 0;
 }
 .schedule-portrait::before{
   content:'';
   position:absolute;
-  inset:auto 50% 0 auto;
-  width:min(86%,46cqb);
-  height:clamp(9px,2.4cqb,23px);
-  translate:50% 28%;
-  background:radial-gradient(ellipse closest-side,#36100862,transparent);
+  z-index:1;
+  bottom:0;
+  left:50%;
+  width:var(--shadow-w,calc(var(--portrait-h) * .46));
+  height:clamp(9px,calc(var(--portrait-h) * .035),24px);
+  translate:-50% 45%;
+  background:radial-gradient(ellipse closest-side,#2a0c05a6,transparent);
 }
-.detail-card-ceremony .schedule-portrait{grid-column:1}
-.detail-card-ceremony .info-grid{grid-area:1 / 2}
+.detail-card-haldi .schedule-portrait{--shadow-w:calc(var(--portrait-h) * .27)}
+.temple-arch{
+  position:absolute;
+  z-index:0;
+  bottom:0;
+  left:50%;
+  width:auto;
+  height:97%;
+  aspect-ratio:132 / 214;
+  translate:-50% 0;
+  overflow:visible;
+}
+.temple-arch-glow{fill-opacity:var(--arch-glow-strength)}
+.schedule-prop{position:absolute;bottom:0;height:auto}
+.prop-urli{z-index:3;left:calc(50% + var(--portrait-h) * .05);width:calc(var(--portrait-h) * .25);translate:0 6%}
+.prop-lamp{z-index:1;right:calc(50% + var(--portrait-h) * .17);width:calc(var(--portrait-h) * .14)}
+.marigold-petals i{
+  width:10px;
+  height:9px;
+  border-radius:55% 45% 50% 50% / 60% 60% 40% 40%;
+  background:radial-gradient(circle at 40% 35%,#ffd75c,#f39a17 58%,#d5650a);
+}
 @media(prefers-reduced-motion:no-preference){
- .detail-card.armed .schedule-portrait{opacity:0;transform:translateY(12px) scale(.985);transform-origin:center bottom}
- .detail-card.armed.seen .schedule-portrait{animation:schedule-portrait-reveal 1.1s cubic-bezier(.22,1,.36,1) .13s both}
+ .detail-card.armed .schedule-figure{opacity:0;transform:translate(var(--rise-x),26px)}
+ .detail-card.armed.seen .schedule-figure{animation:schedule-figure-rise 1.35s cubic-bezier(.22,1,.36,1) .2s both}
+ .detail-card.armed .temple-arch-line{stroke-dasharray:1 1;stroke-dashoffset:1}
+ .detail-card.armed.seen .temple-arch-line{animation:temple-arch-draw 1.9s cubic-bezier(.65,0,.35,1) .05s both}
+ .detail-card.armed :is(.temple-arch-glow,.temple-arch-finial,.schedule-prop){opacity:0}
+ .detail-card.armed.seen :is(.temple-arch-glow,.temple-arch-finial){animation:schedule-fade-in 1.3s ease .95s both}
+ .detail-card.armed.seen .schedule-prop{animation:schedule-prop-in .9s cubic-bezier(.22,1,.36,1) 1.1s both}
+ .detail-card.armed .info{opacity:0;translate:0 14px}
+ .detail-card.armed.seen .info{animation:schedule-info-in .85s cubic-bezier(.22,1,.36,1) var(--info-delay,.35s) both}
+ .info-grid > .info:nth-child(3){--info-delay:.5s}
+ .info-grid > .info:nth-child(5){--info-delay:.65s}
+ .lamp-flame{transform-box:fill-box;transform-origin:50% 100%;animation:lamp-flicker 2.4s ease-in-out infinite alternate}
+ .lamp-halo{transform-box:fill-box;transform-origin:center;animation:lamp-halo 3.1s ease-in-out infinite alternate}
 }
-@keyframes schedule-portrait-reveal{
- to{opacity:1;transform:none}
-}
+@keyframes schedule-figure-rise{to{opacity:1;transform:none}}
+@keyframes temple-arch-draw{to{stroke-dashoffset:0}}
+@keyframes schedule-fade-in{to{opacity:1}}
+@keyframes schedule-prop-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes schedule-info-in{to{opacity:1;translate:none}}
+@keyframes lamp-flicker{0%{transform:scale(1,1) skewX(0)}45%{transform:scale(.94,1.05) skewX(-2deg)}100%{transform:scale(1.03,.97) skewX(1.5deg)}}
+@keyframes lamp-halo{from{opacity:.75;transform:scale(.94)}to{opacity:1;transform:scale(1.05)}}
 .details .info-grid{
   display:grid;
   grid-template-columns:minmax(0,1fr);
@@ -535,7 +604,28 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .details .info > svg{width:clamp(25px,3vw,42px);height:auto;margin:0 auto;color:var(--panel-accent);stroke-width:1.75}
 .details .info:has(.schedule-map-link){align-items:start}
 .details .info:has(.schedule-map-link) > svg{margin-top:4px}
-.details .info-label,.details .info strong{font-size:clamp(17px,min(2.66vw,3.65svh),37px);color:var(--panel-ink);line-height:1.1}
+.details .info-label,.details .info strong{font-size:var(--info-size);color:var(--panel-ink);line-height:1.1}
+.details .info-date{display:block;padding-block:clamp(2px,.8svh,10px) clamp(8px,1.6svh,16px)}
+.date-leaf{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:clamp(10px,1.4vw,18px)}
+.date-day{
+  font:600 calc(var(--info-size) * 2.85)/.86 var(--serif);
+  font-variant-numeric:lining-nums;
+  letter-spacing:-.02em;
+  padding:0 .04em .04em 0;
+  color:var(--panel-ink);
+  background:var(--date-gild);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 1px 0 #00000026);
+}
+.date-rest{
+  display:grid;
+  gap:2px;
+  padding-left:clamp(10px,1.4vw,18px);
+  border-left:1px solid color-mix(in srgb,var(--panel-ornament) 65%,transparent);
+}
+.details .date-rest strong{margin-top:0}
 .details .info-label{margin-bottom:2px;color:var(--panel-accent)}
 .details .info .schedule-venue-name{line-height:1.35}
 .schedule-address {
@@ -597,26 +687,20 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .details .detail-inner{padding-inline:clamp(12px,3.8vw,25px)}
  .details .detail-card-haldi{--carving-position:right center}
  .details .detail-card-ceremony{--carving-position:left center}
- .schedule-content{
-  grid-template-columns:minmax(0,1fr) minmax(0,40%);
-  gap:clamp(6px,1.6vw,12px);
-  width:min(100%,560px);
+ .details .detail-card{
+  --title-size:clamp(23px,min(7vw,6.4svh),43px);
+  --info-size:clamp(19px,min(5.3vw,4.2svh),25px);
+  --portrait-share:.47;
  }
- .detail-card-ceremony .schedule-content{grid-template-columns:minmax(0,40%) minmax(0,1fr)}
- .schedule-portrait{align-self:center;min-height:0;container-type:normal}
- .schedule-portrait img{position:relative;display:block;height:auto;max-height:min(55svh,520px)}
- .schedule-portrait::before{width:58%;height:12px}
- .detail-card-ceremony .schedule-portrait::before{width:82%}
+ .schedule-content{--content-gap-x:clamp(6px,1.6vw,12px);--content-w:min(100cqi,560px)}
  .details .info{grid-template-columns:24px minmax(0,1fr);gap:7px}
  .details .info > svg{width:22px}
- .schedule-map-link{gap:.35em;padding-inline:10px}
- .details .section-name h3{font-size:clamp(23px,min(7vw,6.4svh),43px)}
+ .schedule-map-link{gap:.35em;padding-inline:10px;font-size:14px}
  .details .section-name .detail-bloom{width:clamp(15px,5vw,25px)}
  .details .info-label{font-size:clamp(15px,3.3svh,17px)}
- .details .info strong{font-size:clamp(19px,min(5.3vw,4.2svh),25px)}
 }
 @media(max-width:359px){
- .detail-card-ceremony .schedule-content{grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+ .details .detail-card{--portrait-share:.45}
  .details .info{grid-template-columns:20px minmax(0,1fr);gap:6px}
  .details .info > svg{width:19px}
 }
@@ -624,6 +708,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .details{--schedule-wave-height:clamp(100px,min(19vw,24svh),170px)}
  .schedule-ribbon-wide{display:none}
  .schedule-ribbon-tablet{display:inline}
+ .details .detail-card{--portrait-share:.45}
  .schedule-wave-crest{width:min(23%,125px)}
  .event-bell-long{
   --bell-anchor:37.3%;
@@ -641,7 +726,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .details .detail-inner{
   --schedule-inset:clamp(54px,11svh,108px);
   --schedule-end-inset-scale:.75;
-  min-height:min(var(--schedule-screen),760px);
+  --panel-screen:min(var(--schedule-screen),760px);
  }
  .schedule-content{
   margin-top:clamp(9px,1.8svh,18px);
@@ -661,7 +746,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 @media(max-height:520px) and (orientation:landscape){
  .details{--schedule-wave-height:clamp(80px,22svh,110px)}
  .details .detail-inner{--schedule-inset:12px}
- .schedule-portrait img{max-height:min(62svh,320px)}
  .details .info{padding-block:6px}
  .details .info > div{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.6em}
  .schedule-address{flex-basis:100%;margin-top:2px}

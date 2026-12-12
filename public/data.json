@@ -119,7 +119,7 @@
         "venue": "At home",
         "time": "{time}"
       },
-      "morning": "Time",
+      "morning": "",
       "time": "{time} onwards",
       "zone": "Indian Standard Time",
       "venueLabel": "Venue",

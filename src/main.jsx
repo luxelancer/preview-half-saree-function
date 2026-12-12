@@ -8,6 +8,7 @@ import {prepareInvitation,countdown,calendarEvents,calendarPath,googleCalendarUr
 import ScheduleWave from './ScheduleWave.jsx';
 import EditorialGallery from './EditorialGallery.jsx';
 import SilkAmoeba from './SilkAmoeba.jsx';
+import {TempleArch, MarigoldUrli, BrassLamp, MarigoldPetals} from './ScheduleArt.jsx';
 import './style.css';
 import './countdown.css';
 
@@ -70,6 +71,8 @@ function EventBells() {
   </div>;
 }
 
+// Each event panel: heading, a large date with time and venue, and the portrait standing on the ribbon
+// inside a temple arch, with a marigold urli (Haldi) or a brass lamp (ceremony) at her feet.
 function ScheduleCard({variant, title, start, schedule, zone, venueLabel, directions}) {
   const headingId = useId();
   const portraitWidth = variant === 'haldi' ? 552 : 818;
@@ -78,20 +81,26 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
     <span className="detail-paper" aria-hidden="true"/>
     <span className="detail-glow" aria-hidden="true"/>
     <span className="detail-shine" aria-hidden="true"/>
+    {variant === 'haldi' && <MarigoldPetals/>}
     {variant === 'ceremony' && <span className="schedule-fronds" aria-hidden="true"/>}
     <div className="detail-inner">
       <div className="section-name"><DetailBloom/><h3 id={headingId}>{title}</h3><DetailBloom right/></div>
       <LotusDivider/>
       <div className="schedule-content">
         <div className="info-grid">
-          <div className="info">
-            <CalendarDays aria-hidden="true"/>
-            <div><div className="info-label">{schedule.day}</div><strong><time dateTime={start.slice(0,10)}>{schedule.date}</time></strong></div>
+          <div className="info info-date">
+            <time className="date-leaf" dateTime={start.slice(0,10)}>
+              <span className="date-day">{schedule.dayNumber}</span>{' '}
+              <span className="date-rest"><span className="info-label">{schedule.day}</span>{' '}<strong>{schedule.monthYear}</strong></span>
+            </time>
           </div>
           <ScheduleDivider/>
           <div className="info">
             <AlarmClock aria-hidden="true"/>
-            <div><div className="info-label">{schedule.morning}</div><strong><time dateTime={start} title={zone}>{schedule.time}</time></strong></div>
+            <div>
+              {schedule.morning && <div className="info-label">{schedule.morning}</div>}
+              <strong><time dateTime={start} title={zone}>{schedule.time}</time></strong>
+            </div>
           </div>
           {venueLabel && <>
             <ScheduleDivider/>
@@ -109,8 +118,11 @@ function ScheduleCard({variant, title, start, schedule, zone, venueLabel, direct
           </>}
         </div>
         <div className="schedule-portrait" aria-hidden="true">
-          <img src={`/art/schedule-${variant}-portrait.webp`} width={portraitWidth} height={portraitHeight}
+          <TempleArch/>
+          {variant === 'ceremony' && <BrassLamp/>}
+          <img className="schedule-figure" src={`/art/schedule-${variant}-portrait.webp`} width={portraitWidth} height={portraitHeight}
             alt="" loading="lazy" decoding="async"/>
+          {variant === 'haldi' && <MarigoldUrli/>}
         </div>
       </div>
     </div>
