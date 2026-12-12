@@ -12,7 +12,7 @@ ART = 'public/art/'
 SOURCE = 'source-art/'
 
 def overlay(base_hex, strength, out):
-    grain = np.asarray(Image.open(ART + 'plaster-grain.webp').convert('RGB')).astype(np.float64) / 255
+    grain = np.asarray(Image.open(SOURCE + 'plaster-grain.webp').convert('RGB')).astype(np.float64) / 255
     base = np.array([int(base_hex[i:i + 2], 16) for i in (1, 3, 5)], dtype=np.float64) / 255
     b = np.broadcast_to(base, grain.shape)
     blended = np.where(b <= .5, 2 * b * grain, 1 - 2 * (1 - b) * (1 - grain))   # CSS overlay(backdrop=b, source=grain)

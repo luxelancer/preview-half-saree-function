@@ -432,7 +432,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
    peacock-and-lotus pattern (panel-pattern-<shape>.webp), which carries light and shade through any colour, so the
    panel keeps the envelope tint. While the panel scrolls past a soft light drifts across it and a band of light
    glints along the raised carving (panel-glint-<shape>.webp). panelPattern.js picks the shape closest to the panel's,
-   sets data-pattern, --pattern-size and --pattern-at, and moves the details onto the pattern's empty centre
+   sets --pattern, --glint, --pattern-size and --pattern-at, and moves the details onto the pattern's empty centre
    (--content-shift). */
 .detail-surface{
   position:absolute;
@@ -455,6 +455,9 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 /* Liquid colour. The paper always carries the finished colour. .detail-flood is a deeper shade of the same colour
    (the darker envelope pocket tones) covering the panel below a water
    line; script slides it down with translate3d so the line chases the bottom of the screen (see App in main.jsx).
+   It lies over the carving as a see-through tint, never under it: the carving is blended onto the colour below it
+   (mix-blend-mode), and phone graphics chips blend it wrongly (grey, or not at all) across a layer that moves on its
+   own, so the carving only ever blends with the still paper.
    Its crest is a seamless wave (four tiles across a strip twice the panel's width) that ripples sideways by itself
    and is swelled from script with the `scale` property. Everything that moves is a composited transform, so the
    panels are never restyled or repainted while scrolling. Without script, or with reduced motion, there is no flood. */
@@ -462,8 +465,10 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --water:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 100' preserveAspectRatio='none'%3E%3Cpath d='M0 61.6 L6 65.6 L12 68.4 L18 69.8 L24 69.7 L30 68.4 L36 66.2 L42 63.6 L48 61.1 L54 59.2 L60 58.2 L66 58.3 L72 59.3 L78 61.3 L84 63.7 L90 66.3 L96 68.8 L102 70.8 L108 72.3 L114 73.1 L120 73.5 L126 73.6 L132 73.5 L138 73.4 L144 73.4 L150 73.4 L156 73.3 L162 72.8 L168 71.7 L174 69.7 L180 66.7 L186 62.8 L192 58.0 L198 52.7 L204 47.3 L210 42.4 L216 38.4 L222 35.6 L228 34.2 L234 34.3 L240 35.6 L246 37.8 L252 40.4 L258 42.9 L264 44.8 L270 45.8 L276 45.7 L282 44.7 L288 42.7 L294 40.3 L300 37.7 L306 35.2 L312 33.2 L318 31.7 L324 30.9 L330 30.5 L336 30.4 L342 30.5 L348 30.6 L354 30.6 L360 30.6 L366 30.7 L372 31.2 L378 32.3 L384 34.3 L390 37.3 L396 41.2 L402 46.0 L408 51.3 L414 56.7 L420 61.6 V100 H0 Z'/%3E%3C/svg%3E");
   display:none;
   position:absolute;
+  z-index:1;
   inset:0;
   background:linear-gradient(var(--flood-edge),var(--flood-deep) 70%);
+  opacity:.62;
   pointer-events:none;
 }
 .schedule-sequence.is-flowing .detail-flood{display:block}
@@ -482,13 +487,9 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 @keyframes flood-ripple{to{translate:-50% 0}}
 .details .detail-card-ceremony{--flood-edge:#510d26;--flood-deep:#320719}
-/* No picture until panelPattern.js has picked the shape for the panel, so only that one downloads. */
+/* No picture until panelPattern.js has picked the shape for the panel and set --pattern and --glint, so only that one
+   downloads. */
 .details .detail-card{--pattern:none;--glint:linear-gradient(transparent,transparent)}
-.details .detail-card[data-pattern=wide]{--pattern:url('/art/panel-pattern-wide.webp');--glint:url('/art/panel-glint-wide.webp')}
-.details .detail-card[data-pattern="16x9"]{--pattern:url('/art/panel-pattern-16x9.webp');--glint:url('/art/panel-glint-16x9.webp')}
-.details .detail-card[data-pattern="4x3"]{--pattern:url('/art/panel-pattern-4x3.webp');--glint:url('/art/panel-glint-4x3.webp')}
-.details .detail-card[data-pattern="3x4"]{--pattern:url('/art/panel-pattern-3x4.webp');--glint:url('/art/panel-glint-3x4.webp')}
-.details .detail-card[data-pattern="9x16"]{--pattern:url('/art/panel-pattern-9x16.webp');--glint:url('/art/panel-glint-9x16.webp')}
 .detail-relief,.detail-shine{
   position:absolute;
   /* Only the shared arch clips the carving and its aligned highlights. */
@@ -500,7 +501,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   opacity:var(--carving-strength,.9);
   pointer-events:none;
 }
-.detail-glow,.detail-shine{overflow:hidden}
+.detail-glow,.detail-shine{z-index:2;overflow:hidden}
 .detail-glow i,.detail-shine i{
   position:absolute;
   inset-block:-12%;
@@ -548,8 +549,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .details > .countdown{margin-top:clamp(36px,5vw,80px)}
 .schedule-heading h2{font-size:clamp(34px,4.8vw,66px);text-wrap:balance}
 .details .section-name h3{margin:0;font-size:var(--title-size);font-weight:650;line-height:1.08;color:var(--panel-ink);text-wrap:balance}
-/* The event's name stands out as the panel's own heading, gilded like its date: gold on the ceremony's red, deep
-   brown on the Haldi gold, each line with the gradient (1lh); the ceremony's is set off by a soft dark shadow. */
+/* The event's name stands out as the panel's own heading, gilded in gold like its date, each line with the gradient
+   (1lh), and set off by a soft dark shadow. */
 @supports (background-clip:text) or (-webkit-background-clip:text){
  .details .detail-card .section-name h3{
   background-image:var(--heading-gild);
@@ -634,7 +635,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   -webkit-text-stroke:var(--text-firm,0) currentColor;
   paint-order:stroke fill;
 }
-/* Light-on-red text and icons on the ceremony panel keep a soft dark shadow; the Haldi panel's ink sits plainly on its gold. */
+/* Light-on-red text and icons on the ceremony panel keep a soft dark shadow. */
 .details .detail-card-ceremony .info > svg{filter:drop-shadow(0 0 6px #4a040ccc)}
 .details .info-date{padding-block:clamp(4px,1svh,12px) clamp(11px,2.1svh,21px)}
 .date-leaf{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4svh,14px)}
@@ -674,7 +675,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   justify-content:center;
   gap:.45em;
   min-height:44px;
-  max-width:100%;
   margin-top:clamp(5px,1.25svh,12px);
   padding:4px clamp(12px,1.2vw,20px);
   border:2px solid var(--panel-accent);
