@@ -1,12 +1,12 @@
 # Handoff
 
 - Updated 2026-12-12 IST (UTC+05:30)
-- Branch `main`, based on `4516694` (Codex's akshinthalu commit). This snapshot covers the two commits that follow it: the audit and handoff commit, then the envelope sizing commit.
+- Branch `main`, based on `4516694` (Codex's akshinthalu commit). This snapshot covers the three commits that follow it: the audit and handoff commit, the envelope sizing commit, then the panel carving and bells commit.
 - Status: completed. Ready for client handoff once the owner applies the two manual steps under "Before going live".
 
 ## Objective
 
-Audit Codex's six commits, then make the invitation fast and smooth on every device and network, remove unused files and code, and make it ready for a secure client handoff. Then refine the envelope: a smaller seal and tassel on large screens, the lotus above the seal and the tassel's tip visible everywhere, a phone flap that opens to the centre, and a card that never rises past the top of the screen.
+Audit Codex's six commits, then make the invitation fast and smooth on every device and network, remove unused files and code, and make it ready for a secure client handoff. Then refine the envelope: a smaller seal and tassel on large screens, the lotus above the seal and the tassel's tip visible everywhere, a phone flap that opens to the centre, and a card that never rises past the top of the screen. Then show the panels' carving whole, hang the bells visibly from the border, and use the new Maps pin.
 
 ## What changed
 
@@ -31,6 +31,12 @@ Audit Codex's six commits, then make the invitation fast and smooth on every dev
   - The phone shapes P1 and P2 have rebuilt flap, inner flap and pocket layers, so the open flap's tip reaches 48% of the height. The gold ornaments keep their original size; the other shapes are unchanged.
   - The card starts lower in the pocket and rises less, so its top stops 4% below the top of the screen.
   - Checked on eight screens (360 × 640 to 1920 × 1080, portrait and landscape): the lotus is visible above the seal, the tassel ends clear, and the card's top never goes above the screen during the opening.
+
+- **Panel carving and bells** (third commit).
+  - The carving's fade (under the border and behind the bells) is gone. The carving sits whole, at full strength, between the tips of the border's lotus drops and the next border's top rod; only its top edge is feathered over a fifth of the border's height, so no line shows between the drops. `panelPattern.js` fits the picture to that space and crops any excess from the bottom, so the birds and flowers along its top always show.
+  - Fixed a gap from the audit commit: the `16x9` pattern had no CSS rule, so a panel that picked it (the Haldi panel on wide screens) showed no carving.
+  - The bells are drawn over the border, their top ring hooked over the lower rod, so the whole chain shows.
+  - The Maps pin is `https://maps.app.goo.gl/VLTKPj7hrRzLFNMk7`.
 
 ## Verification (commands run)
 

@@ -1,7 +1,7 @@
 // The carved peacock-and-lotus pattern on the Haldi and ceremony panels. It comes in five shapes (public/art/panel-
 // pattern-<shape>.webp and panel-glint-<shape>.webp, baked by tools/bake_panel_pattern.py, which also measures each
-// picture's empty centre into panelPatternShapes.js). Each panel uses the shape closest to its own, laid over the panel
-// between the ribbons, and its details are placed inside the picture's empty centre:
+// picture's empty centre into panelPatternShapes.js). Each panel uses the shape closest to the carving's space (the
+// panel between its borders, see .detail-relief), and its details are placed inside the picture's empty centre:
 //
 // 1. Every block of details (the heading, the lotus, the date, the time, the venue, the dividers and the map link) is
 //    measured by its ink: the text and icons themselves, not their full-width boxes.
@@ -12,7 +12,8 @@
 import {PATTERNS} from './panelPatternShapes.js';
 
 // How far a picture may be stretched to fit a panel whose shape falls between two pictures. Past this the picture is
-// cropped instead (evenly from both sides), so the birds and flowers never look squashed.
+// cropped instead: evenly from both sides, or from the bottom only, so the birds and flowers along its top edge always
+// show whole below the border and never look squashed.
 const MAX_STRETCH = 1.08;
 const MAX_GROWTH = .35;    // the panel grows by at most 35% of its natural height
 const BRUSH = .015;        // text may brush the carving's edge by up to 1.5% of the panel's width on each side
@@ -79,7 +80,7 @@ function overflow(blocks, spans, x, y, w, h, shift, brush = 0) {
 
 // Lay the pattern over one panel and place its details. Returns a cleanup function.
 export function fitPanelPattern(card) {
-  const surface = card.querySelector('.detail-surface');
+  const relief = card.querySelector('.detail-relief');
   const inner = card.querySelector('.detail-inner');
   const parts = () => [inner.querySelector('.section-name'), inner.querySelector('.heading-lotus'),
     ...inner.querySelectorAll('.info-grid > *, .schedule-map-link')].filter(Boolean);
@@ -90,7 +91,9 @@ export function fitPanelPattern(card) {
     const width = cardBox.width;
     const natural = cardBox.height - room;
     if (!width || natural <= 0) return;
-    const above = cardBox.top - surface.getBoundingClientRect().top;   // the surface reaches half a ribbon above
+    // The carving's space: below the border at the top of the panel and above the one at its bottom.
+    const art = relief.getBoundingClientRect();
+    const artTop = art.top - cardBox.top, artBottom = cardBox.bottom - art.bottom;
 
     // The details where they are laid out, without the current shift, in the card's coordinates.
     const blocks = parts().map(ink).filter(Boolean).map(r => ({
@@ -105,9 +108,11 @@ export function fitPanelPattern(card) {
     let best = null;
     for (let extra = 0; extra <= natural * MAX_GROWTH; extra += ROOM_STEP) {
       const height = natural + extra;
-      const pattern = pickPattern(width / height);
-      const [w, h] = coverSize(pattern.aspect, width, height);
-      const x = (width - w) / 2, y = (height - h) / 2;
+      const space = height - artTop - artBottom;
+      if (space <= 0) return;
+      const pattern = pickPattern(width / space);
+      const [w, h] = coverSize(pattern.aspect, width, space);
+      const x = (width - w) / 2, y = artTop;   // in the card's coordinates
       const low = clearTop - top, high = height - clearBottom - bottom;   // shifts that keep clear of the ribbons
       const middle = y + pattern.middle * h - (top + bottom) / 2;          // the shift that centres the details
       const shifts = low <= high ? [] : [(low + high) / 2];
@@ -124,7 +129,7 @@ export function fitPanelPattern(card) {
     card.dataset.pattern = best.pattern.shape;
     card.dataset.patternMiss = Math.round(best.miss);   // px outside the empty centre: 0 when the details fit
     card.style.setProperty('--pattern-size', `${best.w.toFixed(1)}px ${best.h.toFixed(1)}px`);
-    card.style.setProperty('--pattern-at', `${best.x.toFixed(1)}px ${(best.y + above).toFixed(1)}px`);
+    card.style.setProperty('--pattern-at', `${best.x.toFixed(1)}px ${(best.y - artTop).toFixed(1)}px`);   // in .detail-relief
     if (Math.abs(best.extra - room) >= 1) {
       room = best.extra;
       card.style.setProperty('--pattern-room', `${room}px`);
