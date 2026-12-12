@@ -20,13 +20,14 @@ function sharePreview({share}, productionUrl, title) {
     'image:alt': imageAlt,
   };
   const twitter = {card: 'summary_large_image', title, description, image: imageUrl, 'image:alt': imageAlt};
+  // At the end of <head>, after <meta charset>, which must stay within the page's first 1024 bytes.
   return [
     {tag: 'meta', attrs: {name: 'description', content: description}},
     ...Object.entries(openGraph).map(([key, content]) =>
       ({tag: 'meta', attrs: {property: `og:${key}`, content}})),
     ...Object.entries(twitter).map(([key, content]) =>
       ({tag: 'meta', attrs: {name: `twitter:${key}`, content}})),
-  ];
+  ].map(tag => ({...tag, injectTo: 'head'}));
 }
 
 // One .ics per language, holding every event. A real file (not one made in the page) is what lets

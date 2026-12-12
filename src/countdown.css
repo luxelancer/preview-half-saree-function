@@ -30,7 +30,7 @@
 .countdown h2 {
   width: min(72%, 1060px);
   margin-top: clamp(1px, .7cqi, 10px);
-  font: 400 clamp(34px, 11.5cqi, 158px)/.98 Allura, cursive;
+  font: 400 clamp(34px, 11.5cqi, 158px)/.98 var(--serif);
   color: #651124;
   text-wrap: balance;
 }

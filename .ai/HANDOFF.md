@@ -50,6 +50,11 @@ Audit Codex's six commits, then make the invitation fast and smooth on every dev
   - English: support text 14 → 16–18 px, labels 11 → 12.5–14.5 px, panel headings 21–30 → 29–48 px, section headings up to 54 px; "Half Saree Ceremony" is no longer forced onto two lines; the gallery title reads "Geethanvitha’s Gallery".
   - Telugu font: Akaya Telivigala drew the virama of న్స్ and ప్స్ (ఏ కన్వెన్షన్స్, మ్యాప్స్‌లో) to the right of the cluster. `tools/fix_akaya_font.py` adds two substitution rules so it sits on the base letter; 13,690 other clusters shape identically. The repaired font is in `src/fonts` (OFL, licence in `public/font-licenses`), and the `@fontsource/akaya-telivigala` dependency is removed.
 
+- **Pre-handoff audit fixes** (last commit).
+  - The link-preview tags are placed after `<meta charset>` (it had been pushed past the first 1024 bytes by the long Telugu text).
+  - The Haldi heading's gradient starts darker (#552606), so its lightest part keeps 4.2 : 1 contrast on the panel's darkest gold.
+  - The countdown heading no longer names Allura, a font removed earlier (both languages already set their own).
+
 ## Verification (commands run)
 
 - Ran `npm run build`, `git diff --check`, and ESLint (ad hoc config; the repository has none): clean.

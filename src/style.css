@@ -465,7 +465,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --panel-ink:#241002;
   --panel-accent:#3a1f06;
   --text-halo:0 0 1px #fff0c2,0 0 9px #ffe3a0e6,0 0 20px #f6cc6ab3;
-  --heading-gild:linear-gradient(180deg,#7a3a0c 6%,#4a2205 55%,#2a1203 100%);
+  --heading-gild:linear-gradient(180deg,#552606 6%,#3d1b04 55%,#241002 100%);
   --heading-halo:drop-shadow(0 0 1px #fff0c2) drop-shadow(0 0 9px #ffe3a0e6);
   --text-firm:.35px;
   --panel-ornament:#744211;
