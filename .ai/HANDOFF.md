@@ -1,6 +1,6 @@
 # Handoff
 
-- Last updated: 2026-12-12 17:40 IST (UTC+05:30)
+- Last updated: 2026-12-12 17:55 IST (UTC+05:30)
 - Status: completed and committed locally on `main` (not pushed)
 - Branch and checkpoint base: `main` at `f7dd098` (peacock-and-lotus panels). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
 
@@ -216,7 +216,19 @@ The user asked to remove the thread (the gold cord) permanently, to have the env
   - At 13 sizes from 320×568 to 2560×1440 (plus a 1000×1000 window), in both languages, the envelope and the open card cover the screen exactly (0 px to the full width and height), the seal stays round, and the card's text fits inside its gold frame.
   - Frames (seeked) at 390×844 and 1440×900.
   - Behaviour checks (keyboard, triple tap, reduced motion, failed artwork, deep link, loading), `final10.py` and the contrast checks pass.
-- **Not in this commit:** the gold lotus border between the event sections, which is waiting for the user's approval.
+- **Committed separately:** the gold lotus border between the event sections (next follow-up).
+
+## Follow-up: gold lotus border between the event sections
+
+The user supplied a straight gold border (a rod, a row of beads, a second rod and hanging lotus-petal drops) to replace the curved ribbon separators, keeping the floral pearl ornament and the bells, and asked that the carved pattern, the bells and the border never run together but blend smoothly. They approved it from preview images.
+
+- **Artwork:** `tools/bake_lotus_border.py` cuts a seamless tile from the supplied PNG: 22 drops (1610 × 117 px), chosen where the tile's end flows best into its start, beads included (the beads are not exactly five to a drop). `public/art/lotus-border.webp`, 97 KB.
+- **Separators (`ScheduleWave.jsx`):** the curved ribbon SVG, its silk band and the curve masks (`ribbonMasks`) are gone. Each separator is `.schedule-wave-border`, repeated across the page, with its row of beads on the line where two sections meet and the drops hanging over the section below. Height `--border-h`, `clamp(22px,5.4vw,84px)`, which keeps the drop spacing of the supplied artwork (about thirty across a screen).
+- **Ornament:** unchanged, centred, its central pearl on the bead row (`translate:-50% -47%`), above the border.
+- **Bells:** unchanged in size, position and sway, hung from the border at `50% + 0.1 × border height`, behind it, so their chains tuck behind the lower rod. The old per-screen `--bell-anchor` values are gone; the long bell's width is `--bell-long-w`.
+- **Panels:** `.detail-surface` now covers its panel exactly (`inset:0`), edge to edge with its neighbour; the border hides the join.
+- **Blending (`--carving-room`):** the carving fades in below the border's drops and out above the next border, and softens to a fifth behind the bells across their whole length, feathering back around them. The glint uses the same mask. The panel colour itself is untouched.
+- **Verified:** previews at 1440×900, 390×844, 768×1024 and 844×390. The panels' details still fit the pattern's empty centre as before. `final10.py` and `axe10.py` pass.
 
 ## Next action
 

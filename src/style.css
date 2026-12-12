@@ -246,7 +246,18 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .earth-corner{top:-4px;width:clamp(88px,18.2vw,270px);opacity:.87}
 .earth-corner-left{left:-8px}
 .earth-corner-right{right:-8px;transform:scaleX(-1)}
-.details{--schedule-wave-height:clamp(100px,min(20vw,31svh),265px)}
+.details{
+  --schedule-wave-height:clamp(100px,min(20vw,31svh),265px);
+  /* The lotus border's height. Its drops are spaced at 0.626 of it, as in the supplied artwork, which shows about
+     thirty drops across a screen. */
+  --border-h:clamp(22px,5.4vw,84px);
+  /* The long bell's width and height ÷ width (the art's own shape, cropped shorter on phones), and the corner where
+     the bells hang (centre and half-width of the pair), so the carving can make room for them (.detail-surface). */
+  --bell-long-w:clamp(25px,min(6vw,10.4svh),83px);
+  --bell-long-ratio:2.874;
+  --bell-pair-x:7.5%;
+  --bell-pair-r:9.5%;
+}
 .schedule-sequence {
   --schedule-gold:#ce8e1e;
   --schedule-wine:#790a15;
@@ -275,19 +286,28 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   position:absolute;
   inset:0;
 }
-.schedule-wave-ribbon{width:100%;height:100%;overflow:hidden}
-.schedule-ribbon-tablet,.schedule-ribbon-phone{display:none}
+/* The border runs straight across the band's centre line, where the two sections meet, with its row of beads on
+   that line: the rods above it, the lotus drops hanging over the section below. */
+.schedule-wave-border{
+  position:absolute;
+  z-index:2;
+  inset-inline:0;
+  top:calc(50% - var(--border-h) * .24);
+  height:var(--border-h);
+  background:url('/art/lotus-border.webp') center top / auto 100% repeat-x;
+  pointer-events:none;
+}
 .schedule-wave-crest{
-  /* Sized to the ribbon band and centred on the
-     ribbon (about 93% of the band's height, so it stays inside the band), with the central pearl on the ribbon's
-     centre line. Capped by width so the pearl strands stay clear of the bells. */
+  /* Sized to the band and centred on the border, with the central pearl on the row of beads. Capped by width so
+     the pearl strands stay clear of the bells. */
+  z-index:3;
   position:absolute;
   left:50%;
   top:50%;
   width:min(calc(var(--schedule-wave-height) * 2.8),60%);
   height:auto;
   aspect-ratio:3 / 1;
-  translate:-50% -54%;
+  translate:-50% -47%;
   filter:drop-shadow(0 3px 3px #5428065c);
   pointer-events:none;
 }
@@ -298,23 +318,22 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   pointer-events:none;
 }
 .event-bell{
+  /* Hung from the border: the chain's ring tucks behind the lower rod, the bell hangs between the lotus drops. */
   position:absolute;
   left:var(--bell-x);
-  top:var(--bell-anchor);
+  top:calc(50% + var(--border-h) * .1);
   height:auto;
   translate:-50% 0;
   transform-origin:50% top;
   filter:drop-shadow(0 2px 2px #411b114a);
 }
 .event-bell-long{
-  --bell-anchor:34.5%;
   --bell-start:-3.1deg;
   --bell-end:3.3deg;
   --bell-period:2.9s;
-  width:clamp(25px,min(6vw,10.4svh),83px);
+  width:var(--bell-long-w);
 }
 .event-bell-short{
-  --bell-anchor:31%;
   --bell-start:-4.2deg;
   --bell-end:4deg;
   --bell-period:2.45s;
@@ -359,23 +378,21 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
    glints along the raised carving (panel-glint-<shape>.webp). panelPattern.js picks the shape closest to the panel's,
    sets data-pattern, --pattern-size and --pattern-at, and moves the details onto the pattern's empty centre
    (--content-shift). Without script the 16:9 shape covers the panel. */
-/* One carved surface per panel, reaching half a ribbon past each edge and cut along the ribbon's curve
-   (masks from ScheduleWave.jsx), so the carving and colour run right up to the gold trim from both sides,
-   and the plaster above and below the panels shows through the outer ribbons. */
-.schedule-sequence{--ribbon-above:var(--ribbon-above-wide);--ribbon-below:var(--ribbon-below-wide)}
+/* One carved surface per panel, edge to edge with its neighbours: the lotus border covers the line where they meet.
+   The carving keeps out of the border's and bells' way, so the three never run together: it fades in smoothly below
+   the border's lotus drops and fades out again above the next border, and it softens to a fifth behind the bells
+   hanging in the top corners, across their whole length, feathering back to full strength around them. The colour
+   itself runs edge to edge. */
 .detail-surface{
+  --bell-zone:calc(var(--border-h) * .1 + var(--bell-long-w) * var(--bell-long-ratio) * 1.12);
+  --carving-room:
+    linear-gradient(transparent calc(var(--border-h) * .6),#0008 calc(var(--border-h) * 1.5),#000 calc(var(--border-h) * 2.8),#000 calc(100% - var(--border-h) * 1.5),transparent calc(100% - var(--border-h) * .3)),
+    radial-gradient(calc(var(--bell-pair-r) * 1.7) calc(var(--bell-zone) * 1.3) at var(--bell-pair-x) 0,#0003 58%,#000 100%),
+    radial-gradient(calc(var(--bell-pair-r) * 1.7) calc(var(--bell-zone) * 1.3) at calc(100% - var(--bell-pair-x)) 0,#0003 58%,#000 100%);
   position:absolute;
   z-index:-1;
-  inset:calc(var(--schedule-wave-height) / -2) 0;
+  inset:0;
   pointer-events:none;
-  -webkit-mask:
-    var(--ribbon-below) top / 100% var(--schedule-wave-height) no-repeat,
-    linear-gradient(#000,#000) center / 100% calc(100% - 2 * var(--schedule-wave-height) + 2px) no-repeat,
-    var(--ribbon-above) bottom / 100% var(--schedule-wave-height) no-repeat;
-  mask:
-    var(--ribbon-below) top / 100% var(--schedule-wave-height) no-repeat,
-    linear-gradient(#000,#000) center / 100% calc(100% - 2 * var(--schedule-wave-height) + 2px) no-repeat,
-    var(--ribbon-above) bottom / 100% var(--schedule-wave-height) no-repeat;
 }
 .detail-paper,.detail-glow,.detail-shine{
   position:absolute;
@@ -442,6 +459,10 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   position:absolute;
   inset:0;
   background:var(--pattern) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
+  -webkit-mask:var(--carving-room);
+  -webkit-mask-composite:source-in;
+  mask:var(--carving-room);
+  mask-composite:intersect;
   mix-blend-mode:overlay;
   opacity:var(--carving-strength,.9);
   pointer-events:none;
@@ -457,8 +478,10 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .detail-card.is-near :is(.detail-glow,.detail-shine) i{will-change:transform}
 .detail-glow i{background:radial-gradient(ellipse 50% 46% at 50% 44%,var(--glow-color),transparent)}
 .detail-shine{
-  -webkit-mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
-  mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
+  -webkit-mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat,var(--carving-room);
+  -webkit-mask-composite:source-in;
+  mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat,var(--carving-room);
+  mask-composite:intersect;
 }
 .detail-shine i{background:linear-gradient(102deg,transparent 22%,var(--glint-color) 50%,transparent 78%)}
 @media(prefers-reduced-motion:no-preference){
@@ -634,24 +657,19 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --schedule-wave-height:clamp(76px,min(21vw,15svh),114px);
  }
  .earth-corner{width:clamp(91px,24vw,156px);opacity:.68}
- .schedule-ribbon-wide{display:none}
- .schedule-ribbon-phone{display:inline}
- .schedule-sequence{--ribbon-above:var(--ribbon-above-phone);--ribbon-below:var(--ribbon-below-phone)}
  .schedule-wave-crest{width:min(calc(var(--schedule-wave-height) * 3.1),58%)}
  .event-bell{
   left:clamp(var(--bell-inset),var(--bell-x),calc(100% - var(--bell-inset)));
   object-fit:cover;
   object-position:center bottom;
  }
+ .details{--bell-long-w:clamp(44px,13.2vw,64px);--bell-long-ratio:2.05;--bell-pair-x:max(40px,11.3vw);--bell-pair-r:17%}
  .event-bell-long{
   --bell-inset:max(27px,7.6vw);
-  --bell-anchor:45%;
-  width:clamp(44px,13.2vw,64px);
   aspect-ratio:1 / 2.05;
  }
  .event-bell-short{
   --bell-inset:max(54px,15vw);
-  --bell-anchor:clamp(53%,calc(54% + (340px - 100vw) * .052),56%);
   width:clamp(30px,9.1vw,45px);
   aspect-ratio:1 / 1.45;
  }
@@ -670,15 +688,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 @media(min-width:671px) and (max-width:1023px){
  .details{--schedule-wave-height:clamp(100px,min(19vw,24svh),170px)}
- .schedule-ribbon-wide{display:none}
- .schedule-ribbon-tablet{display:inline}
- .schedule-sequence{--ribbon-above:var(--ribbon-above-tablet);--ribbon-below:var(--ribbon-below-tablet)}
- .event-bell-long{
-  --bell-anchor:37.3%;
-  width:clamp(44px,min(7.8vw,11.5svh),66px);
- }
+ .details{--bell-long-w:clamp(44px,min(7.8vw,11.5svh),66px);--bell-pair-r:11%}
  .event-bell-short{
-  --bell-anchor:35.8%;
   width:clamp(29px,min(5.5vw,8svh),46px);
  }
 }
@@ -717,6 +728,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .schedule-map-link{font-size:17px}
 }
 @media(max-width:670px) and (max-height:520px) and (orientation:portrait){
+ .details{--bell-long-ratio:1.3}
  .event-bell-long{aspect-ratio:1 / 1.3}
  .details .detail-inner{
   --schedule-inset:47px;
