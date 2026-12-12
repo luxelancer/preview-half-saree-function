@@ -1,6 +1,6 @@
 # Handoff
 
-- Last updated: 2026-12-12 14:50 IST (UTC+05:30)
+- Last updated: 2026-12-12 15:05 IST (UTC+05:30)
 - Status: completed and committed locally on `main` (not pushed)
 - Branch and checkpoint base: `main` at `64f1d7e` (carving runs into the ribbons). Find the commit carrying this snapshot with `git log -1 --format=%H -- .ai/HANDOFF.md`.
 
@@ -36,6 +36,12 @@ The user reported dull, hard-to-read text and a white flash before the colour ar
   - Its top edge is a seamless 420×100 wave tile in the mask (repeat-x), positioned at `--paint - --wave-h`, plus a solid layer from `--paint`.
   - The paint loop eases at .14 per frame, tracks flow speed in `energy` (decaying by .95 per frame), advances `--wave-x` (ripple) and sets `--wave-h` (26–84px) on `.schedule-sequence`, and stops once the energy settles. The default `--paint` is now `100000px`, because percentages in `mask-position` resolve against the size difference.
 - Verified: paint frames at 1440 and 390; text close-ups in both languages at both sizes; ripple swells (84px) on a fast scroll and then settles (27.7px) and stops; final regression at 5 sizes with and without reduced motion shows no overflow, no errors, all text visible and no axe violations.
+
+## Follow-up: wine cover and aligned details
+
+- **Cover:** the ceremony `--paint-cover` is now a deep-wine radial (`#5e0912`, `#470610`, `#36040b`) instead of gold, so the red section only shows reds while vivid red floods in. The cover comment in `style.css` was corrected too; an earlier unchecked replace had left it describing the old plaster cover.
+- **Alignment:** under `@supports (grid-template-columns: subgrid)`, `.info-grid` is `max-content minmax(0,max-content)` with `width: fit-content`. The rows, the date row and the `.date-leaf` are subgrids that inherit the column gap. The date numeral and the icons share one centre line, the date, time and venue text share one left edge, and the block is centred under the heading. The date leaf's vertical rule was dropped. Without subgrid support, the previous layout applies.
+- **Verified:** measured numeral and icon centres and text left edges are identical within each panel at 1440, 390 and 320 wide, in both languages, and the block centre equals the heading centre. Regression at 5 sizes with and without reduced motion shows no overflow, no errors, all text visible and no axe violations.
 
 ## Verification
 

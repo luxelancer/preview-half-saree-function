@@ -353,8 +353,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 .with-join .detail-card-ceremony .schedule-fronds{display:none}
 /* The panel colour is the paper's own background. Above it, a cover shows what was there before the colour
-   arrived: the section's warm plaster for the Haldi panel, the Haldi gold for the ceremony panel, so the red floods
-   down over the yellow. The cover's top edge is a water line (a seamless wave tile) that sits at --paint, ripples
+   arrived, in the panel's own colour family: pale turmeric for the Haldi panel (deep gold floods over it) and deep
+   wine for the ceremony panel (vivid red floods over it), so nothing pale or foreign ever shows. The cover's top edge is a water line (a seamless wave tile) that sits at --paint, ripples
    sideways with --wave-x and swells with --wave-h while you scroll (both set from script, which also sets --paint).
    Without script, or where masks are unsupported, there is no cover and the panel shows its finished colour. */
 @supports (mask-image:linear-gradient(#000,#000)) or (-webkit-mask-image:linear-gradient(#000,#000)){
@@ -378,7 +378,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  }
 }
 .details .detail-card-haldi{--paint-cover:radial-gradient(ellipse at 52% 39%,#efcf86,#e6bc62 64%,#dcab4d)}
-.details .detail-card-ceremony{--paint-cover:radial-gradient(ellipse at 52% 39%,#d59728,var(--schedule-gold) 64%,#c7891a)}
+.details .detail-card-ceremony{--paint-cover:radial-gradient(ellipse at 52% 39%,#5e0912,#470610 64%,#36040b)}
 .detail-paper::after{
   content:"";
   position:absolute;
@@ -475,6 +475,23 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   max-width:480px;
   margin:0 auto;
   text-align:left;
+}
+/* Every detail row shares one two-column grid: the big date numeral and the icons stack on one centre line,
+   and the weekday, time and venue text all start on one left edge. The block shrinks to fit its content, so it
+   sits centred under the heading. */
+@supports (grid-template-columns:subgrid){
+ .details .info-grid{
+   grid-template-columns:max-content minmax(0,max-content);
+   column-gap:clamp(12px,2vw,24px);
+   width:fit-content;
+   max-width:min(100%,520px);
+ }
+ .details .info-grid > *{grid-column:1 / -1}
+ .details .info-grid > .info{grid-template-columns:subgrid;column-gap:inherit;padding-inline:0}
+ .details .info-grid > .info-date{display:grid;column-gap:inherit}
+ .details .info-date .date-leaf{grid-column:1 / -1;grid-template-columns:subgrid;column-gap:inherit}
+ .details .info-date .date-day{justify-self:center}
+ .details .info-date .date-rest{padding-left:0;border-left:0}
 }
 .details .info{
   display:grid;
