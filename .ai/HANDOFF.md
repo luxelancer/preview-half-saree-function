@@ -1,12 +1,12 @@
 # Handoff
 
 - Updated 2026-12-12 IST (UTC+05:30)
-- Branch `main`, based on `4516694` (Codex's akshinthalu commit). This snapshot covers the three commits that follow it: the audit and handoff commit, the envelope sizing commit, then the panel carving and bells commit.
+- Branch `main`, based on `4516694` (Codex's akshinthalu commit). This snapshot covers the four commits that follow it: the audit and handoff commit, the envelope sizing commit, the panel carving and bells commit, then the panel spacing and scroll fix.
 - Status: completed. Ready for client handoff once the owner applies the two manual steps under "Before going live".
 
 ## Objective
 
-Audit Codex's six commits, then make the invitation fast and smooth on every device and network, remove unused files and code, and make it ready for a secure client handoff. Then refine the envelope: a smaller seal and tassel on large screens, the lotus above the seal and the tassel's tip visible everywhere, a phone flap that opens to the centre, and a card that never rises past the top of the screen. Then show the panels' carving whole, hang the bells visibly from the border, and use the new Maps pin.
+Audit Codex's six commits, then make the invitation fast and smooth on every device and network, remove unused files and code, and make it ready for a secure client handoff. Then refine the envelope: a smaller seal and tassel on large screens, the lotus above the seal and the tassel's tip visible everywhere, a phone flap that opens to the centre, and a card that never rises past the top of the screen. Then show the panels' carving whole, hang the bells visibly from the border, and use the new Maps pin. Then space out the panels' details, shorten their dividers on small screens, and stop the carving jumping while scrolling on phones.
 
 ## What changed
 
@@ -37,6 +37,12 @@ Audit Codex's six commits, then make the invitation fast and smooth on every dev
   - Fixed a gap from the audit commit: the `16x9` pattern had no CSS rule, so a panel that picked it (the Haldi panel on wide screens) showed no carving.
   - The bells are drawn over the border, their top ring hooked over the lower rod, so the whole chain shows.
   - The Maps pin is `https://maps.app.goo.gl/VLTKPj7hrRzLFNMk7`.
+
+- **Panel spacing and scroll fix** (fourth commit).
+  - On phones held upright the panels' height followed `100dvh`, which changes as the address bar hides while scrolling. The panel grew, `panelPattern.js` refitted the carving mid-scroll (it jumped larger), and the repeated refits stuttered. The height now follows `svh`, which stays fixed.
+  - More space between the heading, date, time and venue, and inside each block. The dividers between them are about half the screen on phones (150–230 px) and 220–290 px on tablets.
+  - On phones the details start below the long bells, so the ceremony heading never sits between them.
+  - The text glow on the Haldi panel (`--text-halo`) is unchanged, pending the owner's choice.
 
 ## Verification (commands run)
 
