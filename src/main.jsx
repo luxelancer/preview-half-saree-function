@@ -423,11 +423,13 @@ function App({event,copy,gallery}){
    {gallery?.photos?.length >= 4 && c.gallery && <EditorialGallery photos={gallery.photos} copy={c.gallery} lang={lang}/>}
    <footer className="footer">
      <div className="family reveal">
-       <FooterFlowers/>
        <div className="family-copy">
          <p className="footer-label">{c.hosts}</p>
          <LotusDivider/>
-         <h2>{c.family}</h2>
+         <div className="family-names">
+           <FooterFlowers/>
+           <h2>{c.family}</h2>
+         </div>
          <p>{c.signoff}</p>
          <p className="blessings">{c.blessings}</p>
        </div>

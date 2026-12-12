@@ -15,12 +15,12 @@ export default function FamilyPortrait({alt}) {
       const {top, height} = element.getBoundingClientRect();
       // At the page end a short portrait can only travel its own height.
       const travel = Math.min(height, window.innerHeight);
-      const target = Math.max(0, Math.min(1, (window.innerHeight - top) / (travel * .94)));
+      const target = Math.max(0, Math.min(1, (window.innerHeight - top) / (travel * .99)));
       if (progress === target) return;
-      const dt = previous ? now - previous : 16;
+      const dt = previous ? Math.min(now - previous, 50) : 16;
       previous = now;
       if (progress == null || Math.abs(target - progress) < .001) progress = target;
-      else progress += (target - progress) * (1 - Math.exp(-dt / 85));
+      else progress += (target - progress) * (1 - Math.exp(-dt / 220));
 
       // The diagonal brush spreads first across the faces, then into the corners.
       // The picture itself stays fixed and the outer splatters never move.
@@ -65,7 +65,7 @@ export default function FamilyPortrait({alt}) {
     <picture>
       <img src="/art/family-portrait.webp"
         srcSet="/art/family-portrait.webp 1920w, /art/family-portrait-original.jpg 6048w"
-        sizes="min(82vw, 540px)"
+        sizes="min(92vw, 820px)"
         alt={alt} width="6048" height="4024" decoding="async" loading="lazy"/>
     </picture>
   </div>;
