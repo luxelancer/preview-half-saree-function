@@ -1,13 +1,12 @@
 # Handoff
 
-- Updated 2026-12-12 12:34:56 UTC
-- completed on main at b550d0463a7f68f12fc4e0228a6d83176e21fddd
-- Preserve the pending footer flower, family photo and mask timing changes.
+- Updated 2026-12-12 18:24 IST
+- Completed locally on main at cf8d1af. Earlier local changes cover the mobile garlands and Maps button.
 
-## Objective and acceptance
+## Objective and implementation
 
-Move the shared language and music control down onto the hero parchment. Keep it clear of the garlands, pole and invitation copy on mobile and desktop.
+Widen the carved wooden pillars framing the portrait hero. The three mobile artwork bands now use the same wider edge strips in src/main.jsx. The grid sizing rule in src/style.css applies to the outer SVGs.
 
-## Verification and next action
+## Verification
 
-Control group moved down onto the parchment with responsive top and right offsets in src/style.css. Existing pending footer work is preserved. Final Vite production build passed. Chrome verified the placement below the valance and clearance from the right garland at ten widths including portrait and landscape phones, tablets and desktop. Language and music controls passed interaction checks. git diff --check passed. Changes remain local.
+Production build and git diff --check passed. Reviewed Chrome screenshots at 320×568, 375×812 and 430×932. Both pillars frame the parchment and the center text stays clear. No pending implementation steps.

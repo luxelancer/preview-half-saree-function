@@ -48,10 +48,10 @@ function HeroBotanicals(){
  return <div className="hero-botanicals" aria-hidden="true">
    <div className="hero-foliage foliage-left"><img src="/art/mango-branch-soft.webp" alt=""/></div>
    <div className="hero-foliage foliage-right"><img src="/art/mango-branch-soft.webp" alt=""/></div>
-   {/* Hanging flower garlands: on the left the gold-capped garland with a slender jasmine strand inside it, on the
-       right one gold-capped garland, with the language buttons hung just inside it. */}
-   {[['left-outer','gold-cap'],['left-inner','jasmine-rose'],['right-outer','gold-cap']].map(([place,art])=>
-     <span key={place} className={'hero-garland garland-'+place+' garland-'+art}><img src={'/art/garland-'+art+'.webp'} alt="" decoding="async"/></span>)}
+   {['left', 'right'].map(side =>
+     <span key={side} className={'hero-garland garland-'+side+'-outer garland-gold-cap'}>
+       <img src="/art/garland-gold-cap.webp" alt="" decoding="async"/>
+     </span>)}
  </div>
 }
 function DetailBloom({right=false}){return <img className="detail-bloom" alt="" src={'/art/name-flower-'+(right?'right':'left')+'.webp'}/>}
@@ -372,7 +372,14 @@ function App({event,copy,gallery}){
      <div className="art art-phone" aria-hidden="true">
        {[['canopy',0,185],['plaster',185,490],['floor',675,600]].map(([part,y,height])=>
          <svg key={part} viewBox={'0 '+y+' 850 '+height} preserveAspectRatio="none" focusable="false">
-           <image href={mobileHeroArt} width="850" height="1275"/>
+           <defs><image id={'phone-art-'+part} href={mobileHeroArt} width="850" height="1275"/></defs>
+           {/* Use wider edge strips for the carved pillars in all three horizontal bands. */}
+           {[[0,28,0,48],[28,794,48,754],[822,28,802,48]].map(([sourceX,sourceWidth,x,width])=>
+             <svg key={x} x={x} y={y} width={width} height={height}
+               viewBox={[sourceX,y,sourceWidth,height].join(' ')} preserveAspectRatio="none">
+               <use href={'#phone-art-'+part}/>
+             </svg>
+           )}
          </svg>
        )}
      </div>
