@@ -24,14 +24,14 @@
 
 .editorial-gallery h2 {
   margin: 0;
-  font: 600 clamp(27px, 5.2vw, 48px)/1.12 var(--serif, Georgia, serif);
+  font: 600 clamp(31px, 5.9vw, 56px)/1.12 var(--serif, Georgia, serif);
   text-wrap: balance;
 }
 
 .gallery-subtitle {
   margin: 7px 0 0;
   color: #6d402d;
-  font-size: clamp(14px, 2.2vw, 17px);
+  font-size: clamp(16px, 2.3vw, 19px);
   font-style: italic;
   line-height: 1.4;
   text-wrap: balance;

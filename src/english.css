@@ -49,16 +49,16 @@
 
   --type-name: clamp(76px, 64px + 3.4vw, 112px);
   --type-ceremony: clamp(30px, 24px + 1.65vw, 48px);
-  --type-section: clamp(28px, 24px + 1.1vw, 40px);
-  --type-event: clamp(24px, 22px + .56vw, 30px);
+  --type-section: clamp(32px, 26px + 1.7vw, 54px);
+  --type-event: clamp(30px, 24px + 1.5vw, 48px);
   --type-venue: clamp(22px, 20px + .56vw, 28px);
   --type-date: clamp(20px, 18px + .56vw, 26px);
   --type-digits: clamp(36px, 32px + 1.1vw, 48px);
   --type-message: clamp(16px, 15px + .28vw, 19px);
   --type-body: clamp(16px, 15px + .25vw, 18px);
-  --type-support: clamp(14px, 13px + .23vw, 16px);
-  --type-button: clamp(15px, 14px + .23vw, 17px);
-  --type-label: clamp(11px, 10px + .23vw, 13px);
+  --type-support: clamp(16px, 15px + .25vw, 18px);
+  --type-button: clamp(16px, 15px + .23vw, 18px);
+  --type-label: clamp(12.5px, 11.5px + .25vw, 14.5px);
 }
 
 .invitation.en, .envelope-intro.en {
@@ -132,6 +132,7 @@
   --text-firm: 0;
   --text-halo: none;
 }
+.en .details .detail-card-haldi { --heading-halo: none; }
 .en .details .date-day {
   font-size: calc(var(--type-date) * 2.45);
   line-height: 1;
@@ -179,21 +180,19 @@
   letter-spacing: var(--tracking-label);
 }
 .en .family h2 {
-  font-size: var(--type-venue);
+  font-size: clamp(28px, 24px + 1.3vw, 44px);
   line-height: var(--leading-heading);
   font-weight: var(--weight-semibold);
 }
 .en .family .blessings { font-style: italic; }
 
 @media (max-width: 900px) {
-  .en .detail-card-ceremony .section-name h3 { max-width: 5em; }
-  .en .detail-card { --type-event: clamp(21px, 5.6vw, 26px); }
+  .en .detail-card { --type-event: clamp(29px, 7.8vw, 38px); }
   .en .schedule-address { font-size: var(--type-support); max-width: 24ch; }
 }
 
 @media (max-width: 670px) {
-  .en .details .info { padding-block: 5px; gap: 3px; }
-  .en .schedule-address { margin-top: 3px; line-height: 1.65; }
+  .en .schedule-address { margin-top: 5px; line-height: 1.6; }
 }
 
 /* On short phones the lower corners of the artwork flank the closing lines. */

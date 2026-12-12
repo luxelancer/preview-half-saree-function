@@ -44,7 +44,7 @@
 }
 
 .te .countdown h2:not(.count-elapsed) {
-  font-size: clamp(26px, 6.5cqi, 60px);
+  font-size: clamp(31px, 7.6cqi, 70px);
 }
 
 .heading-lotus {

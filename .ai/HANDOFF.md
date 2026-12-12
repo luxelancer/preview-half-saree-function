@@ -1,12 +1,12 @@
 # Handoff
 
 - Updated 2026-12-12 IST (UTC+05:30)
-- Branch `main`, based on `4516694` (Codex's akshinthalu commit). This snapshot covers the four commits that follow it: the audit and handoff commit, the envelope sizing commit, the panel carving and bells commit, then the panel spacing and scroll fix.
+- Branch `main`, based on `4516694` (Codex's akshinthalu commit). This snapshot covers the five commits that follow it: the audit and handoff commit, the envelope sizing commit, the panel carving and bells commit, the panel spacing and scroll fix, then the event name, headings and Telugu font repair.
 - Status: completed. Ready for client handoff once the owner applies the two manual steps under "Before going live".
 
 ## Objective
 
-Audit Codex's six commits, then make the invitation fast and smooth on every device and network, remove unused files and code, and make it ready for a secure client handoff. Then refine the envelope: a smaller seal and tassel on large screens, the lotus above the seal and the tassel's tip visible everywhere, a phone flap that opens to the centre, and a card that never rises past the top of the screen. Then show the panels' carving whole, hang the bells visibly from the border, and use the new Maps pin. Then space out the panels' details, shorten their dividers on small screens, and stop the carving jumping while scrolling on phones.
+Audit Codex's six commits, then make the invitation fast and smooth on every device and network, remove unused files and code, and make it ready for a secure client handoff. Then refine the envelope: a smaller seal and tassel on large screens, the lotus above the seal and the tassel's tip visible everywhere, a phone flap that opens to the centre, and a card that never rises past the top of the screen. Then show the panels' carving whole, hang the bells visibly from the border, and use the new Maps pin. Then space out the panels' details, shorten their dividers on small screens, and stop the carving jumping while scrolling on phones. Then rename the event in Telugu to పుష్పాలంకరణ, make every section's heading stand out, enlarge the English text that was small, and fix how Telugu draws a final virama after a stacked consonant.
 
 ## What changed
 
@@ -43,6 +43,12 @@ Audit Codex's six commits, then make the invitation fast and smooth on every dev
   - More space between the heading, date, time and venue, and inside each block. The dividers between them are about half the screen on phones (150–230 px) and 220–290 px on tablets.
   - On phones the details start below the long bells, so the ceremony heading never sits between them.
   - The text glow on the Haldi panel (`--text-halo`) is unchanged, pending the owner's choice.
+
+- **Event name, headings and Telugu font** (fifth commit).
+  - Telugu: పట్టు హాఫ్ సారీ is now పుష్పాలంకరణ in the hero ribbon, the ceremony panel, the envelope card, the welcome message and the page title. The gallery photo's alt text still says she wears a half saree, as it describes the clothing. English still says Half Saree Ceremony.
+  - Headings: every section heading is larger and gilded like the dates (maroon gradient on the plaster; gold on the ceremony's red, deep brown on the Haldi gold), one gradient per line.
+  - English: support text 14 → 16–18 px, labels 11 → 12.5–14.5 px, panel headings 21–30 → 29–48 px, section headings up to 54 px; "Half Saree Ceremony" is no longer forced onto two lines; the gallery title reads "Geethanvitha’s Gallery".
+  - Telugu font: Akaya Telivigala drew the virama of న్స్ and ప్స్ (ఏ కన్వెన్షన్స్, మ్యాప్స్‌లో) to the right of the cluster. `tools/fix_akaya_font.py` adds two substitution rules so it sits on the base letter; 13,690 other clusters shape identically. The repaired font is in `src/fonts` (OFL, licence in `public/font-licenses`), and the `@fontsource/akaya-telivigala` dependency is removed.
 
 ## Verification (commands run)
 

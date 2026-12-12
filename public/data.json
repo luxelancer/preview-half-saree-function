@@ -54,7 +54,7 @@
   },
   "share": {
     "welcome": {
-      "te": "గీతాన్విత పట్టు హాఫ్ సారీ వేడుకకు మీకు సాదర ఆహ్వానం.",
+      "te": "గీతాన్విత పుష్పాలంకరణ వేడుకకు మీకు సాదర ఆహ్వానం.",
       "en": "Please join us to celebrate Geethanvitha’s Half Saree Ceremony."
     }
   },
@@ -63,7 +63,7 @@
       "invocation": "॥ శ్రీ గణేశాయ నమః ॥",
       "intro": "మా అమూల్యమైన కుమార్తె",
       "name": "గీతాన్విత",
-      "title": "పట్టు హాఫ్ సారీ కార్యక్రమానికి",
+      "title": "పుష్పాలంకరణ కార్యక్రమానికి",
       "invite": [
         "మీ కుటుంబంతో విచ్చేసి",
         "మా అమ్మాయిని ఆశీర్వదించండి."
@@ -107,7 +107,7 @@
       "signoff": "కుటుంబ సభ్యులతో",
       "blessings": "మీ రాకే మా ఆనందం",
       "nameSuffix": "",
-      "pageTitle": "పట్టు హాఫ్ సారీ వేడుక",
+      "pageTitle": "పుష్పాలంకరణ వేడుక",
       "envelope": {
         "label": "ఆహ్వాన పత్రిక కవరు",
         "open": "కవరు తెరిచి ఆహ్వాన పత్రిక చూడండి",
@@ -152,7 +152,7 @@
       "calendarGoogle": "Google Calendar",
       "calendarFile": "iPhone & other calendars",
       "gallery": {
-        "title": "GEETHANVITHA's Gallery",
+        "title": "Geethanvitha’s Gallery",
         "subtitle": "Little moments, a lifetime of memories.",
         "close": "Close photo viewer",
         "previous": "Previous photograph",

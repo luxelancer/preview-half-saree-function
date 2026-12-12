@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState,useSyn
 import {createRoot} from 'react-dom/client';
 import {CalendarDays,AlarmClock,MapPin,ChevronDown,Volume2,VolumeX} from 'lucide-react';
 import useInvitationMusic from './useInvitationMusic.js';
-import '@fontsource/akaya-telivigala/telugu-400.css';
+import './fonts/akaya-telivigala.css';
 import '@fontsource-variable/cormorant-garamond';
 import {prepareInvitation,countdown,calendarEvents,calendarPath,googleCalendarUrl} from './event.js';
 import ScheduleWave from './ScheduleWave.jsx';

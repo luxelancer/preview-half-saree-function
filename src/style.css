@@ -23,8 +23,22 @@ h1{font-size:clamp(74px,9.4vw,151px);line-height:1.02;font-weight:700;color:#7e1
 .ribbon span{display:block}
 .inviting{margin:clamp(17px,2.05vw,30px) auto 13px;font-size:clamp(21px,2.23vw,30px);line-height:1.26}.inviting span{display:block}
 .section-name{display:flex;align-items:center;justify-content:center;gap:clamp(9px,2vw,26px);color:#721a23;margin-bottom:2px}
-.section-name h2,.family h2{font-size:clamp(32px,4.1vw,59px);line-height:1.05;font-weight:650}
+.section-name h2,.family h2{font-size:clamp(36px,4.8vw,68px);line-height:1.05;font-weight:650}
 .te h2{font-weight:400}
+/* Section headings stand out with the same gilding as the event dates: a deep maroon gradient on the plaster,
+   repeated per line (1lh) so a heading that wraps is even, over a hairline of light below each letter, as if cut
+   into the wall. Without background-clip:text they stay plain maroon. */
+@supports (background-clip:text) or (-webkit-background-clip:text){
+ :is(.section-name h2,.family h2,.countdown h2,.editorial-gallery h2){
+  background-image:linear-gradient(180deg,#9b2a3a 0%,#721a23 50%,#4c0a15 100%);
+  background-size:100% 100%;
+  background-size:100% 1lh;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 1px 0 #fff3d8);
+ }
+}
 .footer{position:relative;isolation:isolate;text-align:center}
 .family-portrait{
   width:min(92%,820px);
@@ -394,12 +408,14 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --panel-ink:#fff6e4;
   --panel-accent:#ffdca0;
   --text-halo:0 1px 1px #3f0207b3,0 0 10px #4a040ccc,0 0 22px #5a06108c;
+  --heading-gild:linear-gradient(180deg,#fff7df 8%,#f5d08a 55%,#e2ab4f 96%);
+  --heading-halo:drop-shadow(0 1px 1px #3f0207c0) drop-shadow(0 0 10px #4a040ccc);
   --text-firm:.25px;
   --panel-ornament:#edc183;
   padding-bottom:var(--pattern-room,0px);   /* extra height when the details need a larger empty centre (panelPattern.js) */
   --schedule-start-clearance:calc(var(--schedule-wave-height) / 2 + 4px);
   --schedule-end-clearance:calc(var(--schedule-wave-height) / 2 + 14px);
-  --title-size:clamp(25px,min(5.5vw,7.1svh),72px);
+  --title-size:clamp(30px,min(6.3vw,8.2svh),82px);
   --info-size:clamp(17px,min(2.66vw,3.65svh),37px);
   --date-gild:linear-gradient(180deg,#fff5d6 12%,#f1c56c 88%);
   position:relative;
@@ -449,6 +465,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --panel-ink:#241002;
   --panel-accent:#3a1f06;
   --text-halo:0 0 1px #fff0c2,0 0 9px #ffe3a0e6,0 0 20px #f6cc6ab3;
+  --heading-gild:linear-gradient(180deg,#7a3a0c 6%,#4a2205 55%,#2a1203 100%);
+  --heading-halo:drop-shadow(0 0 1px #fff0c2) drop-shadow(0 0 9px #ffe3a0e6);
   --text-firm:.35px;
   --panel-ornament:#744211;
   --schedule-edge:linear-gradient(to bottom,var(--schedule-gold),transparent 30%,transparent 75%,var(--schedule-gold));
@@ -551,8 +569,21 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .details .section-name{gap:clamp(10px,1.7vw,25px);margin:0 0 5px}
 .details .schedule-heading{margin-bottom:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
 .details > .countdown{margin-top:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
-.schedule-heading h2{font-size:clamp(28px,4.1vw,57px);text-wrap:balance}
+.schedule-heading h2{font-size:clamp(34px,4.8vw,66px);text-wrap:balance}
 .details .section-name h3{margin:0;font-size:var(--title-size);font-weight:650;line-height:1.08;color:var(--panel-ink);text-wrap:balance}
+/* The event's name stands out as the panel's own heading, gilded like its date: gold on the ceremony's red, deep
+   brown on the Haldi gold, each line with the gradient (1lh), set off by the panel's own shadow. */
+@supports (background-clip:text) or (-webkit-background-clip:text){
+ .details .detail-card .section-name h3{
+  background-image:var(--heading-gild);
+  background-size:100% 100%;
+  background-size:100% 1lh;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:var(--heading-halo,none);
+ }
+}
 .te .details .section-name h3{font-weight:400}
 .details .section-name .detail-bloom{width:clamp(25px,3.6vw,44px);height:auto}
 .detail-inner > .heading-lotus{font-size:clamp(11px,2svh,19px)}
@@ -621,7 +652,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .details .info > svg{width:clamp(24px,2.6vw,38px);height:auto;color:var(--panel-accent);stroke-width:1.75}
 .details .info > div{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
 .details .info-label,.details .info strong{font-size:var(--info-size);color:var(--panel-ink);line-height:1.1}
-.details .detail-card :is(.section-name h3,.info-label,.info strong,.schedule-address){
+.details .detail-card :is(.info-label,.info strong,.schedule-address){
   text-shadow:var(--text-halo,none);
   -webkit-text-stroke:var(--text-firm,0) currentColor;
   paint-order:stroke fill;
@@ -707,7 +738,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .details .detail-inner{padding-inline:clamp(12px,3.8vw,25px)}
  /* Phones: larger type. */
  .details .detail-card{
-  --title-size:clamp(26px,min(7.8vw,6.6svh),40px);
+  --title-size:clamp(31px,min(9.2vw,7.6svh),46px);
   --info-size:clamp(20px,min(5.7vw,4.4svh),26px);
  }
  .details .info > svg{width:24px}
@@ -754,7 +785,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 /* Portrait tablets: roomier panels and larger type, as on phones. */
 @media(min-width:671px) and (max-width:1023px) and (orientation:portrait){
  .details .detail-card{
-  --title-size:clamp(32px,5.6vw,50px);
+  --title-size:clamp(37px,6.6vw,58px);
   --info-size:clamp(22px,3.3vw,30px);
  }
  .details .detail-inner{min-height:calc(var(--schedule-screen) * .8);justify-content:center}
