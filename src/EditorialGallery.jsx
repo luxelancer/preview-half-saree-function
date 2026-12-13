@@ -1,23 +1,32 @@
 import React, {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {ChevronLeft, ChevronRight, X} from 'lucide-react';
 
-// Every photo is shown at one size: rows of three on wider screens, two on phones (see gallery.css).
-const tileSizes = '(max-width: 670px) 46vw, (min-width: 1152px) 360px, 31vw';
+const compositionSize = 4;
+const mosaicSizes = [
+  '(min-width: 1152px) 560px, (max-width: 670px) 67vw, 50vw',
+  '(min-width: 1152px) 720px, 65vw',
+  '(min-width: 1152px) 355px, 32vw',
+  '(min-width: 1152px) 355px, 32vw',
+];
+const portraitSizes = '(max-width: 670px) 50vw, (min-width: 1152px) 367px, 33vw';
 
-// The photo viewer's easing.
+// Motion values match the Royal Traditional gallery.
 const easeOut = 'cubic-bezier(.22, 1, .36, 1)';
+const drift = 6; // percent of the image height an image travels as it crosses the screen
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const motionAllowed = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function GalleryMosaic({photos, copy, lang, sectionRef, onOpen}) {
   const headingId = useId();
+  const featured = photos.slice(0, compositionSize);
+  const portraits = photos.slice(compositionSize);
 
   function renderTile(photo, index) {
-    // The frame holds the photo and, while it assembles, its tiles (sequentialAttach.js); without script it is a plain
-    // photo.
+    // The frame is what wipes open; the tile around it stays unclipped so the browser can tell when it is on screen.
     const image = <span className="gallery-frame">
       <img src={photo.preview || photo.src} alt={photo.alt[lang]} width={photo.width} height={photo.height}
         srcSet={photo.preview && `${photo.preview} 640w, ${photo.src} ${photo.width}w`}
-        sizes={tileSizes} loading="lazy" decoding="async" draggable={false}
+        sizes={mosaicSizes[index] || portraitSizes} loading="lazy" decoding="sync" draggable={false}
         style={{objectPosition: photo.position}}/>
     </span>;
     if (!onOpen) return <a key={photo.src} className="gallery-tile" href={photo.src}>{image}</a>;
@@ -26,26 +35,88 @@ export function GalleryMosaic({photos, copy, lang, sectionRef, onOpen}) {
   }
 
   return <section ref={sectionRef} className="editorial-gallery" lang={lang} aria-labelledby={headingId}>
-    <header className="gallery-header">
-      <span className="gallery-ornament" aria-hidden="true">✧</span>
-      <h2 id={headingId}>{copy.title}</h2>
-      <p className="gallery-subtitle">{copy.subtitle}</p>
-    </header>
-    <div className="gallery-grid">{photos.map(renderTile)}</div>
+    <div className="gallery-feature">
+      <header className="gallery-header">
+        <span className="gallery-ornament" aria-hidden="true">✧</span>
+        <h2 id={headingId}>{copy.title}</h2>
+        <p className="gallery-subtitle">{copy.subtitle}</p>
+      </header>
+      <div className="gallery-mosaic">{featured.map(renderTile)}</div>
+    </div>
+    {portraits.length > 0 && <div className="gallery-portraits">
+      {portraits.map((photo, index) => renderTile(photo, index + compositionSize))}
+    </div>}
   </section>;
 }
 
-// The photos assemble from square tiles as the guest scrolls (sequentialAttach.js, loaded with GSAP's ScrollTrigger
-// as its own script once the gallery is on the page).
-function useSequentialAttach(sectionRef) {
-  useEffect(() => {
+// Wipes each tile open as it scrolls in, replays once it is well off screen, and lets each photo drift in its frame.
+function useTileMotion(sectionRef) {
+  useLayoutEffect(() => {
     const section = sectionRef.current;
-    if (!section) return undefined;
-    let detach = null, gone = false;
-    import('./sequentialAttach.js').then(({attachGallery}) => {
-      if (!gone) detach = attachGallery(section);
-    });
-    return () => { gone = true; detach?.(); };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!section || !('IntersectionObserver' in window)) return;
+    let stopMotion = null;
+
+    function startMotion() {
+      const tiles = [...section.querySelectorAll('.gallery-tile')];
+      const nearby = new Set();
+      let frame = 0;
+
+      const update = () => {
+        frame = 0;
+        const half = window.innerHeight / 2;
+        const measured = [...nearby].map(tile => [tile.querySelector('img'), tile.getBoundingClientRect()]);
+        for (const [image, box] of measured) {
+          const progress = clamp((box.top + box.height / 2 - half) / (half + box.height / 2), -1, 1);
+          image.style.translate = `0 ${(-progress * drift).toFixed(2)}%`;
+        }
+      };
+      const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+
+      const reveal = new IntersectionObserver(entries => entries.forEach(({target, isIntersecting}) => {
+        if (isIntersecting) target.dataset.in = '';
+      }), {threshold: .18, rootMargin: '0px 0px -6% 0px'});
+      const reset = new IntersectionObserver(entries => entries.forEach(({target, isIntersecting}) => {
+        if (!isIntersecting) delete target.dataset.in;
+      }), {threshold: 0, rootMargin: '14% 0px 14% 0px'});
+      const near = new IntersectionObserver(entries => {
+        entries.forEach(({target, isIntersecting}) => isIntersecting ? nearby.add(target) : nearby.delete(target));
+        schedule();
+      }, {rootMargin: '12% 0px'});
+
+      section.dataset.motion = '';
+      tiles.forEach(tile => { reveal.observe(tile); reset.observe(tile); near.observe(tile); });
+      window.addEventListener('scroll', schedule, {passive: true});
+      window.addEventListener('resize', schedule, {passive: true});
+
+      return () => {
+        [reveal, reset, near].forEach(observer => observer.disconnect());
+        window.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', schedule);
+        cancelAnimationFrame(frame);
+        delete section.dataset.motion;
+        tiles.forEach(tile => {
+          delete tile.dataset.in;
+          const image = tile.querySelector('img');
+          if (image) image.style.translate = '';
+        });
+      };
+    }
+
+    const sync = () => {
+      if (reducedMotion.matches) {
+        stopMotion?.();
+        stopMotion = null;
+      } else if (!stopMotion) {
+        stopMotion = startMotion();
+      }
+    };
+    sync();
+    reducedMotion.addEventListener('change', sync);
+    return () => {
+      reducedMotion.removeEventListener('change', sync);
+      stopMotion?.();
+    };
   }, [sectionRef]);
 }
 
@@ -62,7 +133,7 @@ export default function EditorialGallery({photos, copy, lang}) {
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [displayed, setDisplayed] = useState(null);
 
-  useSequentialAttach(section);
+  useTileMotion(section);
 
   useEffect(() => {
     if (selectedIndex === null) return;

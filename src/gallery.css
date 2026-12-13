@@ -1,5 +1,11 @@
+.editorial-gallery,
+.gallery-lightbox {
+  --gallery-ease: cubic-bezier(.22, 1, .36, 1);
+  --gallery-ease-inout: cubic-bezier(.77, 0, .175, 1);
+}
+
 .editorial-gallery {
-  --gallery-gap: clamp(12px, 2vw, 22px);
+  --gallery-gap: 10px;
   box-sizing: border-box;
   max-width: 1152px;
   margin-inline: auto;
@@ -39,22 +45,31 @@
 
 .editorial-gallery[lang="te"] .gallery-subtitle { font-style: normal; }
 
-.gallery-grid {
-  --gallery-columns: 3;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+.gallery-mosaic {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "feature wide wide" "feature middle end";
   gap: var(--gallery-gap);
-  overflow-x: clip;   /* the tiles fan out sideways as they arrive: never past the page */
+  aspect-ratio: 4 / 3;
+  max-height: 160svh;
 }
 
-/* Every photo at one size, cropped to 3 : 4 around its focal point (object-position). */
+.gallery-portraits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gallery-gap);
+  margin-block-start: var(--gallery-gap);
+}
+
+.gallery-portraits .gallery-tile { aspect-ratio: 1200 / 1804; }
+
 .gallery-tile {
   position: relative;
   display: block;
-  flex: 0 0 calc((100% - (var(--gallery-columns) - 1) * var(--gallery-gap)) / var(--gallery-columns));
-  aspect-ratio: 3 / 4;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -63,6 +78,14 @@
   cursor: zoom-in;
   touch-action: manipulation;
 }
+
+/* --tile is the tile's column, so each row wipes open left to right. */
+.gallery-mosaic .gallery-tile:nth-child(1) { grid-area: feature; }
+.gallery-mosaic .gallery-tile:nth-child(2) { grid-area: wide; --tile: 1; }
+.gallery-mosaic .gallery-tile:nth-child(3) { grid-area: middle; --tile: 1; }
+.gallery-mosaic .gallery-tile:nth-child(4) { grid-area: end; --tile: 2; }
+.gallery-portraits .gallery-tile:nth-child(3n + 2) { --tile: 1; }
+.gallery-portraits .gallery-tile:nth-child(3n) { --tile: 2; }
 
 .gallery-tile, .gallery-control, .gallery-stage {
   -webkit-tap-highlight-color: transparent;
@@ -76,7 +99,8 @@
   position: absolute;
   inset: 0;
   display: block;
-  background: #b5815a26;   /* where the photo will be: a faint ground the tiles assemble on */
+  overflow: hidden;
+  background: #c49b76;
 }
 
 .gallery-tile img {
@@ -88,38 +112,45 @@
   object-fit: cover;
 }
 
-/* The assembling tiles (sequentialAttach.js): a square grid over the frame, each tile showing its fragment of the
-   photo. The real photo shows once every tile is in place, so the finished photo has no seams. */
-.gallery-pieces {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
-  pointer-events: none;
-}
-
-.gallery-pieces i {
-  display: block;
-  background: var(--photo, none) 0 0 / var(--size) no-repeat;
-  backface-visibility: hidden;
-}
-
-.gallery-pieces.is-moving i { will-change: transform, opacity; }
-.editorial-gallery[data-attach] .gallery-frame:not([data-whole]) img { opacity: 0; }
-.editorial-gallery[data-attach] .gallery-frame[data-whole] .gallery-pieces { visibility: hidden; }
-
 .gallery-tile:focus-visible {
   z-index: 1;
   outline: 2px solid #fff0cc;
   outline-offset: -5px;
 }
 
-/* Phones: two photos a row, at the photos' own 2 : 3, so nothing is cropped (4 × 6 square tiles). */
 @media (max-width: 670px) {
-  .editorial-gallery { --gallery-gap: 10px; }
-  .gallery-grid { --gallery-columns: 2; }
-  .gallery-tile { aspect-ratio: 2 / 3; }
+  .editorial-gallery { --gallery-gap: 6px; }
+  .gallery-mosaic { aspect-ratio: 1; }
+  .gallery-portraits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery-portraits .gallery-tile:nth-child(n) { --tile: 0; }
+  .gallery-portraits .gallery-tile:nth-child(2n) { --tile: 1; }
+}
+
+/* Royal Traditional reveal: the frame wipes open top-down while the photo settles from a close zoom.
+   data-motion is set by script only when motion is allowed, so photos never wait hidden without it. */
+@media (prefers-reduced-motion: no-preference) {
+  .editorial-gallery[data-motion] .gallery-frame {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 1.3s var(--gallery-ease-inout) calc(var(--tile, 0) * 130ms);
+  }
+
+  .editorial-gallery[data-motion] .gallery-tile[data-in] .gallery-frame { clip-path: inset(0); }
+
+  .editorial-gallery[data-motion] .gallery-tile img {
+    scale: 1.14; /* headroom so the scroll drift never shows an edge */
+    transform: scale(1.22);
+    transition: transform 1.7s var(--gallery-ease) calc(var(--tile, 0) * 130ms);
+    will-change: translate;
+  }
+
+  .editorial-gallery[data-motion] .gallery-tile[data-in] img { transform: none; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .editorial-gallery[data-motion] .gallery-tile[data-in]:hover img {
+    transform: scale(1.06);
+    transition: transform 1.1s var(--gallery-ease) 0s;
+  }
 }
 
 html:has(.gallery-lightbox[open]) { overflow: hidden; }
