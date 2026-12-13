@@ -10,9 +10,10 @@ import './venue.css';
 // (318, 124) in the 520 × 208 picture: the lotus seal, the petals, the shadow and the pin's own pivot (venue.css sets
 // each group's transform origin there), so they stay aligned at every size.
 //
-// Once the card is 28% visible (IntersectionObserver), the animation plays once: the dotted lotus seal opens behind
-// the pin; the pin rises from its tip, overshoots a little and settles; seven petals fan upwards and fade. Then
-// everything holds still. Without IntersectionObserver, or with reduced motion, the pin is simply there.
+// Each time the card scrolls into view, 28% visible, from above or below (IntersectionObserver), the animation plays:
+// the dotted lotus seal opens behind the pin; the pin rises from its tip, overshoots a little and settles; seven petals
+// fan upwards and fade. Then everything holds still. Without IntersectionObserver, or with reduced motion, the pin is
+// simply there.
 
 const TIP = {x: 318, y: 124};
 const PLAY_MS = 1950;   // the last petal fades out by 1.88 s
@@ -145,32 +146,38 @@ function MapArt({id}) {
   </svg>;
 }
 
-// 'still': settled (no animation, or not yet supported); 'waiting': hidden until the card is in view; 'playing'.
+// 'still': settled (reduced motion, no IntersectionObserver, or done playing); 'waiting': hidden, ready to play;
+// 'playing'. It plays each time the card comes into view, scrolling down or up: once the card is 28% visible, and
+// again after it has left the screen entirely (it is reset while out of sight, so it never jumps on screen).
 function usePinReveal(card) {
   const [stage, setStage] = useState('still');
-  const [round, setRound] = useState(0);
   useEffect(() => {
     const el = card.current;
     if (!el || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let timer, playing = false;
     setStage('waiting');
-    let timer;
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      setStage('playing');
-      timer = setTimeout(() => setStage('still'), PLAY_MS);   // leave every group static once it has played
-    }, {threshold: .28});
+      if (!entry.isIntersecting) {               // gone from the screen: get ready to play again
+        clearTimeout(timer);
+        playing = false;
+        setStage('waiting');
+      } else if (entry.intersectionRatio >= .28 && !playing) {
+        playing = true;
+        setStage('playing');
+        timer = setTimeout(() => setStage('still'), PLAY_MS);   // leave every group static once it has played
+      }
+    }, {threshold: [0, .28]});
     observer.observe(el);
     return () => { observer.disconnect(); clearTimeout(timer); };
-  }, [card, round]);
-  return [stage, () => setRound(n => n + 1)];
+  }, [card]);
+  return stage;
 }
 
 export default function VenueSection({c, url, label}) {
   const headingId = useId();
   const artId = 'venue-' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const card = useRef(null);
-  const [stage, replay] = usePinReveal(card);
+  const stage = usePinReveal(card);
   return <section className="venue" id="location" aria-labelledby={headingId}>
     <h2 id={headingId}>{c.venueLabel}</h2>
     <span className="heading-lotus" aria-hidden="true"><span className="heading-lotus-emblem"/></span>
@@ -185,6 +192,5 @@ export default function VenueSection({c, url, label}) {
     <a className="venue-link" href={url} target="_blank" rel="noopener noreferrer">
       <MapPin size={18} aria-hidden="true"/>{label}
     </a>
-    {import.meta.env.DEV && <button type="button" className="venue-replay" onClick={replay}>Replay</button>}
   </section>;
 }
