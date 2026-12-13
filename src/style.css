@@ -426,7 +426,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .details .detail-card-ceremony{
   --carving-strength:1;
   --glow-color:#ff9f6e2e;
-  --glint-color:#ffd28af2;
+  --glint-color:#f2b1a0e0;   /* rose-gold, so the moving light blends with the burgundy */
 }
 /* Carved panels. Each panel's colour flows down it as it scrolls in (see .detail-flood). The carving is the
    peacock-and-lotus pattern (panel-pattern-<shape>.webp), which carries light and shade through any colour, so the
