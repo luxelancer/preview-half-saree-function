@@ -15,16 +15,16 @@ it is ever drawn at on a high-density screen, so nothing looks soft, and nothing
                                                                        fidelity as the earlier 1920 file, 40% smaller
   countdown-reference.webp     -> public/art/countdown-emblem.webp  the countdown's lehenga emblem, cropped from the
                                                                        supplied countdown artwork
-  invitation-music-original.mp3 -> public/invitation-music.mp3     128 kb/s stereo MP3 (needs ffmpeg)
+  invitation-music-original.mp3 -> public/invitation-music.mp3     original MP3, unchanged
   invitation-favicon.png       -> public/favicon.ico                the browser tab icon at 16, 32 and 48 px, with its
                                                                        transparent rounded corners
                                -> public/apple-touch-icon.png       180 px for iPhone home screens, its corners filled
                                                                        with the icon's burgundy (iOS rounds them itself
                                                                        and would show transparency as black)
 
-Needs Pillow; ffmpeg for the music.
+Needs Pillow.
 """
-import pathlib, shutil, subprocess
+import pathlib, shutil
 from PIL import Image
 
 SRC = pathlib.Path('source-art')
@@ -55,13 +55,7 @@ save(fit(portrait, 2560), 'family-portrait-2560.webp', quality=84)
 reference = Image.open(SRC / 'countdown-reference.webp').convert('RGB')
 save(reference.crop((448, 66, 448 + 552, 66 + 211)), 'countdown-emblem.webp', quality=92)
 
-if shutil.which('ffmpeg'):
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC / 'invitation-music-original.mp3',
-                    '-codec:a', 'libmp3lame', '-b:a', '128k', '-compression_level', '0', '-map_metadata', '-1',
-                    'public/invitation-music.mp3'], check=True)
-    print('public/invitation-music.mp3', f"{pathlib.Path('public/invitation-music.mp3').stat().st_size / 1024:.0f} KB")
-else:
-    print('ffmpeg not found: the music was left as it is')
+shutil.copyfile(SRC / 'invitation-music-original.mp3', 'public/invitation-music.mp3')
 
 icon = Image.open(SRC / 'invitation-favicon.png').convert('RGBA')
 icon.save(PUBLIC / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
