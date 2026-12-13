@@ -111,7 +111,7 @@ function MangoCorner({side}) {
       {mangoLayers.map(({path}, i) =>
         <clipPath key={i} id={`${id}-${i}`}><path d={path}/></clipPath>)}
     </defs>
-    {side === 'left' && <image href="/art/mango-bracket.webp" x="2" y="-105" width="520" height="260"/>}
+    <image href="/art/mango-bracket.webp" x="0" y="-38" width="430" height="215"/>
     {mangoLayers.map(({pivot}, i) =>
       <g key={i} className={pivot && 'mango-strand'} style={{transformOrigin: pivot}}>
         <use href={`#${id}`} clipPath={`url(#${id}-${i})`}/>
@@ -145,7 +145,7 @@ function DateAndTime({start, schedule, zone}) {
     </div>
     <ScheduleDivider/>
     <div className="info">
-      <AlarmClock aria-hidden="true"/>
+      <AlarmClock className="event-clock" aria-hidden="true"/>
       <div>
         {schedule.morning && <div className="info-label">{schedule.morning}</div>}
         <strong><time dateTime={start} title={zone}>{schedule.time}</time></strong>

@@ -40,15 +40,40 @@
 }
 .meet-toran, .meet-spray {
   position: absolute;
-  background: url('/art/celebrant-lotus.webp') center / contain no-repeat;
   aspect-ratio: 3 / 4;
   filter: drop-shadow(1px 6px 5px #8849144d);
 }
+.meet-spray { background: url('/art/celebrant-lotus.webp') center / contain no-repeat }
 .meet-toran {
-  background-image: url('/art/celebrant-toran.webp');
   aspect-ratio: 2 / 3;
   width: 79%;
   top: -2px;
+}
+.meet-toran span, .meet-toran::before, .meet-toran::after {
+  position: absolute;
+  inset: 0;
+  background: url('/art/celebrant-toran.webp') center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The jasmine clears the leaves at 34% of the original artwork's height. */
+  .meet-toran span { clip-path: polygon(0 0,100% 0,100% 34.5%,22% 34.5%,22% 100%,0 100%) }
+  .meet-side.right .meet-toran { --sway-delay: -2.4s }
+  .meet-toran::before, .meet-toran::after {
+    content: "";
+    clip-path: inset(34% 55% 0 22%);
+    transform-origin: 31.5% 34%;
+    animation: jasmine-sway 3.2s ease-in-out var(--sway-delay, -.7s) infinite alternate;
+  }
+  .meet-toran::after {
+    clip-path: inset(34% 0 0 45%);
+    transform-origin: 56% 34%;
+    animation-duration: 2.7s;
+    animation-direction: alternate-reverse;
+  }
+}
+@keyframes jasmine-sway {
+  from { transform: rotate(-3deg) }
+  to { transform: rotate(3deg) }
 }
 .meet-card {
   container-type: inline-size;

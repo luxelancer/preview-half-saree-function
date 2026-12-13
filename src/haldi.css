@@ -13,16 +13,12 @@
   padding: calc(var(--arch-height) + clamp(6px, 1vw, 16px)) 0 calc(var(--arch-height) + clamp(14px, 2.4vw, 36px));
   box-sizing: border-box;
   text-align: center;
-  color: #501717;
+  color: var(--panel-ink);
   font-weight: 400;
   line-height: 1.35;
-  /* The date and time are the ceremony's (DateAndTime in main.jsx, styled in style.css), in the Haldi's colours: maroon
-     ink, a cream numeral like the name, and cream ornaments. */
-  --panel-ink: #501717;
-  --panel-accent: #761c36;
-  --panel-ornament: #fff2c5;
-  --date-gild: linear-gradient(180deg, #fffbea 12%, #ffe5a8 88%);
-  --numeral-halo: drop-shadow(0 1px 1px #8a3c0a59);
+  --panel-ink: #41141a;
+  --panel-accent: #68132a;
+  --panel-ornament: #fff2ce;
   --info-size: clamp(17px, min(2.15cqi, 3.3svh), 30px);
 }
 
@@ -42,10 +38,10 @@
 .mango-corner-right { right: 0; transform: scaleX(-1); --phase: -1.7s }
 @media (prefers-reduced-motion: no-preference) {
   .mango-strand {
-    animation: mango-sway 4s ease-in-out var(--phase, 0s) infinite alternate;
+    animation: mango-sway 2.6s ease-in-out var(--phase, -1s) infinite alternate;
   }
-  .mango-strand:nth-of-type(3) { animation-duration: 3.3s; animation-direction: alternate-reverse }
-  .mango-strand:last-child { animation-duration: 4.5s }
+  .mango-strand:nth-of-type(3) { animation-duration: 2.2s; animation-direction: alternate-reverse }
+  .mango-strand:last-child { animation-duration: 2.9s }
 }
 @keyframes mango-sway {
   from { transform: rotate(-2.4deg) }
@@ -93,21 +89,23 @@
   margin: 0;
 }
 .haldi h3 {
-  color: #761c36;
+  color: var(--panel-ink);
   font: 400 clamp(34px, 3.8cqi, 56px)/1.3 var(--telugu);
 }
 .haldi-name {
   margin-top: clamp(4px, 1.2vw, 20px);
   font-size: clamp(64px, 7.6cqi, 110px);
-  color: #fff1c4;
+  color: var(--panel-accent);
   line-height: 1.3;
 }
-/* .haldi .haldi-when, so it wins over the ceremony's .details .info-grid (full width, no margin). */
-.haldi .haldi-when { width: max-content; max-width: 90%; margin: clamp(14px, 2.2vw, 34px) 0 0 }
+.haldi .haldi-when { width: 90%; margin: clamp(14px, 2.2vw, 34px) 0 0 }
 .te .haldi .haldi-when { margin-top: clamp(20px, 3.2vw, 48px) }   /* clear of the name's low conjuncts */
-.en .haldi .date-day { color: #fff1c4 }   /* English numerals are plain ink (english.css): cream here, like the name */
+.haldi .date-day {
+  color: var(--panel-accent);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
 .haldi .info { padding-block: clamp(4px, .9svh, 10px) }
-.haldi .info-grid > .schedule-divider { width: min(100%, 300px) }
 .en .haldi h3 { font-family: var(--font-heading) }
 .en .haldi-name { font: 700 min(8.7cqi, 136px)/1.15 var(--font-signature) }
 .en .haldi h3 + .haldi-name { margin-top: clamp(8px, 1.4vw, 22px) }
@@ -126,26 +124,27 @@
 @media (max-width: 670px) {
   /* The girl sits below the details here, across the bottom: they keep clear of her height. */
   .haldi {
+    --girl-width: min(65vw, 375px);
     --info-size: clamp(18px, 5vw, 24px);
     min-height: 0;
     padding-top: calc(var(--arch-height) + clamp(24px, 9vw, 48px));
-    padding-bottom: calc(min(54vw, 310px) * 1396 / 1127 + var(--border-h) * .2 + 10px);
+    padding-bottom: calc(var(--girl-width) * 1396 / 1127 + var(--border-h) * .2 + 10px);
   }
-  .haldi-girl { width: min(54%, 310px) }
+  .haldi-girl { width: var(--girl-width) }
 }
 @media (prefers-reduced-motion: no-preference) {
   .haldi-girl { animation: haldi-breathe 4s ease-in-out infinite alternate }
   .haldi-lid {
     transform-origin: 0 -36px;
-    animation: haldi-blink 6s ease-in-out infinite;
+    animation: haldi-blink 4.4s ease-in-out infinite;
   }
 }
 .haldi-lid { opacity: 0 }
 @keyframes haldi-blink {
-  0%, 27%, 31%, 85%, 89%, 100% { opacity: 0; transform: scaleY(0) }
-  27.4%, 85.4% { opacity: 1; transform: scaleY(.2) }
-  28.6%, 29.1%, 86.6%, 87.1% { opacity: 1; transform: scaleY(1) }
-  30.6%, 88.6% { opacity: 1; transform: scaleY(.2) }
+  0%, 27%, 33%, 85%, 91%, 100% { opacity: 0; transform: scaleY(0) }
+  27.5%, 85.5% { opacity: 1; transform: scaleY(.2) }
+  29%, 29.6%, 87%, 87.6% { opacity: 1; transform: scaleY(1) }
+  32.5%, 90.5% { opacity: 1; transform: scaleY(.2) }
 }
 @keyframes haldi-breathe {
   from { transform: translateY(0) }

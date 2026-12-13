@@ -42,7 +42,7 @@ export default function Celebrant({copy,photo}) {
   const {occasion,heading,message}=copy.celebrant;
   return <section id="celebrant" className="meet" aria-labelledby="meet-heading">
     {['left','right'].map(side=><div aria-hidden="true" className={'meet-side '+side} key={side}>
-      <div className="meet-toran"/>
+      <div className="meet-toran"><span/></div>
     </div>)}
     <div className="meet-card">
       <p className="meet-occasion">{occasion}</p>

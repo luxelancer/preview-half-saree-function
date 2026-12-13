@@ -628,6 +628,22 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 @keyframes schedule-divider-line{to{transform:scaleX(1)}}
 @keyframes schedule-divider-motif{to{opacity:1;transform:scale(1)}}
 .details .info > svg{width:clamp(24px,2.6vw,38px);height:auto;color:var(--panel-accent);stroke-width:1.75}
+@media (prefers-reduced-motion: no-preference) {
+  .event-clock {
+    transform-origin: 50% 68%;
+    animation: clock-ring 4.2s ease-in-out 1s infinite;
+  }
+  :is(.detail-card,.haldi-when).armed:not(.seen) .event-clock { animation-play-state: paused }
+}
+@keyframes clock-ring {
+  0%, 20%, 100% { transform: rotate(0) }
+  2% { transform: rotate(-9deg) }
+  5% { transform: rotate(9deg) }
+  8% { transform: rotate(-7deg) }
+  11% { transform: rotate(5deg) }
+  14% { transform: rotate(-3deg) }
+  17% { transform: rotate(1.5deg) }
+}
 .details .info > div{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
 .details .info-label,.details .info strong{font-size:var(--info-size);color:var(--panel-ink);line-height:1.1}
 .details .detail-card :is(.info-label,.info strong,.schedule-address){
