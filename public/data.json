@@ -62,12 +62,22 @@
     "height": 1277,
     "alt": {"te": "గీతాన్విత తన కుటుంబంతో", "en": "Geethanvitha with her family"}
   },
-  "credit": {
-    "text": "Crafted with love by",
-    "name": "Luxelancer",
-    "url": "",
-    "instagram": "https://www.instagram.com/luxelancer/"
-  },
+  "credits": [
+    {
+      "show": true,
+      "text": "Crafted with love by",
+      "name": "Luxelancer",
+      "url": "",
+      "underline": true,
+      "instagram": "https://www.instagram.com/luxelancer/"
+    },
+    {
+      "show": true,
+      "text": "Photography by",
+      "name": "Frozen Studios",
+      "instagram": "https://www.instagram.com/myfrozenstudios"
+    }
+  ],
   "share": {
     "url": "",
     "welcome": {
