@@ -66,6 +66,12 @@
   inset: 3% 0;
   background: radial-gradient(ellipse at 50% 35%, #e9951c, #df8810 58%, #c66a0c);
   z-index: -2;
+  /* The scroll-synced water and drifting light (.detail-flood and .detail-glow in style.css, driven from main.jsx as
+     in the ceremony panel) stay inside the yellow, under the girl, the lamp and the words. */
+  overflow: hidden;
+  --flood-edge: #b85c06;
+  --flood-deep: #8f4203;
+  --glow-color: #fff3c442;
 }
 .haldi-frame::before {
   content: "";

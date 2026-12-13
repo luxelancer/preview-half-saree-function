@@ -338,6 +338,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 /* Letterpress contours and painted botanical corners. */
 .details{--details-gutter:max(15px,3vw);position:relative;overflow-x:clip;padding:clamp(48px,4.9vw,72px) var(--details-gutter) 0;text-align:center}
+/* Room between the celebrant's closing lotus divider and the schedule's hanging mango corners. */
+.meet + .details{margin-top:clamp(36px,6vw,110px)}
 .details{
   --schedule-wave-height:clamp(100px,min(20vw,31svh),265px);
   /* The lotus border's height. Its drops are spaced at 0.626 of it, as in the supplied artwork, which shows about
@@ -521,7 +523,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   pointer-events:none;
 }
 .schedule-sequence.is-flowing .detail-flood{display:block}
-.detail-card.is-near .detail-flood{will-change:transform}
+:is(.detail-card,.haldi).is-near .detail-flood{will-change:transform}
 .flood-crest{
   position:absolute;
   left:0;
@@ -573,7 +575,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   width:100%;
   transform:translate3d(50%,0,0);
 }
-.detail-card.is-near :is(.detail-glow,.detail-shine) i{will-change:transform}
+:is(.detail-card,.haldi).is-near :is(.detail-glow,.detail-shine) i{will-change:transform}
 .detail-glow i{background:radial-gradient(ellipse 50% 46% at 50% 44%,var(--glow-color),transparent)}
 .detail-shine{
   /* Let moving highlights fall off with the relief at both ends. */
@@ -586,7 +588,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .detail-shine i{background:linear-gradient(102deg,transparent 22%,var(--glint-color) 50%,transparent 78%)}
 @media(prefers-reduced-motion:no-preference){
  .detail-glow,.detail-shine{transition:opacity 1.2s ease .9s}
- .detail-card.armed:not(.seen) :is(.detail-glow,.detail-shine){opacity:0}
+ .detail-card.armed:not(.seen) :is(.detail-glow,.detail-shine),
+ .haldi:has(.haldi-when.armed:not(.seen)) .detail-glow{opacity:0}
 }
 .schedule-fronds{
   position:absolute;

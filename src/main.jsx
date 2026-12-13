@@ -127,7 +127,10 @@ function HaldiPanel({copy, start}) {
   const titleId = useId();
   const {haldi} = copy;
   return <SilkRise as="section" anchor="h3" className="haldi" aria-labelledby={titleId}>
-    <span aria-hidden="true" className="haldi-frame"/>
+    <span aria-hidden="true" className="haldi-frame">
+      <span className="detail-flood"><span className="flood-crest"/></span>
+      <span className="detail-glow"><i/></span>
+    </span>
     <HaldiGirl/>
     <h3 data-silk="heading" id={titleId}>{haldi.title}</h3>
     <p data-silk="paragraph" className="haldi-name">{copy.name}</p>
@@ -288,7 +291,7 @@ function PageEffects(){
    });
    return()=>obs.disconnect();
  },[]);
- // Scroll-synced liquid colour in the event panels. Each panel already carries its finished colour; a deeper shade of
+ // Scroll-synced liquid colour in the event panels (the Haldi and the ceremony). Each panel already carries its finished colour; a deeper shade of
  // the same colour (.detail-flood) covers the part below a water line and slides down out of the way. The line chases
  // the bottom of the screen with easing, so while you scroll the colour visibly flows down the panel like water, and at rest everything on screen is in its finished
  // colour. The water line ripples sideways on its own (a CSS animation) and swells with the speed of the flow; a soft
@@ -300,8 +303,9 @@ function PageEffects(){
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    const sequence=document.querySelector('.schedule-sequence');
    if(!sequence)return;
-   const panels=[...sequence.querySelectorAll('.detail-card')].map(card=>({
-     card,surface:card.querySelector('.detail-surface'),flood:card.querySelector('.detail-flood'),crest:card.querySelector('.flood-crest'),
+   // The Haldi has no carving, so it has the water and the drifting light but no glint (shine).
+   const panels=[...sequence.querySelectorAll('.detail-card, .haldi')].map(card=>({
+     card,surface:card.querySelector('.detail-surface, .haldi-frame'),flood:card.querySelector('.detail-flood'),crest:card.querySelector('.flood-crest'),
      glow:card.querySelector('.detail-glow i'),shine:card.querySelector('.detail-shine i'),
      painted:null,crestHeight:0,
    }));
@@ -326,7 +330,7 @@ function PageEffects(){
      const at=1-pass;
      const light=`translate3d(${(at*100).toFixed(2)}%,0,0)`;
      panel.glow.style.transform=light;
-     panel.shine.style.transform=light;
+     if(panel.shine)panel.shine.style.transform=light;
      return [next!==goal,Math.abs(next-current)];
    };
    const update=now=>{
@@ -371,7 +375,7 @@ function PageEffects(){
      window.removeEventListener('resize',resize);
      cancelAnimationFrame(frame);
      sequence.classList.remove('is-flowing');
-     panels.forEach(panel=>{panel.card.classList.remove('is-near');[panel.flood,panel.glow,panel.shine].forEach(el=>el.style.transform='');panel.crest.style.scale='';});
+     panels.forEach(panel=>{panel.card.classList.remove('is-near');[panel.flood,panel.glow,panel.shine].forEach(el=>{if(el)el.style.transform=''});panel.crest.style.scale='';});
    };
  },[]);
  return null;
