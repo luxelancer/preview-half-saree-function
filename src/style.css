@@ -491,6 +491,15 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   isolation:isolate;
   background:var(--mulberry-paper);
 }
+/* Continuous paper grain under the carving and both arch tips. */
+.detail-paper::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url('/envelope/lotus/grain.png') center / 240px repeat;
+  mix-blend-mode:soft-light;
+  opacity:.42;
+}
 .with-join .detail-card-ceremony .schedule-fronds{display:none}
 /* Liquid colour. The paper always carries the finished colour. .detail-flood is a deeper shade of the same colour
    (the darker envelope pocket tones) covering the panel below a water
@@ -534,15 +543,24 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   position:absolute;
   /* The carving and its highlights fill only the part of the panel that is burgundy edge to edge: below the arch at
      its top and above the one at its bottom. The arch's corners reach a full --arch-height into the panel, so a
-     carving drawn under them would lose its corner birds and flowers; the arch's crown and dip stay plain. */
+     carving drawn under them would lose its corner birds and flowers. */
+  /* Fade only inside the actual picture, including any exposed side edges. */
+  --picture:var(--pattern-at,center) / var(--pattern-size,contain) no-repeat;
+  --side:var(--side-fade,0px);
+  --side-mask:linear-gradient(90deg,transparent,#000 var(--side) calc(100% - var(--side)),transparent) var(--picture);
+  --feather:clamp(12px,1.8vw,36px);
+  --edge-fade:linear-gradient(transparent,#0009 calc(var(--feather) * .32),
+    #000 var(--feather) calc(100% - var(--feather)),#0009 calc(100% - var(--feather) * .32),transparent) var(--picture);
   inset:var(--relief-top,var(--arch-height)) 0 var(--arch-height);
 }
 .schedule-sequence:not(.with-join) .detail-relief,
 .schedule-sequence:not(.with-join) .detail-shine{--relief-top:0px}   /* no arch above the first panel */
 .detail-relief{
-  background:var(--pattern) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
-  /* Its top and bottom edges cross the plain crown and dip of the arches, so they fade in rather than show a seam. */
-  mask:linear-gradient(transparent,#000 12px calc(100% - 12px),transparent);
+  background:var(--pattern) var(--picture);
+  -webkit-mask:var(--edge-fade),var(--side-mask);
+  -webkit-mask-composite:source-in;
+  mask:var(--edge-fade),var(--side-mask);
+  mask-composite:intersect;
   mix-blend-mode:overlay;
   opacity:var(--carving-strength,.9);
   pointer-events:none;
@@ -558,8 +576,12 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .detail-card.is-near :is(.detail-glow,.detail-shine) i{will-change:transform}
 .detail-glow i{background:radial-gradient(ellipse 50% 46% at 50% 44%,var(--glow-color),transparent)}
 .detail-shine{
-  -webkit-mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
-  mask:var(--glint) var(--pattern-at,center) / var(--pattern-size,cover) no-repeat;
+  /* Let moving highlights fall off with the relief at both ends. */
+  --highlights:var(--glint) var(--picture);
+  -webkit-mask:var(--highlights),var(--edge-fade),var(--side-mask);
+  -webkit-mask-composite:source-in;
+  mask:var(--highlights),var(--edge-fade),var(--side-mask);
+  mask-composite:intersect;
 }
 .detail-shine i{background:linear-gradient(102deg,transparent 22%,var(--glint-color) 50%,transparent 78%)}
 @media(prefers-reduced-motion:no-preference){

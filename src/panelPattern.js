@@ -8,9 +8,8 @@
 //    text and icons themselves, not their full-width boxes.
 // 2. The details may move up or down (--content-shift) as long as they stay clear of the ribbons.
 // Of the positions that fit, the one nearest the middle of the empty centre is used.
-// 3. The whole carving always shows: it is never enlarged past the panel, only stretched a little towards the panel's
-//    shape (MAX_STRETCH) and, past that, cropped as little as it must be. So the details are fitted to the carving, not
-//    the carving to the details. The empty centre is an oval, narrowest at the top and bottom. Until no text touches
+// 3. Fit the complete picture proportionally and centre it on the paper.
+//    The empty centre is an oval, narrowest at the top and bottom. Until no text touches
 //    the carving: the panel grows at the bottom (--pattern-room, at most GROWTH), which makes the carving's space
 //    taller, so a taller shape with a taller empty centre fits it; a heading much wider than the oval wraps onto
 //    balanced lines, then is scaled down on one line (to 88%, at most MIN_HEADING_SCALE); the date and time never wrap:
@@ -18,17 +17,13 @@
 //    panel first or fitting the text first, and the cheaper is kept (see cost).
 import {PATTERNS} from './panelPatternShapes.js';
 
-// How far a picture may be stretched to fit a panel whose shape falls between two pictures. Past this the picture is
-// cropped instead: evenly from both sides, or from the bottom only, so the birds and flowers along its top edge always
-// show whole below the border and never look squashed.
-const MAX_STRETCH = 1.1;
 const GROWTH = .6;         // the panel may grow by up to 60% of its natural height
 const MIN_SCALE = .8;      // a block too wide for the oval even when wrapped is scaled down to at most this
 const MIN_HEADING_SCALE = .7;   // headings are large, so one can go further (a long Telugu word cannot wrap)
 const MIN_WRAP = .75;      // wrapped text keeps at least this share of its one-line width
 const PASSES = 8;          // place, narrow, place again: at most this many rounds
 const BRUSH = 0;           // text never reaches into the carving (the measured empty centre already keeps a margin)
-const CROP_ROOM = .15;     // the panel may grow by up to 15% more than its text needs, to show the carving whole
+const FIT_ROOM = .15;     // the panel may grow by up to 15% more than its text needs, to reduce empty margins
 const ROOM_STEP = 6;       // px
 const SHIFT_STEP = 3;      // px
 
@@ -37,15 +32,6 @@ function pickPattern(aspect) {
   for (const pattern of PATTERNS)
     if (Math.abs(Math.log(pattern.aspect / aspect)) < Math.abs(Math.log(best.aspect / aspect))) best = pattern;
   return best;
-}
-
-// Size a picture of shape `aspect` to cover a box of w × h: stretched up to MAX_STRETCH towards the box's shape, then
-// scaled to cover it. Returns the drawn width and height.
-function coverSize(aspect, w, h) {
-  const box = w / h;
-  const stretch = Math.min(MAX_STRETCH, Math.max(1 / MAX_STRETCH, box / aspect));
-  const drawn = aspect * stretch;
-  return drawn > box ? [h * drawn, h] : [w, w / drawn];
 }
 
 // The text and icons of an element, as one rectangle.
@@ -125,17 +111,18 @@ export function fitPanelPattern(card) {
       const space = height - artTop - artBottom;
       if (space <= 0) return null;
       const pattern = pickPattern(width / space);
-      const [w, h] = coverSize(pattern.aspect, width, space);
-      const x = (width - w) / 2, y = artTop;   // in the card's coordinates: centred across, from the top
+      const w = Math.min(width, space * pattern.aspect);
+      const h = w / pattern.aspect;
+      const x = (width - w) / 2, y = artTop + (space - h) / 2;
       const low = clearTop - top, high = height - clearBottom - bottom;   // shifts that keep clear of the ribbons
       const middle = y + pattern.middle * h - (top + bottom) / 2;          // the shift that centres the details
-      const crop = (w - width) + Math.max(0, h - space);   // px of carving cut off at the sides and the bottom
+      const margin = (width - w) + (space - h);
       let found = null;
       const tryShift = s => {
         const miss = overflow(blocks, pattern.spans, x, y, w, h, s, width * BRUSH);
-        // Prefer: fewer px outside the empty centre, then less carving cut off, then a shorter panel, then details
+        // Prefer: fewer px outside the empty centre, then less empty margin, then a shorter panel, then details
         // nearer its middle.
-        const score = miss * 1000 + crop * 4 + extra * 2 + Math.abs(s - middle);
+        const score = miss * 1000 + margin * 4 + extra * 2 + Math.abs(s - middle);
         if (!found || score < found.score) found = {score, miss, extra, s, pattern, w, h, x, y};
       };
       if (low > high) {
@@ -148,8 +135,8 @@ export function fitPanelPattern(card) {
       return found;
     };
 
-    // The shortest panel that fits, or a little taller if that shows the carving whole: heights are tried coarsely
-    // up to CROP_ROOM past the first that fits, then finely around the best.
+    // The shortest panel that fits, or a little taller if that reduces the margins: heights are tried coarsely
+    // up to FIT_ROOM past the first that fits, then finely around the best.
     let best = null;
     const consider = extra => {
       const found = at(extra);
@@ -161,7 +148,7 @@ export function fitPanelPattern(card) {
     for (let extra = 0; extra <= stop; extra += coarse) {
       const found = consider(extra);
       if (!found) return null;
-      if (found.miss === 0 && stop === limit) stop = Math.min(limit, extra + natural * CROP_ROOM);
+      if (found.miss === 0 && stop === limit) stop = Math.min(limit, extra + natural * FIT_ROOM);
     }
     if (!best) return null;
     const near = best.extra;
@@ -260,6 +247,7 @@ export function fitPanelPattern(card) {
     card.style.setProperty('--glint', `url('/art/panel-glint-${best.pattern.shape}.webp')`);
     card.dataset.patternMiss = Math.round(best.miss);   // px outside the empty centre: 0 when the details fit
     card.style.setProperty('--pattern-size', `${best.w.toFixed(1)}px ${best.h.toFixed(1)}px`);
+    card.style.setProperty('--side-fade', Math.min(28, best.x * 2, best.w * .045).toFixed(2) + 'px');
     card.style.setProperty('--pattern-at', `${best.x.toFixed(1)}px ${(best.y - best.artTop).toFixed(1)}px`);   // in .detail-relief
     if (Math.abs(best.extra - room) >= 1) {
       room = best.extra;
