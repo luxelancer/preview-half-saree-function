@@ -27,8 +27,8 @@ AddCharset utf-8 .html .css .js .json .ics .svg
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # Never serve hidden files: the .git folder Hostinger's Git deployment leaves in public_html, or this file. Only
-  # .well-known stays reachable, for the SSL certificate check.
+  # Never serve hidden files (this one, or a .git folder should one ever be deployed). Only .well-known stays
+  # reachable, for the SSL certificate check.
   RewriteRule (^|/)\.(?!well-known/) - [R=404,L]
 
   # Mark files for the caching rules below.

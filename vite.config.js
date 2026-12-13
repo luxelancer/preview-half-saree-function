@@ -52,7 +52,7 @@ export default defineConfig({
       const data = await readData();
       const productionUrl = SITE_URL || data.share.url || (host && `https://${host}`);
       if (!productionUrl && !server) {
-        console.warn('\nSet share.url in public/data.json (or SITE_URL for the build) to the invitation\'s address '
+        console.warn('\nSet share.url in public/data.json (or the SITE_URL environment variable) to the invitation\'s address '
           + '(https://…), or link previews will show no picture.\n');
       }
       const title = bilingualTitle(data.copy);
