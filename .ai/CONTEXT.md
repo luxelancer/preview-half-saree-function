@@ -2,7 +2,7 @@
 
 ## Purpose and requirements
 
-This is a bilingual Telugu and English static Pattu Voni invitation. Guests can read the event schedule and venue, open Maps, add both events to Google Calendar or another calendar, see a countdown, and browse portraits. Telugu is the default language. Every page load starts in Telugu. English can be selected during the visit. The application has no backend, database, analytics, or guest-data collection.
+This is a bilingual Telugu and English static Pattu Voni invitation. Guests can read the event schedule and venue, open Maps, add the ceremony to Google Calendar or another calendar, see a countdown, and browse portraits. Telugu is the default language. Every page load starts in Telugu. English can be selected during the visit. The application has no backend, database, analytics, or guest-data collection.
 
 ## Architecture and entry points
 

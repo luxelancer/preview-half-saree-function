@@ -210,8 +210,8 @@ function CountdownCard({value, previous, unit}) {
   </div>;
 }
 
-// Save-to-calendar choices, always shown under the countdown: one Google link per event (Google Calendar can't open
-// .ics files on Android), plus the .ics file holding both.
+// Save-to-calendar choices for the ceremony, always shown under the countdown: a Google link (Google Calendar can't
+// open .ics files on Android), plus the .ics file for every other calendar.
 function CalendarMenu({c, lang, events, timeZone}) {
   const headingId = useId();
   return <div className="calendar-menu">

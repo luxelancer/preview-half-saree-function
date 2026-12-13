@@ -62,7 +62,8 @@ export function countdown(start, now = Date.now()) {
 
 const hour = 3600 * 1000;
 
-// Both calendar entries for one language, in date order. Expects copy prepared by prepareInvitation.
+// The ceremony's calendar entry for one language (the Haldi is shown on the page but not offered for calendars), as a
+// list, which the menu and the .ics both take. Expects copy prepared by prepareInvitation.
 export function calendarEvents(event, copy, lang) {
   const c = copy[lang];
   const host = c.name + (c.nameSuffix || '');
@@ -70,20 +71,7 @@ export function calendarEvents(event, copy, lang) {
     + (lang === 'te' ? schedule.morning + ' ' : '') + schedule.time;
   const location = copy.en.venue + ', ' + copy.en.city; // English geocodes reliably in every calendar app
   const ceremonyTitle = c.pageTitle || c.title;
-  const events = [];
-
-  if (event.haldiStart && c.haldi) {
-    events.push({
-      uid: 'haldi-' + event.calendarUid,
-      title: c.haldi.title,
-      summary: host + ' ' + c.haldi.title,
-      start: event.haldiStart,
-      end: event.haldiEnd || new Date(Date.parse(event.haldiStart) + 2 * hour).toISOString(),
-      location: c.haldi.venue,   // the Haldi may have no venue: then the entry has no location
-      description: [when(c.haldi), c.haldi.venue].filter(Boolean).join('\n'),
-    });
-  }
-  events.push({
+  return [{
     uid: event.calendarUid,
     title: ceremonyTitle,
     summary: host + ' ' + ceremonyTitle,
@@ -92,8 +80,7 @@ export function calendarEvents(event, copy, lang) {
     location,
     description: [when(c), c.venue + ', ' + c.city, event.mapsPin && c.pin + ': ' + event.mapsPin]
       .filter(Boolean).join('\n'),
-  });
-  return events;
+  }];
 }
 
 const utcStamp = value => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
