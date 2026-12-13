@@ -1,12 +1,6 @@
 .invitation {
-  --wall-tone: #e8cbad;
+  --wall-tone: #fae8cf;
   --light-x: 57%; --light-y: 44%; --light-end: 51%;
-}
-
-@media (max-width: 1100px) and (max-aspect-ratio: 4/5) {
-  .invitation {
-    --wall-tone: #eec6a1;
-  }
 }
 
 @media (max-width: 670px) {
@@ -16,7 +10,7 @@
 }
 
 .hero-light {
-  --hero-light: radial-gradient(ellipse at var(--light-x) var(--light-y), #fff0dd3a, transparent var(--light-end));
+  --hero-light: radial-gradient(ellipse at var(--light-x) var(--light-y), #fff0dd16, transparent var(--light-end));
 }
 
 .plaster-flow, .gallery-static {

@@ -6,7 +6,7 @@
 .te{font-family:var(--telugu);font-weight:400;font-synthesis-weight:none}.en{font-family:var(--serif)}
 .hero{position:relative;isolation:isolate;display:grid;place-items:center;background:var(--wall-tone)}
 .art,.hero-light{position:absolute;inset:0;pointer-events:none}
-.art{z-index:-3;overflow:hidden}.art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top;animation:enscene 2.3s cubic-bezier(.19,1,.22,1) both}
+
 .hero-light{z-index:-2;background:var(--hero-light);animation:light 9s ease-in-out 2s infinite alternate}
 .language{position:absolute;z-index:2;display:flex;gap:2px;padding:3px;border-radius:50px;background:#f9e9cca8;border:1px solid #f5d695cc;backdrop-filter:blur(8px);box-shadow:0 3px 14px #39160937}
 .language button{border:0;border-radius:32px;background:transparent;color:#541b22;min-height:37px;min-width:53px;padding:0 10px;font:600 14px system-ui,sans-serif;cursor:pointer;transition:background .25s,color .25s}
@@ -15,7 +15,7 @@
 .hero-item{animation:ink-in 1.08s cubic-bezier(.19,1,.22,1) both}
 .hero-item:nth-child(2){animation-delay:.16s}.hero-item:nth-child(3){animation-delay:.28s}.hero-item:nth-child(5){animation-delay:.52s}.hero-item:nth-child(6){animation-delay:.67s}
 .mark{color:#703719;margin-bottom:clamp(15px,2.8vw,37px);font-size:clamp(16px,1.65vw,22px);line-height:1.15}
-.ganesh{width:clamp(53px,5.45vw,82px);margin:0 auto 10px;color:#945424}
+.ganesh{margin:0 auto 10px;color:#945424}
 .lede{font-size:clamp(23px,2.5vw,35px);line-height:1.14;color:#57251f}
 .name-line{display:flex;justify-content:center;align-items:center;margin:0 auto}
 h1{font-size:clamp(74px,9.4vw,151px);line-height:1.02;font-weight:700;color:#7e1530;letter-spacing:-.025em;text-shadow:0 2px #e8b875,0 3px #7b2d1c22}
@@ -83,34 +83,78 @@ h1{font-size:clamp(74px,9.4vw,151px);line-height:1.02;font-weight:700;color:#7e1
 .family-names h2{grid-area:1/2;min-width:0}
 .family p{font-size:clamp(21px,2vw,27px);line-height:1.12;color:#6d402d}.family .footer-label{font-size:clamp(18px,1.9vw,24px)}
 .family h2{--ink-mb:3px;font-size:clamp(30px,4.4vw,58px);color:#721b2a;margin-bottom:3px}.family .blessings{margin-top:17px;font-size:clamp(17px,1.8vw,24px)}
-.reveal.armed{opacity:0;transform:translateY(24px)}.reveal.armed.seen{opacity:1;transform:none;transition:opacity .95s ease,transform 1.05s cubic-bezier(.19,1,.22,1)}.reveal.armed:focus-within,.reveal.armed:target{opacity:1;transform:none}
-@keyframes enscene{from{transform:scale(1.035);filter:brightness(.91)}to{transform:scale(1);filter:brightness(1)}}
+
 @keyframes ink-in{from{opacity:0;transform:translateY(13px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 @keyframes light{from{opacity:.55}to{opacity:.88}}
 @media(max-width:900px) and (min-width:671px){.hero-copy{margin-left:17%;width:57vw}.name-flower{width:clamp(65px,9.2vw,83px)}}
 @media(max-width:670px){
- .hero{display:block}.art img{object-position:50% top}
+ .hero{display:block}
  .language{padding:2px}.language button{min-height:34px;min-width:49px;font-size:13px}.language button[lang=te]{font-size:17px}
  .hero-copy{margin:0;position:absolute;top:clamp(100px,16.5vw,129px);inset-inline:7%;width:auto}
- .mark{margin-bottom:13px;font-size:15px}.ganesh{width:53px;margin-bottom:7px}.lede{font-size:clamp(20px,5.8vw,30px)}
+ .mark{margin-bottom:13px;font-size:15px}.ganesh{margin-bottom:7px}.lede{font-size:clamp(20px,5.8vw,30px)}
  .name-flower{width:clamp(46px,13.8vw,75px)}h1,.te h1{font-size:clamp(66px,17vw,100px);line-height:.99}
  .ribbon{font-size:clamp(20px,6.2vw,34px)}.inviting{font-size:clamp(19px,5.5vw,25px);margin:13px auto 8px}
 }
 @media(max-width:365px){.hero-copy{inset-inline:9%;top:92px}.te h1,h1{font-size:62px}}
-@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal.armed{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Keep the scroll cue above the next section. */
 .hero{z-index:1}
 /* Hide only the browser bar; touch, mouse, keyboard and anchor scrolling remain native. */
 html{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar{display:none;width:0;height:0}
 
-/* Keep the foreground at its natural aspect and on the floor. Only the
-   unoccupied middle of the same illustration widens to fit the screen. */
-.art-wide{display:none}
-@media(min-width:671px) and (min-aspect-ratio:3/2){
- .hero picture.art{display:none}
- .art-wide{display:grid;grid-template-columns:calc(var(--scene-height) * .7744140625) minmax(0,241fr) calc(var(--scene-height) * .0537109375) minmax(0,151fr) calc(var(--scene-height) * .2890625);overflow:hidden;animation:wide-scene-in 1.7s cubic-bezier(.19,1,.22,1) both}
- .art-wide svg{display:block;width:100%;height:100%;min-width:0;overflow:hidden}
+/* Anchor the canopy and floor independently. Blend only over the wall
+   and straight pillar shafts, keeping both images at their native ratio. */
+.art{
+ z-index:-3;isolation:isolate;overflow:hidden;
+ background:var(--scene) center top / 100% auto no-repeat;
+ animation:wide-scene-in 1.7s cubic-bezier(.19,1,.22,1) both;
+ --join:min(50%,calc(100% - 77vw));
+ --clearance:72vw;
+}
+.art-tablet{--join:min(79vw,50%,calc(100% - 49vw));--clearance:42vw}
+.art::before{
+ content:"";position:absolute;inset:0;
+ background:var(--scene) center bottom / 100% auto no-repeat;
+ mask-image:linear-gradient(transparent calc(var(--join) - 3vw),black calc(var(--join) + 3vw));
+}
+.art .paper-background{
+ z-index:1;
+ mask-image:linear-gradient(90deg,transparent 6%,black 21% 79%,transparent 94%),
+ linear-gradient(transparent 16vw,black 31vw,black calc(100% - var(--clearance) - 9vw),transparent calc(100% - var(--clearance) + 3vw));
+ mask-composite:intersect;
+}
+/* Keep the original landscape subjects at full height, one on each side. */
+.art-landscape{background-position:left bottom;background-size:auto 100%}
+/* On wide screens extend only the empty bay between two curtain folds. */
+.art-extension{
+ position:absolute;left:89.0625svh;top:0;height:100%;width:calc(100% - 89.0625svh);
+ mask-image:linear-gradient(90deg,transparent,black 2svh);
+}
+.art-landscape::before{
+ z-index:1;background-position:right bottom;background-size:auto 100%;
+ /* Meet the reflected folds at equal heights, away from the skirt. */
+ --fold:calc(100% - 52svh);
+ mask-image:linear-gradient(90deg,transparent calc(var(--fold) - 1svh),black calc(var(--fold) + 1svh)),
+ linear-gradient(55deg,transparent 63svh,black 68svh);
+ mask-composite:intersect;
+}
+@supports(width:round(1px,1px)){
+ .art-landscape::before{
+  --fold:calc(50% + 14.0625svh + round(nearest,50% - 75svh,14.16015625svh));
+ }
+}
+.art-landscape .paper-background{
+ mask-image:linear-gradient(90deg,transparent 32svh,black 50svh,black calc(100% - 38svh),transparent calc(100% - 23svh)),
+ linear-gradient(transparent 12%,black 24% 75%,transparent 89%),
+ linear-gradient(55deg,transparent 63svh,black 73svh);
+}
+@media(min-width:671px) and (max-aspect-ratio:6/5){
+ .hero .hero-copy{margin:0 0 10svh;width:min(61vw,600px)}
+}
+@media(max-width:370px) and (max-height:630px) and (orientation:portrait){
+ .hero .hero-copy .vinayaka{height:10svh}
+ .hero .hero-copy .ribbon.hero-item{width:73%}
 }
 @keyframes wide-scene-in{from{filter:brightness(.91)}to{filter:brightness(1)}}
 /* Real cutouts are pinned to the valance and move on slightly different beats. */
@@ -172,21 +216,12 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .garland-left-outer{--strand-height:clamp(165px,58svh,265px)}
  .hero{--garland-right-height:clamp(155px,54svh,245px)}
 }
+@media(min-aspect-ratio:6/5){
+ .hero .foliage-left{left:14svh;width:min(19vw,25svh)}
+ .hero .garland-left-outer{left:6svh;--strand-height:min(43svh,430px)}
+}
 /* Finish the hero at the first screen edge, with the complete seal above it. */
-.hero{--scene-height:100vh;height:var(--scene-height)}
-@supports(height:100svh){.hero{--scene-height:100svh}}
-@media(min-width:1050px) and (max-aspect-ratio:3/2){
- .hero picture.art{display:block}
- .hero .art-wide{display:none}
-}
-.art-phone{display:none}
-@media(max-width:1100px) and (max-aspect-ratio:4/5){
- .hero picture.art{display:none}
- .hero .art-wide{display:none}
- .art-phone{display:grid;grid-template-rows:21.76470588vw minmax(0,1fr) 70.58823529vw;animation:wide-scene-in 1.7s cubic-bezier(.19,1,.22,1) both}
- .art-phone > svg{display:block;width:100%;height:100%;min-height:0;overflow:hidden}
- .art-phone image{filter:saturate(.84) brightness(1.01)}
-}
+.hero{height:100vh;height:100svh}
 .scroll-link{position:absolute;z-index:4;bottom:0;left:50%;translate:-50% 0;display:grid;place-items:center;width:clamp(47px,7svh,61px);height:auto;aspect-ratio:1;border:0;background:none;color:#fff0c7;box-shadow:none;border-radius:0;isolation:isolate;transition:filter .2s}
 .scroll-link:hover{filter:brightness(1.13)}
 .scroll-link .seal-face{position:absolute;inset:0;width:100%;height:100%;z-index:-1;animation:none;filter:drop-shadow(0 2px 2px #41161a65)}
@@ -194,7 +229,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 @keyframes seal-cue{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
 @media(min-width:671px) and (max-height:690px){
  .hero .hero-copy{margin-top:-2%;font-size:90%}
- .hero .ganesh{width:clamp(43px,8.5vh,60px)}
  .hero .mark{margin-bottom:17px}
  .hero h1{font-size:clamp(64px,13.1vh,106px)}
  .hero .name-flower{width:clamp(55px,12.5vh,86px)}
@@ -204,14 +238,14 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 /* Phones held sideways: a slightly smaller, narrower text block, so the last line clears the scroll seal. */
 @media(min-width:671px) and (max-height:430px){
  .hero .hero-copy{width:min(44vw,600px);font-size:82%;margin-top:-4%}
- .hero .ganesh{width:clamp(32px,8.5vh,40px);margin-bottom:4px}
+ .hero .ganesh{margin-bottom:4px}
  .hero .mark{margin-bottom:8px}
  .hero .ribbon{font-size:clamp(18px,5vh,24px)}
  .hero .inviting{margin-top:7px;margin-bottom:0;font-size:clamp(14px,4.1vh,18px);line-height:1.18}
 }
 @media(max-width:670px) and (orientation:landscape){
  .hero .hero-copy{top:max(6px,1.6svh);inset-inline:26%}
- .hero .ganesh{width:26px;margin-bottom:2px}
+ .hero .ganesh{margin-bottom:2px}
  .hero .mark{margin-bottom:3px;font-size:11.5px}
  .hero .lede{font-size:14px}
  .hero .name-flower{width:32px}
@@ -223,7 +257,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 @media(max-width:670px) and (max-height:640px){
  .hero-copy{top:clamp(61px,16.1svh,99px)}
- .hero .ganesh{width:46px}
  .hero .mark{margin-bottom:10px}
  .hero .inviting{margin-top:9px}
 }
@@ -232,7 +265,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 @media(max-width:370px) and (max-height:620px){
  .hero-copy{top:clamp(64px,13svh,80px)}
- .hero .ganesh{width:38px;margin-bottom:5px}
+ .hero .ganesh{margin-bottom:5px}
  .hero .mark{margin-bottom:7px}
  .hero h1{font-size:58px}
  .hero .inviting{font-size:18px;line-height:1.15}
@@ -261,7 +294,14 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 /* Leave the crown clear of the valance on short laptop displays. */
 @media(max-height:860px) and (orientation:landscape){.hero .vinayaka{height:clamp(9svh,60svh - 335px,21svh)}}
-@media(max-height:430px){.hero .vinayaka{height:8svh}}
+@media(max-width:670px) and (max-height:430px){.hero .hero-copy{top:8svh}}
+@media(max-height:430px){
+ .hero .vinayaka{height:8svh}
+ .hero .hero-copy{margin-top:4svh}
+ .hero .hero-copy .ribbon.hero-item{width:min(70%,65svh)}
+ .hero .hero-copy .inviting{font-size:14px;margin-block:5px}
+ .hero .hero-copy .name-line h1{font-size:min(15cqi,13svh)}
+}
 
 /* The dyed-paper cartouche and floral ends are artwork; type stays live. */
 .hero .ribbon.hero-item{display:inline-grid;isolation:isolate;aspect-ratio:6.12;container-type:inline-size;color:#fff0c8;text-shadow:0 1px 2px #54100288}

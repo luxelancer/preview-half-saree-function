@@ -271,9 +271,16 @@ export function fitPanelPattern(card) {
     }
   };
 
-  fit();
+  // Range measurements include transforms. Fit the carved frame to the resting
+  // heading even if fonts or a resize trigger a fit midway through its entrance.
+  const measure = () => {
+    card.toggleAttribute('data-fitting', true);
+    try { fit(); }
+    finally { card.removeAttribute('data-fitting'); }
+  };
+  measure();
   // The card resizes with the screen; the details change size with the language and when the fonts arrive.
-  const observer = new ResizeObserver(fit);
+  const observer = new ResizeObserver(measure);
   observer.observe(card);
   parts().forEach(el => observer.observe(el));
   return () => observer.disconnect();

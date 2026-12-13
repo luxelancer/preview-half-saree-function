@@ -179,12 +179,19 @@
   .en .detail-card { --type-event: clamp(29px, 7.8vw, 38px); }
 }
 
+@media (orientation: portrait) and (max-width: 350px) {
+  .en .hero-copy .mark p { font-size: 13px; }
+}
+@media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 3/2) {
+  .en .hero .hero-copy .inviting { max-width: 33svh; margin-inline: auto; }
+}
+
 /* On short phones the lower corners of the artwork flank the closing lines. */
 @media (orientation: portrait) and (max-width: 900px) and (max-aspect-ratio: 4/5) and (min-aspect-ratio: 1/2) {
   .en .hero-copy .inviting {
     max-width: 62%;
     font-size: min(var(--type-message), 5.2cqi);
-    line-height: 1.65;
+    line-height: 1.45;
     margin-top: 6px;
   }
   .en .hero-copy .inviting span { display: inline; }

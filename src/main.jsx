@@ -1,3 +1,4 @@
+import SilkRise from './SilkRise.jsx';
 import PaperBackground from './PaperBackground.jsx';
 import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -19,8 +20,8 @@ import './style.css';
 import './countdown.css';
 import './english.css';
 import './haldi.css';
+import './silk-rise.css';
 
-const mobileHeroArt = '/art/ceremony-mobile-peach.webp';
 
 function ScheduleDivider() {
   return <span className="schedule-divider" aria-hidden="true">
@@ -123,15 +124,15 @@ function MangoCorner({side}) {
 function HaldiPanel({copy, start}) {
   const titleId = useId();
   const {haldi} = copy;
-  return <section className="haldi" aria-labelledby={titleId}>
+  return <SilkRise as="section" anchor="h3" className="haldi" aria-labelledby={titleId}>
     <span aria-hidden="true" className="haldi-frame"/>
     <HaldiGirl/>
-    <h3 id={titleId}>{haldi.title}</h3>
-    <p className="haldi-name">{copy.name}</p>
+    <h3 data-silk="heading" id={titleId}>{haldi.title}</h3>
+    <p data-silk="paragraph" className="haldi-name">{copy.name}</p>
     <div className="info-grid haldi-when">
       <DateAndTime start={start} schedule={haldi} zone={copy.zone}/>
     </div>
-  </section>;
+  </SilkRise>;
 }
 
 // The date (its numeral with the weekday and month beneath it) and the time with its alarm clock, as both the Haldi and
@@ -169,7 +170,7 @@ function ScheduleCard({title, start, schedule, zone}) {
     </span>
     <span className="schedule-fronds" aria-hidden="true"/>
     <div className="detail-inner">
-      <div className="section-name"><DetailBloom/><h3 id={headingId}>{title}</h3><DetailBloom right/></div>
+      <div className="section-name"><DetailBloom/><SilkRise as="h3" variant="heading" id={headingId}>{title}</SilkRise><DetailBloom right/></div>
       <LotusDivider/>
       <div className="schedule-content">
         <div className="info-grid">
@@ -251,9 +252,9 @@ function Counter({c,start,calendar}) {
 
   return <section className="countdown" aria-labelledby="countdown-title">
     <span className="count-art count-emblem" aria-hidden="true"/>
-    <h2 id="countdown-title" className={active ? undefined : 'count-elapsed'}>
+    <SilkRise as="h2" variant="heading" id="countdown-title" className={active ? undefined : 'count-elapsed'}>
       {active ? c.saveDate || c.countdown : c.elapsed}
-    </h2>
+    </SilkRise>
     <LotusDivider/>
     <div className="countdown-clock" role="timer" aria-label={c.countdown}>
       {time.current.map((value, i) => (
@@ -266,9 +267,16 @@ function Counter({c,start,calendar}) {
 // The page's scroll-driven effects. Rendered last, after everything below the hero, so they start once every element
 // they look for exists (see App: the page below the hero mounts once the hero's picture is ready).
 function PageEffects(){
+ useLayoutEffect(()=>{
+   // The initial fragment may have been resolved before data.json mounted its target.
+   // Leave a position already restored by the browser alone.
+   if(location.hash && !window.scrollY){
+     document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
+   }
+ },[]);
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   const all=document.querySelectorAll('.reveal, .detail-card, .heading-lotus, .haldi-when');
+   const all=document.querySelectorAll('.detail-card, .heading-lotus, .haldi-when');
    const obs=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.classList.add('seen');obs.unobserve(target)}}),{threshold:.13});
    all.forEach(e=>{
      if(e.matches('.heading-lotus')||e.getBoundingClientRect().top>innerHeight*.88){
@@ -366,10 +374,6 @@ function PageEffects(){
  },[]);
  return null;
 }
-// Only the hero art layer that the stylesheet shows for this screen is drawn, so only its picture downloads. These are
-// the same media rules as .art-phone and .art-wide in style.css.
-const phoneArtQuery='(max-width:1100px) and (max-aspect-ratio:4/5)';
-const wideArtQuery='(min-width:671px) and (min-aspect-ratio:3/2)';
 function useMedia(query){
  const subscribe=useCallback(change=>{const list=window.matchMedia(query);list.addEventListener('change',change);return()=>list.removeEventListener('change',change)},[query]);
  return useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches);
@@ -396,12 +400,13 @@ function App({event,copy,gallery,portrait,celebrantPhoto}){
  // The page mounts once the envelope's artwork is ready (or has failed), so on a slow connection the envelope gets the
  // whole connection first; the page then loads behind the sealed envelope while the guest looks at it and taps.
  const [pageOn,setPageOn]=useState(()=>!!location.hash);
- const phoneArt=useMedia(phoneArtQuery);
- const wideArt=useMedia(wideArtQuery);
+ const phoneArt=useMedia('(max-aspect-ratio:6/11)');
+ const portraitArt=useMedia('(max-aspect-ratio:6/5)');
  // What the hand-over to the page waits for (at most 20 seconds, see EnvelopeIntro): the hero picture for
  // this screen, its gold title ribbon and the fonts. The hero picture is requested first, at high priority, the
  // moment the envelope is ready and before the page mounts, so nothing else gets ahead of it.
- const heroArt=phoneArt?mobileHeroArt:'/art/ceremony.webp';
+ const scene=phoneArt?'portrait':portraitArt?'tablet':'landscape';
+ const heroArt=scene==='landscape'?'/art/ceremony.webp':'/art/ceremony-'+scene+'.webp';
  const pageReady=useCallback(()=>Promise.all([preload(heroArt),preload('/art/ceremony-label.webp'),document.fonts?.ready]),[heroArt]);
  const showPage=useCallback(()=>{preload(heroArt);setPageOn(true)},[heroArt]);
  // Below the hero, the page (event panels, countdown, gallery, family) mounts once the hero's pictures are ready, or
@@ -432,28 +437,21 @@ function App({event,copy,gallery,portrait,celebrantPhoto}){
  {intro==='done'&&<Akshinthalu/>}
  {pageOn&&<main className={'invitation '+lang+(intro==='envelope'?' envelope-waiting':intro==='handover'?' opening-site':'')} inert={intro!=='done'}>
    <section className="hero" aria-labelledby="guest-name">
-     <picture className="art"><source media="(max-width: 1100px) and (max-aspect-ratio: 4/5)" srcSet={mobileHeroArt}/><img src="/art/ceremony.webp" alt="" fetchPriority="high" width="1536" height="1024"/></picture>
-     {wideArt&&<div className="art art-wide" aria-hidden="true">
-       {[['left',0,793],['plaster-left',793,241],['jasmine',1034,55],['plaster-right',1089,151],['right',1240,296]].map(([part,x,width])=>
-         <svg key={part} viewBox={x+' 0 '+width+' 1024'} preserveAspectRatio="none" focusable="false">
-           <image href="/art/ceremony.webp" width="1536" height="1024"/>
-         </svg>
-       )}
-     </div>}
-     {phoneArt&&<div className="art art-phone" aria-hidden="true">
-       {[['canopy',0,185],['plaster',185,490],['floor',675,600]].map(([part,y,height])=>
-         <svg key={part} viewBox={'0 '+y+' 850 '+height} preserveAspectRatio="none" focusable="false">
-           <defs><image id={'phone-art-'+part} href={mobileHeroArt} width="850" height="1275"/></defs>
-           {/* Use wider edge strips for the carved pillars in all three horizontal bands. */}
-           {[[0,28,0,70],[28,794,70,710],[822,28,780,70]].map(([sourceX,sourceWidth,x,width])=>
-             <svg key={x} x={x} y={y} width={width} height={height}
-               viewBox={[sourceX,y,sourceWidth,height].join(' ')} preserveAspectRatio="none">
-               <use href={'#phone-art-'+part}/>
-             </svg>
-           )}
-         </svg>
-       )}
-     </div>}
+     <div className={'art art-'+scene} aria-hidden="true" style={{'--scene':'url("'+heroArt+'")'}}>
+       {scene==='landscape'&&
+         <svg className="art-extension" viewBox="0 0 5120 1024" preserveAspectRatio="xMinYMid slice" focusable="false">
+           <defs>
+             <pattern id="canopy-repeat" width="290" height="1024" patternUnits="userSpaceOnUse">
+               <image href={heroArt} x="-912" width="1536" height="1024"/>
+               <svg x="145" width="145" height="1024" overflow="hidden">
+                 <image href={heroArt} transform="translate(1057 0) scale(-1 1)" width="1536" height="1024"/>
+               </svg>
+             </pattern>
+           </defs>
+           <rect width="100%" height="100%" fill="url(#canopy-repeat)"/>
+         </svg>}
+       <PaperBackground/>
+     </div>
      <div className="hero-light" aria-hidden="true"/><HeroBotanicals/>
      <div className="language" role="group" aria-label={lang==='te'?'భాష మరియు సంగీతం':'Language and music'}>
        <button type="button" lang="te" aria-label="తెలుగు" aria-pressed={lang==='te'} onClick={()=>setLang('te')}>తె</button>
@@ -479,7 +477,7 @@ function App({event,copy,gallery,portrait,celebrantPhoto}){
      <MangoCorner side="left"/>
      <MangoCorner side="right"/>
      <div className="schedule-heading">
-       <div className="section-name"><DetailBloom/><h2 id="ceremony-title">{c.details}</h2><DetailBloom right/></div>
+       <div className="section-name"><DetailBloom/><SilkRise as="h2" variant="heading" id="ceremony-title">{c.details}</SilkRise><DetailBloom right/></div>
        <LotusDivider/>
      </div>
      <div className={hasHaldi ? 'schedule-sequence with-join' : 'schedule-sequence'}>
@@ -497,17 +495,17 @@ function App({event,copy,gallery,portrait,celebrantPhoto}){
    </section>
    {gallery?.photos?.length >= 4 && c.gallery && <EditorialGallery photos={gallery.photos} copy={c.gallery} lang={lang}/>}
    <footer className="footer">
-     <div className="family reveal">
-       <div className="family-copy">
-         <p className="footer-label">{c.hosts}</p>
+     <div className="family">
+       <SilkRise className="family-copy">
+         <p data-silk="subtitle" className="footer-label">{c.hosts}</p>
          <LotusDivider/>
          <div className="family-names">
            <FooterFlowers/>
-           <h2>{c.family}</h2>
+           <h2 data-silk="heading">{c.family}</h2>
          </div>
-         <p>{c.signoff}</p>
-         <p className="blessings">{c.blessings}</p>
-       </div>
+         <p data-silk="paragraph">{c.signoff}</p>
+         <p data-silk="paragraph" className="blessings">{c.blessings}</p>
+       </SilkRise>
      </div>
      {portrait && <FamilyPortrait photo={portrait} alt={portrait.alt[lang]}/>}
    </footer>

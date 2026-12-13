@@ -1,3 +1,4 @@
+import SilkRise from './SilkRise.jsx';
 import React, {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {ChevronLeft, ChevronRight, X} from 'lucide-react';
 
@@ -36,11 +37,11 @@ export function GalleryMosaic({photos, copy, lang, sectionRef, onOpen}) {
 
   return <section ref={sectionRef} className="editorial-gallery" lang={lang} aria-labelledby={headingId}>
     <div className="gallery-feature">
-      <header className="gallery-header">
+      <SilkRise as="header" className="gallery-header">
         <span className="gallery-ornament" aria-hidden="true">✧</span>
-        <h2 id={headingId}>{copy.title}</h2>
-        <p className="gallery-subtitle">{copy.subtitle}</p>
-      </header>
+        <h2 data-silk="heading" id={headingId}>{copy.title}</h2>
+        <p data-silk="paragraph" className="gallery-subtitle">{copy.subtitle}</p>
+      </SilkRise>
       <div className="gallery-mosaic">{featured.map(renderTile)}</div>
     </div>
     {portraits.length > 0 && <div className="gallery-portraits">

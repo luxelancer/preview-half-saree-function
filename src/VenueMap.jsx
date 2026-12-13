@@ -1,3 +1,4 @@
+import SilkRise from './SilkRise.jsx';
 import React, {useEffect, useId, useRef, useState} from 'react';
 import {MapPin} from 'lucide-react';
 import './venue.css';
@@ -179,15 +180,15 @@ export default function VenueSection({c, url, label}) {
   const card = useRef(null);
   const stage = usePinReveal(card);
   return <section className="venue" id="location" aria-labelledby={headingId}>
-    <h2 id={headingId}>{c.venueLabel}</h2>
+    <SilkRise as="h2" variant="heading" id={headingId}>{c.venueLabel}</SilkRise>
     <span className="heading-lotus" aria-hidden="true"><span className="heading-lotus-emblem"/></span>
     <figure ref={card} className={'venue-card' + (stage === 'still' ? '' : ' is-' + stage)}>
       <div className="venue-map"><MapArt id={artId}/></div>
-      {c.mapNote && <p className="venue-map-note">{c.mapNote}</p>}
-      <figcaption>
-        <strong className="venue-name">{c.venue}</strong>
-        {c.city && <span className="venue-address">{c.city}</span>}
-      </figcaption>
+      {c.mapNote && <SilkRise as="p" variant="paragraph" className="venue-map-note">{c.mapNote}</SilkRise>}
+      <SilkRise as="figcaption">
+        <strong data-silk="heading" className="venue-name">{c.venue}</strong>
+        {c.city && <span data-silk="paragraph" className="venue-address">{c.city}</span>}
+      </SilkRise>
     </figure>
     <a className="venue-link" href={url} target="_blank" rel="noopener noreferrer">
       <MapPin size={18} aria-hidden="true"/>{label}

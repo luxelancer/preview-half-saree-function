@@ -85,6 +85,7 @@ export default function FamilyPortrait({photo, alt}) {
       if (visible && !raf) { previous = 0; raf = requestAnimationFrame(draw); }
     }
 
+    if (!window.IntersectionObserver) return still();
     const seen = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) start();

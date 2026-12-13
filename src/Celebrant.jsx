@@ -1,3 +1,4 @@
+import SilkRise from './SilkRise.jsx';
 import React from 'react';
 import './celebrant.css';
 
@@ -45,9 +46,11 @@ export default function Celebrant({copy,photo}) {
       <div className="meet-toran"><span/></div>
     </div>)}
     <div className="meet-card">
-      <p className="meet-occasion">{occasion}</p>
-      <Rule/>
-      <h2 id="meet-heading">{heading}</h2>
+      <SilkRise as="header">
+        <p data-silk="subtitle" className="meet-occasion">{occasion}</p>
+        <Rule/>
+        <h2 data-silk="heading" id="meet-heading">{heading}</h2>
+      </SilkRise>
       <Rule lotus/>
       <div className="meet-frame">
         <Portrait name={copy.name} photo={photo}/>
@@ -55,7 +58,7 @@ export default function Celebrant({copy,photo}) {
       </div>
       <Nameplate name={copy.name}/>
       <Rule/>
-      <p className="meet-message">{message}</p>
+      <SilkRise as="p" variant="paragraph" className="meet-message">{message}</SilkRise>
     </div>
   </section>;
 }
