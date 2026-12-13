@@ -4,19 +4,18 @@
 // uses the shape closest to the carving's space (the panel between its borders, see .detail-relief), and its details
 // are placed inside the picture's empty centre:
 //
-// 1. Every block of details (the heading, the lotus, the date, the time, the venue, the dividers and the map link) is
-//    measured by its ink: the text and icons themselves, not their full-width boxes.
+// 1. Every block of details (the heading, the lotus, the date, the time and the dividers) is measured by its ink: the
+//    text and icons themselves, not their full-width boxes.
 // 2. The details may move up or down (--content-shift) as long as they stay clear of the ribbons.
 // Of the positions that fit, the one nearest the middle of the empty centre is used.
 // 3. The whole carving always shows: it is never enlarged past the panel, only stretched a little towards the panel's
 //    shape (MAX_STRETCH) and, past that, cropped as little as it must be. So the details are fitted to the carving, not
-//    the carving to the details. The empty centre is an oval, narrowest at the top and bottom, where the heading and
-//    the address sit. Until no text touches the carving, in this order: the panel grows at the bottom (--pattern-room,
-//    at most GROWTH), which makes the carving's space taller, so a taller shape with a taller empty centre fits it;
-//    body text wider than the oval where it sits wraps (max-width); a heading is scaled down on one line (never below
-//    MIN_HEADING_SCALE) and wraps only past that, boxed to its longest word so the small flowers beside it stay
-//    close; a block still too wide is scaled down a little (zoom, never below MIN_SCALE). The Maps button never
-//    wraps.
+//    the carving to the details. The empty centre is an oval, narrowest at the top and bottom. Until no text touches
+//    the carving: the panel grows at the bottom (--pattern-room, at most GROWTH), which makes the carving's space
+//    taller, so a taller shape with a taller empty centre fits it; a heading much wider than the oval wraps onto
+//    balanced lines, then is scaled down on one line (to 88%, at most MIN_HEADING_SCALE); the date and time never wrap:
+//    a line still too wide is scaled down a little (zoom, never below MIN_SCALE). Both orders are tried, growing the
+//    panel first or fitting the text first, and the cheaper is kept (see cost).
 import {PATTERNS} from './panelPatternShapes.js';
 
 // How far a picture may be stretched to fit a panel whose shape falls between two pictures. Past this the picture is
@@ -96,7 +95,7 @@ export function fitPanelPattern(card) {
   const relief = card.querySelector('.detail-relief');
   const inner = card.querySelector('.detail-inner');
   const parts = () => [inner.querySelector('.section-name'), inner.querySelector('.heading-lotus'),
-    ...inner.querySelectorAll('.info-grid > *, .schedule-map-link')].filter(Boolean);
+    ...inner.querySelectorAll('.info-grid > *')].filter(Boolean);
   let shift = 0, room = 0;
 
   // The best placement of the details as they are laid out now (see steps 1-3), or null.
@@ -187,21 +186,24 @@ export function fitPanelPattern(card) {
       }
       const allowed = 2 * half, wide = block.right - block.left;
       if (!(allowed > 0) || allowed === Infinity || wide <= allowed + 1) continue;   // fits, or only moving or growing helps
-      const el = block.el, heading = el.matches('.section-name'), button = el.matches('.schedule-map-link');
+      const el = block.el, heading = el.matches('.section-name');
       const scale = parseFloat(el.style.zoom || 1);
-      const floor = button ? (shrink ? MIN_SCALE : .85) : heading ? (shrink ? MIN_HEADING_SCALE : .88) : MIN_SCALE;
+      const floor = heading ? (shrink ? MIN_HEADING_SCALE : .88) : MIN_SCALE;
       const smaller = Math.max(floor, scale * allowed / wide);
       const title = heading && el.querySelector('h2, h3');
       if (title && !el.style.maxWidth && /\s/.test(title.textContent.trim()) && wide > allowed * 1.15) {
         // A heading much wider than the oval wraps onto balanced lines first, at its full size, rather than
         // shrinking a lot or pushing the details down to where the oval is wider (a much taller panel).
         el.style.maxWidth = `${Math.floor(allowed / scale)}px`;
-      } else if ((heading || button || shrink) && smaller < scale - .005 && (heading || button || el.style.maxWidth)) {
-        el.style.zoom = smaller.toFixed(3);   // headings and the button: smaller on one line; body text: last resort
-      } else if (!button && !el.style.maxWidth && (!heading || shrink)) {
-        // Wrap, but keep lines of a few words: never narrower than MIN_WRAP of the block's own width.
+      } else if ((heading || shrink) && smaller < scale - .005) {
+        // Headings: smaller on one line. The date and time (short values that read badly broken in two) are never
+        // wrapped, only made a little smaller as a last resort.
+        el.style.zoom = smaller.toFixed(3);
+      } else if (heading && shrink && !el.style.maxWidth) {
+        // A heading still too wide wraps, but keeps lines of a few words: never narrower than MIN_WRAP of its width,
+        // and boxed to its longest word so the small flowers beside it stay close.
         el.style.maxWidth = `${Math.floor(Math.max(allowed, wide * MIN_WRAP) / scale)}px`;
-        if (heading) el.querySelector('h2, h3').style.width = 'min-content';
+        el.querySelector('h2, h3').style.width = 'min-content';
       } else {
         continue;
       }
@@ -219,9 +221,9 @@ export function fitPanelPattern(card) {
   const restore = saved => { for (const [el, key, value] of saved) value ? el.style.setProperty(key, value) : el.style.removeProperty(key); };
   // What a placement costs: text outside the empty centre above all, then the panel's extra height and any text made
   // smaller or wrapped, in px of extra height (a heading at 90% costs as much as 80 px more panel; a heading on two
-  // balanced lines, 40 px; body text wrapped narrower, 120 px).
+  // balanced lines, 40 px).
   const cost = best => best.miss * 1000 + best.extra + parts().reduce((sum, el) =>
-    sum + (1 - parseFloat(el.style.zoom || 1)) * 800 + (el.style.maxWidth ? (el.matches('.section-name') ? 40 : 120) : 0), 0);
+    sum + (1 - parseFloat(el.style.zoom || 1)) * 800 + (el.style.maxWidth ? 40 : 0), 0);
   // Until no text touches the carving: either grow the panel first, then wrap and fit the text; or first fit the text
   // to the panel at its natural height, then grow it as far as still needed. Whichever costs less is used.
   const settle = textFirst => {

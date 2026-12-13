@@ -1,7 +1,7 @@
 import PaperBackground from './PaperBackground.jsx';
 import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
-import {CalendarDays,AlarmClock,MapPin,ChevronDown,Volume2,VolumeX} from 'lucide-react';
+import {CalendarDays,AlarmClock,ChevronDown,Volume2,VolumeX} from 'lucide-react';
 import useInvitationMusic from './useInvitationMusic.js';
 import './fonts/akaya-telivigala.css';
 import '@fontsource-variable/cormorant-garamond';
@@ -13,6 +13,7 @@ import FamilyPortrait from './FamilyPortrait.jsx';
 import Akshinthalu from './Akshinthalu.jsx';
 import EnvelopeIntro from './envelope/EnvelopeIntro.jsx';
 import VinayakaDrawIn from './VinayakaDrawIn.jsx';
+import VenueSection from './VenueMap.jsx';
 import {fitPanelPattern} from './panelPattern.js';
 import './style.css';
 import './countdown.css';
@@ -154,7 +155,7 @@ function DateAndTime({start, schedule, zone}) {
   </>;
 }
 
-function ScheduleCard({ title, start, schedule, zone, venueLabel, directions}) {
+function ScheduleCard({title, start, schedule, zone}) {
   const headingId = useId();
   const card = useRef(null);
   useLayoutEffect(() => fitPanelPattern(card.current), []);
@@ -173,20 +174,6 @@ function ScheduleCard({ title, start, schedule, zone, venueLabel, directions}) {
       <div className="schedule-content">
         <div className="info-grid">
           <DateAndTime start={start} schedule={schedule} zone={zone}/>
-          {venueLabel && <>
-            <ScheduleDivider/>
-            <div className="info" id={directions ? 'location' : undefined}>
-              <MapPin aria-hidden="true"/>
-              <div>
-                <div className="info-label">{venueLabel}</div>
-                <strong className="schedule-venue-name">{schedule.venue}</strong>
-                {schedule.city && <p className="schedule-address">{schedule.city}</p>}
-                {directions && <a className="schedule-map-link" href={directions.url} target="_blank" rel="noopener noreferrer">
-                  <MapPin size={18} aria-hidden="true"/>{directions.label}
-                </a>}
-              </div>
-            </div>
-          </>}
         </div>
       </div>
     </div>
@@ -502,12 +489,11 @@ function App({event,copy,gallery,portrait,celebrantPhoto}){
            <EventBells/>
          </ScheduleWave>
        </> : <ScheduleWave position="top"><EventBells/></ScheduleWave>}
-       <ScheduleCard title={c.pageTitle || c.title} start={event.start} schedule={c}
-         zone={c.zone} venueLabel={c.venueLabel}
-         directions={{url:map, label:event.mapsPin ? c.pin : c.directions}}/>
+       <ScheduleCard title={c.pageTitle || c.title} start={event.start} schedule={c} zone={c.zone}/>
      </div>
      <Counter c={c} start={event.start}
        calendar={<CalendarMenu c={c} lang={lang} events={calendarEvents(event, copy, lang)} timeZone={event.timeZone}/>}/>
+     {c.venue && <VenueSection c={c} url={map} label={event.mapsPin ? c.pin : c.directions}/>}
    </section>
    {gallery?.photos?.length >= 4 && c.gallery && <EditorialGallery photos={gallery.photos} copy={c.gallery} lang={lang}/>}
    <footer className="footer">
