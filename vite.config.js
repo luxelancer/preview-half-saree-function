@@ -44,11 +44,17 @@ async function calendarFiles() {
 export default defineConfig({
   plugins: [{
     name: 'invitation-share-preview',
-    async transformIndexHtml(html) {
+    async transformIndexHtml(html, {server}) {
+      // Link previews (WhatsApp and the like) need the picture's full address: the invitation's own address from
+      // data.json (share.url) unless SITE_URL is set for the build, else Vercel's production domain.
       const {SITE_URL, VERCEL_PROJECT_PRODUCTION_URL, VERCEL_URL} = process.env;
       const host = VERCEL_PROJECT_PRODUCTION_URL || VERCEL_URL;
-      const productionUrl = SITE_URL || (host && `https://${host}`);
       const data = await readData();
+      const productionUrl = SITE_URL || data.share.url || (host && `https://${host}`);
+      if (!productionUrl && !server) {
+        console.warn('\nSet share.url in public/data.json to the invitation\'s address (https://…), or link previews '
+          + 'will show no picture.\n');
+      }
       const title = bilingualTitle(data.copy);
       return {
         html: html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`),

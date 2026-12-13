@@ -1,0 +1,60 @@
+# Hosting settings for Hostinger and other Apache or LiteSpeed servers. The build copies this file to dist/.htaccess:
+# upload it with the rest of dist/ into public_html. It replaces what vercel.json does on Vercel; keep the two alike.
+
+# Serve the invitation, never a folder listing or Hostinger's placeholder page (default.php) left in public_html.
+Options -Indexes
+DirectoryIndex index.html
+# A mistyped or trimmed link still opens the invitation.
+ErrorDocument 404 /index.html
+
+# Types the server might not know, or would guess wrongly: the calendar files must be text/calendar for iPhones to
+# open them straight into Calendar.
+AddType text/calendar .ics
+AddType image/webp .webp
+AddType image/svg+xml .svg
+AddType font/woff2 .woff2
+AddType audio/mpeg .mp3
+AddType application/json .json
+AddCharset utf-8 .html .css .js .json .ics .svg
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # HTTPS always. Behind Hostinger's CDN the server is reached over http and told the guest's scheme in
+  # X-Forwarded-Proto, so check both, or the redirect would loop.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Mark files for the caching rules below.
+  RewriteRule ^assets/ - [E=CACHE_YEAR:1]
+  RewriteRule ^(art|envelope|gallery)/ - [E=CACHE_DAY:1]
+  RewriteRule ^invitation-music\.mp3$ - [E=CACHE_DAY:1]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Strict-Transport-Security "max-age=63072000"
+
+  # Caching. Everything says no-transform, so Hostinger's CDN and image optimisation serve the files exactly as built:
+  # resizing, re-encoding or minifying them would blur the art and can break the calendar files and the page.
+  # The page, data.json, the calendar files and the icons are checked on every visit, so an edit shows at once;
+  # X-LiteSpeed-Cache-Control keeps Hostinger's server cache (Cache Manager) from holding an old copy.
+  Header set Cache-Control "no-cache, no-transform"
+  Header set X-LiteSpeed-Cache-Control "no-cache"
+  # Build files carry a hash in their names, so they never change: a year.
+  Header set Cache-Control "public, max-age=31536000, immutable, no-transform" env=CACHE_YEAR
+  Header unset X-LiteSpeed-Cache-Control env=CACHE_YEAR
+  # Art, envelope, gallery and music keep their names when replaced: a day, then refreshed in the background.
+  Header set Cache-Control "public, max-age=86400, stale-while-revalidate=604800, no-transform" env=CACHE_DAY
+  Header unset X-LiteSpeed-Cache-Control env=CACHE_DAY
+</IfModule>
+
+# Compress text; pictures, fonts and music are already compressed.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json text/calendar image/svg+xml
+</IfModule>
