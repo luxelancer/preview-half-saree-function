@@ -4,11 +4,26 @@
   overflow: hidden;
   margin-inline: calc(-1 * var(--details-gutter));
   container-type: inline-size;
-  height: clamp(540px, 55vw, 760px);
+  /* The title, the name and the details flow down the middle, so the panel grows to hold them; the girl and the lamp
+     stay pinned to its bottom at their own sizes. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: clamp(540px, 55vw, 760px);
+  padding: calc(var(--arch-height) + clamp(6px, 1vw, 16px)) 0 calc(var(--arch-height) + clamp(14px, 2.4vw, 36px));
+  box-sizing: border-box;
   text-align: center;
   color: #501717;
   font-weight: 400;
   line-height: 1.35;
+  /* The date and time are the ceremony's (DateAndTime in main.jsx, styled in style.css), in the Haldi's colours: maroon
+     ink, a cream numeral like the name, and cream ornaments. */
+  --panel-ink: #501717;
+  --panel-accent: #761c36;
+  --panel-ornament: #fff2c5;
+  --date-gild: linear-gradient(180deg, #fffbea 12%, #ffe5a8 88%);
+  --numeral-halo: drop-shadow(0 1px 1px #8a3c0a59);
+  --info-size: clamp(17px, min(2.15cqi, 3.3svh), 30px);
 }
 
 .mango-corner {
@@ -42,9 +57,9 @@
   clip-path: polygon(0 46%, 21% 46%, 24% 50%, 100% 50%, 100% 100%, 0 100%);
   content: "";
   position: absolute;
-  inset: 0 0 0 auto;
+  inset: auto 0 0 auto;
   transform: scaleX(-1);
-  height: 100%;
+  height: clamp(540px, 55vw, 760px);
   aspect-ratio: 1 / 3;
   background: url('/art/haldi-flowers.webp') left bottom / auto 100% no-repeat;
   z-index: -1;
@@ -72,104 +87,51 @@
   transform-origin: 50% 100%;
   pointer-events: none;
 }
-.haldi h3, .haldi-name, .haldi-when, .haldi-place {
-  position: absolute;
-  left: 50%;
-  translate: -50% -50%;
+.haldi h3, .haldi-name, .haldi-when {
   width: max-content;
+  max-width: 90%;
   margin: 0;
 }
 .haldi h3 {
-  top: 22%;
   color: #761c36;
   font: 400 clamp(34px, 3.8cqi, 56px)/1.3 var(--telugu);
 }
 .haldi-name {
-  top: 39%;
+  margin-top: clamp(4px, 1.2vw, 20px);
   font-size: clamp(64px, 7.6cqi, 110px);
   color: #fff1c4;
   line-height: 1.3;
 }
-.haldi-when {
-  top: 58%;
-  display: grid;
-  grid-template-columns: 1fr 1.18fr 1fr;
-  align-items: center;
-  width: min(44%, 630px);
-  font-size: clamp(17px, 1.85cqi, 27px);
-}
-.haldi-date {
-  position: relative;
-  padding: 0 .35em;
-  line-height: 1.35;
-}
-.haldi-date .schedule-divider {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  translate: -50% -50%;
-  rotate: 90deg;
-  width: 4.25em;
-  gap: .14em;
-  color: #fff2c5;
-  --divider-delay: .05s;
-}
-.haldi-date .schedule-divider:last-child { left: 100%; --divider-delay: .25s }
-.haldi-date .schedule-divider-motif { width: 1.9em; stroke-width: 1.35 }
-.haldi-date b {
-  display: block;
-  font: 600 1.8em/1 var(--serif);
-  margin-bottom: .21em;
-}
-.haldi-place { top: 75%; font-size: clamp(17px, 1.7cqi, 25px) }
-.haldi-place strong { display: block; color: #62172b; font-size: 1.42em; font-weight: 400 }
+/* .haldi .haldi-when, so it wins over the ceremony's .details .info-grid (full width, no margin). */
+.haldi .haldi-when { width: max-content; max-width: 90%; margin: clamp(14px, 2.2vw, 34px) 0 0 }
+.te .haldi .haldi-when { margin-top: clamp(20px, 3.2vw, 48px) }   /* clear of the name's low conjuncts */
+.en .haldi .date-day { color: #fff1c4 }   /* English numerals are plain ink (english.css): cream here, like the name */
+.haldi .info { padding-block: clamp(4px, .9svh, 10px) }
+.haldi .info-grid > .schedule-divider { width: min(100%, 300px) }
 .en .haldi h3 { font-family: var(--font-heading) }
 .en .haldi-name { font: 700 min(8.7cqi, 136px)/1.15 var(--font-signature) }
-.en .haldi-when, .en .haldi-place { font: 400 clamp(16px, 1.55cqi, 23px)/1.4 var(--font-heading) }
+.en .haldi h3 + .haldi-name { margin-top: clamp(8px, 1.4vw, 22px) }
 
 @media (max-width: 900px) {
-  .haldi { height: clamp(448px, 124vw, 695px) }
+  .haldi { min-height: clamp(448px, 124vw, 695px) }
+  .haldi::after { height: min(124vw, 695px) }
   .haldi-girl { width: min(42%, 226px) }
-  .haldi h3 { top: 23%; font-size: min(7.4cqi, 46px) }
-  .haldi-name { top: 37%; font-size: min(12.6cqi, 86px) }
+  .haldi h3 { font-size: min(7.4cqi, 46px) }
+  .haldi-name { font-size: min(12.6cqi, 86px) }
   .en .haldi-name { font-size: min(12.2cqi, 88px) }
-  .haldi-when { width: 62%; top: 52%; font-size: min(3.8cqi, 22px) }
-  .te .haldi-when { grid-template-columns: 35% 30% 35% }
-  .en .haldi-when { font-size: min(3.55cqi, 19px) }
-  .haldi-place, .en .haldi-place { top: 69%; font-size: min(4.2cqi, 23px) }
 }
-@media (min-width: 671px) and (max-width: 900px) {
-  .haldi-when > :first-child { padding-right: .6em }
-  .haldi-when > :last-child { padding-left: .6em }
-  .haldi-when { top: 54% }
+@media (min-width: 671px) and (max-width: 1023px) {
+  .haldi { --info-size: clamp(19px, 2.6cqi, 26px) }   /* larger on tablets, as the ceremony's */
 }
 @media (max-width: 670px) {
-  .haldi { height: clamp(520px, 148vw, 780px) }
-  .haldi::after { top: auto; height: min(124vw, 695px) }
+  /* The girl sits below the details here, across the bottom: they keep clear of her height. */
+  .haldi {
+    --info-size: clamp(18px, 5vw, 24px);
+    min-height: 0;
+    padding-top: calc(var(--arch-height) + clamp(24px, 9vw, 48px));
+    padding-bottom: calc(min(54vw, 310px) * 1396 / 1127 + var(--border-h) * .2 + 10px);
+  }
   .haldi-girl { width: min(54%, 310px) }
-  .haldi h3 { top: 18% }
-  .haldi-name { top: 29% }
-  .haldi-when, .en .haldi-when {
-    display: flex;
-    flex-direction: column;
-    top: 47%;
-    width: max-content;
-    font-size: clamp(16px, 4.6cqi, 23px);
-    gap: .78em;
-  }
-  .haldi-when > span { padding: 0 }
-  .haldi-when br { display: none }
-  .haldi-date { font-size: 1.13em; white-space: nowrap }
-  .haldi-date b { display: inline; font-size: 1.3em }
-  .haldi-date .schedule-divider {
-    left: 50%;
-    top: -.34em;
-    rotate: none;
-    width: 6.5em;
-    gap: .28em;
-  }
-  .haldi-date .schedule-divider:last-child { left: 50%; top: calc(100% + .34em) }
-  .haldi-place, .en .haldi-place { top: 66%; font-size: clamp(16px, 4.5cqi, 23px) }
 }
 @media (prefers-reduced-motion: no-preference) {
   .haldi-girl { animation: haldi-breathe 4s ease-in-out infinite alternate }

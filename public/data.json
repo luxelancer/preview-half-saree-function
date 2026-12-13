@@ -88,7 +88,6 @@
       "details": "కార్యక్రమ వివరాలు",
       "haldi": {
         "title": "హల్దీ వేడుక",
-        "venue": "ఇంట్లో",
         "time": "{time} గంటలకు"
       },
       "morning": "సమయం",
@@ -142,7 +141,6 @@
       "details": "Ceremony details",
       "haldi": {
         "title": "Haldi",
-        "venue": "At home",
         "time": "{time}"
       },
       "morning": "",

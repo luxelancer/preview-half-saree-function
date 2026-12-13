@@ -124,17 +124,31 @@ function HaldiPanel({copy, start}) {
     <HaldiGirl/>
     <h3 id={titleId}>{haldi.title}</h3>
     <p className="haldi-name">{copy.name}</p>
-    <time dateTime={start} title={copy.zone} className="haldi-when">
-      <span>{haldi.day}</span>
-      <span className="haldi-date">
-        <ScheduleDivider/>
-        <b>{haldi.dayNumber}</b> {haldi.monthYear}
-        <ScheduleDivider/>
-      </span>
-      <span>{haldi.morning && <>{haldi.morning}<br/>{' '}</>}{haldi.clock}</span>
-    </time>
-    <p className="haldi-place">{copy.venueLabel}<strong>{haldi.venue}</strong></p>
+    <div className="info-grid haldi-when">
+      <DateAndTime start={start} schedule={haldi} zone={copy.zone}/>
+    </div>
   </section>;
+}
+
+// The date (its numeral with the weekday and month beneath it) and the time with its alarm clock, as both the Haldi and
+// the ceremony show them.
+function DateAndTime({start, schedule, zone}) {
+  return <>
+    <div className="info info-date">
+      <time className="date-leaf" dateTime={start.slice(0,10)}>
+        <span className="date-day">{schedule.dayNumber}</span>{' '}
+        <span className="date-rest"><span className="info-label">{schedule.day}</span>{' '}<strong>{schedule.monthYear}</strong></span>
+      </time>
+    </div>
+    <ScheduleDivider/>
+    <div className="info">
+      <AlarmClock aria-hidden="true"/>
+      <div>
+        {schedule.morning && <div className="info-label">{schedule.morning}</div>}
+        <strong><time dateTime={start} title={zone}>{schedule.time}</time></strong>
+      </div>
+    </div>
+  </>;
 }
 
 function ScheduleCard({ title, start, schedule, zone, venueLabel, directions}) {
@@ -155,20 +169,7 @@ function ScheduleCard({ title, start, schedule, zone, venueLabel, directions}) {
       <LotusDivider/>
       <div className="schedule-content">
         <div className="info-grid">
-          <div className="info info-date">
-            <time className="date-leaf" dateTime={start.slice(0,10)}>
-              <span className="date-day">{schedule.dayNumber}</span>{' '}
-              <span className="date-rest"><span className="info-label">{schedule.day}</span>{' '}<strong>{schedule.monthYear}</strong></span>
-            </time>
-          </div>
-          <ScheduleDivider/>
-          <div className="info">
-            <AlarmClock aria-hidden="true"/>
-            <div>
-              {schedule.morning && <div className="info-label">{schedule.morning}</div>}
-              <strong><time dateTime={start} title={zone}>{schedule.time}</time></strong>
-            </div>
-          </div>
+          <DateAndTime start={start} schedule={schedule} zone={zone}/>
           {venueLabel && <>
             <ScheduleDivider/>
             <div className="info" id={directions ? 'location' : undefined}>

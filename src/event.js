@@ -79,8 +79,8 @@ export function calendarEvents(event, copy, lang) {
       summary: host + ' ' + c.haldi.title,
       start: event.haldiStart,
       end: event.haldiEnd || new Date(Date.parse(event.haldiStart) + 2 * hour).toISOString(),
-      location: c.haldi.venue,
-      description: [when(c.haldi), c.haldi.venue].join('\n'),
+      location: c.haldi.venue,   // the Haldi may have no venue: then the entry has no location
+      description: [when(c.haldi), c.haldi.venue].filter(Boolean).join('\n'),
     });
   }
   events.push({
@@ -126,7 +126,7 @@ export function calendarFile(events, now = new Date()) {
       'DTSTART:' + utcStamp(item.start),
       'DTEND:' + utcStamp(item.end),
       calendarText('SUMMARY', item.summary),
-      calendarText('LOCATION', item.location),
+      ...(item.location ? [calendarText('LOCATION', item.location)] : []),
       calendarText('DESCRIPTION', item.description),
       'BEGIN:VALARM', 'ACTION:DISPLAY', calendarText('DESCRIPTION', item.summary), 'TRIGGER:-PT2H', 'END:VALARM',
       'END:VEVENT',
@@ -142,8 +142,8 @@ export function googleCalendarUrl(item, timeZone) {
     text: item.summary,
     dates: utcStamp(item.start) + '/' + utcStamp(item.end),
     details: item.description,
-    location: item.location,
   });
+  if (item.location) params.set('location', item.location);
   if (timeZone) params.set('ctz', timeZone);
   return 'https://calendar.google.com/calendar/render?' + params;
 }
