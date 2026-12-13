@@ -1,0 +1,46 @@
+# Builds the invitation on every push to main and puts the built site (dist/) on the "hostinger" branch, which
+# Hostinger's Git deployment pulls into public_html. Hostinger does not build, so it must never pull main itself.
+#
+# The invitation's address for link previews: set it in public/data.json (share.url) or, without a code change, as the
+# repository variable SITE_URL (Settings → Secrets and variables → Actions → Variables), then re-run this workflow.
+name: Build for Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hostinger
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+
+      # One fresh commit holding only the built files (the hidden .htaccess included), replacing the branch each time.
+      - name: Publish dist/ to the hostinger branch
+        working-directory: dist
+        run: |
+          git init -q -b hostinger
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Build of ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" hostinger
