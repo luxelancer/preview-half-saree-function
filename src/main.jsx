@@ -11,6 +11,7 @@ import ScheduleWave from './ScheduleWave.jsx';
 import Celebrant from './Celebrant.jsx';
 import EditorialGallery from './EditorialGallery.jsx';
 import FamilyPortrait from './FamilyPortrait.jsx';
+import Credit from './Credit.jsx';
 import Akshinthalu from './Akshinthalu.jsx';
 import EnvelopeIntro from './envelope/EnvelopeIntro.jsx';
 import VinayakaDrawIn from './VinayakaDrawIn.jsx';
@@ -21,6 +22,7 @@ import './countdown.css';
 import './english.css';
 import './haldi.css';
 import './silk-rise.css';
+import './credit.css';
 
 
 function ScheduleDivider() {
@@ -389,7 +391,7 @@ function preload(src){
  }
  return pictures.get(src);
 }
-function App({event,copy,gallery,portrait,celebrantPhoto}){
+function App({event,copy,gallery,portrait,celebrantPhoto,credit}){
  const hasCelebrant=Boolean(celebrantPhoto && copy.te.celebrant && copy.en.celebrant);
  const [lang,setLang]=useState('te');
  const c=copy[lang];
@@ -508,6 +510,7 @@ function App({event,copy,gallery,portrait,celebrantPhoto}){
        </SilkRise>
      </div>
      {portrait && <FamilyPortrait photo={portrait} alt={portrait.alt[lang]}/>}
+     <Credit credit={credit}/>
    </footer>
    <PageEffects/>
    </div>}
@@ -521,7 +524,7 @@ async function loadInvitation() {
     const response = await fetch('/data.json', {cache: 'no-cache'});
     if (!response.ok) throw new Error('Invitation data HTTP ' + response.status);
     const data = await response.json();
-    root.render(<App {...prepareInvitation(data)} gallery={data.gallery} portrait={data.portrait} celebrantPhoto={data.celebrantPhoto}/>);
+    root.render(<App {...prepareInvitation(data)} gallery={data.gallery} portrait={data.portrait} celebrantPhoto={data.celebrantPhoto} credit={data.credit}/>);
   } catch (error) {
     console.error(error);
     root.render(<main lang="en" role="alert">
