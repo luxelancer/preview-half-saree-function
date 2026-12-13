@@ -564,6 +564,24 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 .te .details .section-name h3{font-weight:400}
 .details .section-name .detail-bloom{width:clamp(25px,3.6vw,44px);height:auto}
+/* Telugu headings that wrap need room between their lines: stacked consonants reach well below a line and vowel
+   signs above it, so at the tight English spacing two lines run into each other. */
+.te :is(.section-name h2,.details .section-name h3){line-height:1.3}
+/* The same small flowers beside the headings that have no .section-name of their own (the celebrant, Haldi, Save the
+   Date, venue and gallery headings), drawn by the heading itself so its markup stays as it is. They sit inline, so a
+   heading that wraps keeps them close: before its first line and after its last. They grow with the heading. */
+:is(.meet h2,.haldi h3,.countdown h2,.venue h2,.editorial-gallery h2)::before,
+:is(.meet h2,.haldi h3,.countdown h2,.venue h2,.editorial-gallery h2)::after{
+  content:'';
+  display:inline-block;
+  width:clamp(16px,.6em,44px);
+  aspect-ratio:1;
+  margin-inline:0 .3em;
+  vertical-align:-.08em;
+  background:url('/art/name-flower-left.webp') center / contain no-repeat;
+}
+:is(.meet h2,.haldi h3,.countdown h2,.venue h2,.editorial-gallery h2)::after{margin-inline:.3em 0}
+:is(.meet h2,.haldi h3,.countdown h2,.venue h2,.editorial-gallery h2)::after{background-image:url('/art/name-flower-right.webp')}
 .detail-inner > .heading-lotus{font-size:clamp(11px,2svh,19px)}
 .schedule-content{
   display:flex;
