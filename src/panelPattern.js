@@ -189,9 +189,14 @@ export function fitPanelPattern(card) {
       if (!(allowed > 0) || allowed === Infinity || wide <= allowed + 1) continue;   // fits, or only moving or growing helps
       const el = block.el, heading = el.matches('.section-name'), button = el.matches('.schedule-map-link');
       const scale = parseFloat(el.style.zoom || 1);
-      const floor = button ? (shrink ? MIN_SCALE : .85) : heading ? (shrink ? MIN_HEADING_SCALE : .75) : MIN_SCALE;
+      const floor = button ? (shrink ? MIN_SCALE : .85) : heading ? (shrink ? MIN_HEADING_SCALE : .88) : MIN_SCALE;
       const smaller = Math.max(floor, scale * allowed / wide);
-      if ((heading || button || shrink) && smaller < scale - .005 && (heading || button || el.style.maxWidth)) {
+      const title = heading && el.querySelector('h2, h3');
+      if (title && !el.style.maxWidth && /\s/.test(title.textContent.trim()) && wide > allowed * 1.15) {
+        // A heading much wider than the oval wraps onto balanced lines first, at its full size, rather than
+        // shrinking a lot or pushing the details down to where the oval is wider (a much taller panel).
+        el.style.maxWidth = `${Math.floor(allowed / scale)}px`;
+      } else if ((heading || button || shrink) && smaller < scale - .005 && (heading || button || el.style.maxWidth)) {
         el.style.zoom = smaller.toFixed(3);   // headings and the button: smaller on one line; body text: last resort
       } else if (!button && !el.style.maxWidth && (!heading || shrink)) {
         // Wrap, but keep lines of a few words: never narrower than MIN_WRAP of the block's own width.
@@ -205,16 +210,48 @@ export function fitPanelPattern(card) {
     return changed;
   };
 
-  const fit = () => {
-    // Start from the natural layout, without the narrowing of an earlier fit (the screen or the text may have changed).
-    for (const el of parts()) { el.style.removeProperty('max-width'); el.style.removeProperty('zoom'); }
-    for (const el of card.querySelectorAll('.section-name :is(h2, h3)')) el.style.removeProperty('width');
-    // In order, until no text touches the carving: grow the panel a little; wrap the body text and fit the headings;
-    // make text a little smaller.
-    let best = place(GROWTH);
+  // The narrowing as it stands: what each block's zoom, wrap and heading width are now.
+  const headings = () => card.querySelectorAll('.section-name :is(h2, h3)');
+  const layout = () => [
+    ...parts().flatMap(el => [[el, 'zoom', el.style.zoom], [el, 'max-width', el.style.maxWidth]]),
+    ...[...headings()].map(el => [el, 'width', el.style.width]),
+  ];
+  const restore = saved => { for (const [el, key, value] of saved) value ? el.style.setProperty(key, value) : el.style.removeProperty(key); };
+  // What a placement costs: text outside the empty centre above all, then the panel's extra height and any text made
+  // smaller or wrapped, in px of extra height (a heading at 90% costs as much as 80 px more panel; a heading on two
+  // balanced lines, 40 px; body text wrapped narrower, 120 px).
+  const cost = best => best.miss * 1000 + best.extra + parts().reduce((sum, el) =>
+    sum + (1 - parseFloat(el.style.zoom || 1)) * 800 + (el.style.maxWidth ? (el.matches('.section-name') ? 40 : 120) : 0), 0);
+  // Until no text touches the carving: either grow the panel first, then wrap and fit the text; or first fit the text
+  // to the panel at its natural height, then grow it as far as still needed. Whichever costs less is used.
+  const settle = textFirst => {
+    let best;
+    if (textFirst) {
+      best = place(0);
+      for (let pass = 1; best && best.miss > 0 && pass < PASSES && narrow(best, false); pass++) best = place(0);
+    }
+    best = place(GROWTH);
     for (let pass = 1; best && best.miss > 0 && pass < PASSES && narrow(best, false); pass++) best = place(GROWTH);
     for (let pass = 1; best && best.miss > 0 && pass < PASSES && narrow(best, true); pass++) best = place(GROWTH);
+    return best;
+  };
+  const fit = () => {
+    // Start from the natural layout, without the narrowing of an earlier fit (the screen or the text may have changed).
+    const natural = layout().map(([el, key]) => [el, key, '']);
+    restore(natural);
+    let best = settle(false);
     if (!best) return;
+    if (best.miss > 0 || best.extra > 0) {
+      const grown = {best, cost: cost(best), saved: layout()};
+      restore(natural);
+      const fitted = settle(true);
+      if (!fitted || cost(fitted) >= grown.cost) {
+        restore(grown.saved);
+        best = grown.best;
+      } else {
+        best = fitted;
+      }
+    }
 
     card.dataset.pattern = best.pattern.shape;
     card.style.setProperty('--pattern', `url('/art/panel-pattern-${best.pattern.shape}.webp')`);
