@@ -1,3 +1,4 @@
+import PaperBackground from './PaperBackground.jsx';
 import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
 import {CalendarDays,AlarmClock,MapPin,ChevronDown,Volume2,VolumeX} from 'lucide-react';
@@ -6,6 +7,7 @@ import './fonts/akaya-telivigala.css';
 import '@fontsource-variable/cormorant-garamond';
 import {prepareInvitation,countdown,calendarEvents,calendarPath,googleCalendarUrl} from './event.js';
 import ScheduleWave from './ScheduleWave.jsx';
+import Celebrant from './Celebrant.jsx';
 import EditorialGallery from './EditorialGallery.jsx';
 import FamilyPortrait from './FamilyPortrait.jsx';
 import Akshinthalu from './Akshinthalu.jsx';
@@ -109,6 +111,7 @@ function MangoCorner({side}) {
       {mangoLayers.map(({path}, i) =>
         <clipPath key={i} id={`${id}-${i}`}><path d={path}/></clipPath>)}
     </defs>
+    {side === 'left' && <image href="/art/mango-bracket.webp" x="2" y="-105" width="520" height="260"/>}
     {mangoLayers.map(({pivot}, i) =>
       <g key={i} className={pivot && 'mango-strand'} style={{transformOrigin: pivot}}>
         <use href={`#${id}`} clipPath={`url(#${id}-${i})`}/>
@@ -395,7 +398,8 @@ function preload(src){
  }
  return pictures.get(src);
 }
-function App({event,copy,gallery,portrait}){
+function App({event,copy,gallery,portrait,celebrantPhoto}){
+ const hasCelebrant=Boolean(celebrantPhoto && copy.te.celebrant && copy.en.celebrant);
  const [lang,setLang]=useState('te');
  const c=copy[lang];
  const hasHaldi=Boolean(event.haldiStart&&c.haldi);
@@ -479,10 +483,11 @@ function App({event,copy,gallery,portrait}){
        <div className="ribbon hero-item"><img className="ribbon-art" src="/art/ceremony-label.webp" alt=""/><span>{c.title}</span></div>
        <p className="inviting hero-item">{c.invite.map(line=><span key={line}>{line}</span>)}</p>
      </div>
-     <a className="scroll-link" href="#ceremony" aria-label={c.scroll}><ScrollSeal/><ChevronDown className="seal-chevron" size={22} strokeWidth={2}/></a>
+     <a className="scroll-link" href={hasCelebrant?'#celebrant':'#ceremony'} aria-label={hasCelebrant?c.celebrant.heading:c.details}><ScrollSeal/><ChevronDown className="seal-chevron" size={22} strokeWidth={2}/></a>
    </section>
    {restOn&&<div className="plaster-flow">
-    <div className="plaster-background" aria-hidden="true"/>
+    <PaperBackground/>
+    {hasCelebrant && <Celebrant copy={c} photo={celebrantPhoto}/>}
    <section className="details" id="ceremony" aria-labelledby="ceremony-title">
      <MangoCorner side="left"/>
      <MangoCorner side="right"/>
@@ -532,7 +537,7 @@ async function loadInvitation() {
     const response = await fetch('/data.json', {cache: 'no-cache'});
     if (!response.ok) throw new Error('Invitation data HTTP ' + response.status);
     const data = await response.json();
-    root.render(<App {...prepareInvitation(data)} gallery={data.gallery} portrait={data.portrait}/>);
+    root.render(<App {...prepareInvitation(data)} gallery={data.gallery} portrait={data.portrait} celebrantPhoto={data.celebrantPhoto}/>);
   } catch (error) {
     console.error(error);
     root.render(<main lang="en" role="alert">

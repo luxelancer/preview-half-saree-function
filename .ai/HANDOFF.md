@@ -1,6 +1,5 @@
 # Handoff
 
-2026-12-13 01:46 +05:30 main, base b4212bf. Completed the Haldi mobile layout and animated diamond dividers. This commit contains the release changes for GitHub main.
-src/main.jsx and src/style.css reuse ScheduleDivider and the one-time reveal. src/haldi.css enlarges the illustration and stacks the details through 670px. The revised public/art/haldi-divider.svg is superseded by the shared component.
-npm run build and git diff --check passed. Chrome checks covered 14 widths in Telugu and English, one-time animation and reduced motion. No physical phone tests.
-No implementation work remains. Check Git status against origin/main on resume. Untracked haldi-buta.svg, haldi-frame.svg and marigold-corner.webp remain local.
+2026-12-13 11:13 +05:30 main cdc83c2. Inherited uncommitted celebrant section (src/Celebrant.jsx, src/celebrant.css, src/main.jsx, public/data.json, public/art/celebrant-*), 5 local commits ahead.
+Inherited shared paper changes in src/PaperBackground.jsx, src/plaster.css, src/style.css and vite.config.js. Clean confirmed unused files, verify, commit pending invitation updates and push main including five existing commits.
+Completed cleanup and verification. Removed seven unused files including three untracked drafts. Updated tools/bake_textures.py, source-art README and project context. Python syntax, npm run build and Git whitespace checks passed. Chrome 320–2560 at 12 widths in Telugu reduced and English normal motion showed no horizontal overflow or failed art requests. Other browsers untested. Pre-commit checkpoint. Next verify main matches origin/main after authorized push.

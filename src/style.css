@@ -297,7 +297,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .hero .hero-copy .ribbon.hero-item{width:min(75%,404px)}
 }
 /* Letterpress contours and painted botanical corners. */
-.details{--details-gutter:max(15px,3vw);position:relative;overflow:hidden;padding:clamp(48px,4.9vw,72px) var(--details-gutter) 0;text-align:center}
+.details{--details-gutter:max(15px,3vw);position:relative;overflow-x:clip;padding:clamp(48px,4.9vw,72px) var(--details-gutter) 0;text-align:center}
 .details{
   --schedule-wave-height:clamp(100px,min(20vw,31svh),265px);
   /* The lotus border's height. Its drops are spaced at 0.626 of it, as in the supplied artwork, which shows about
@@ -787,10 +787,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 .details .info strong{display:block;margin-top:4px;font-weight:650}
 .te .details .info strong{font-weight:400}
-.plaster-flow{position:relative;isolation:isolate;background:var(--wall-tone)}
-/* The grain is pre-blended into the tile (tools/bake_textures.py does the overlay arithmetic once), so this very
-   tall background needs no live blending while the page scrolls and animates over it. */
-.plaster-background{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .plaster-flow .family{padding-top:clamp(23px,3.65vw,62px)}
 /* Independent, stem-anchored movement on the lower invitation artwork. */
 .lower-botanical{display:block;pointer-events:none;user-select:none;--breeze-start:-2deg;--breeze-end:2.2deg}

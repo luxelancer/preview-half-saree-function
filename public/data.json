@@ -8,6 +8,7 @@
     "timeZone": "Asia/Kolkata",
     "calendarUid": "geethanvitha-pattu-voni-20261216@invitation"
   },
+  "celebrantPhoto": "/art/celebrant-5758.webp",
   "gallery": {
     "photos": [
       {
@@ -84,7 +85,11 @@
         "మీ కుటుంబంతో విచ్చేసి",
         "మా అమ్మాయిని ఆశీర్వదించండి."
       ],
-      "scroll": "కార్యక్రమ వివరాలకు వెళ్లండి",
+      "celebrant": {
+        "occasion": "పుష్పాలంకరణ వేడుక",
+        "heading": "మా గీతాన్విత పరిచయం",
+        "message": "చిరునవ్వులో సొగసు, మనసులో సంప్రదాయం, కళ్లలో ఎన్నో కలలతో మా గీతాన్విత మీ ప్రేమాభిమానాలు, ఆశీస్సుల నడుమ జీవితంలో ఓ అందమైన కొత్త అధ్యాయాన్ని ఆరంభిస్తోంది."
+      },
       "details": "కార్యక్రమ వివరాలు",
       "haldi": {
         "title": "హల్దీ వేడుక",
@@ -137,7 +142,11 @@
         "A cherished tradition, a graceful new beginning,",
         "and a joyful celebration with family and friends."
       ],
-      "scroll": "Scroll to ceremony details",
+      "celebrant": {
+        "occasion": "Half Saree Ceremony",
+        "heading": "Meet the Celebrant",
+        "message": "With grace in her smile, tradition in her heart, and dreams in her eyes, Geethanvitha blossoms into a beautiful new chapter of life, surrounded by love and blessings."
+      },
       "details": "Ceremony details",
       "haldi": {
         "title": "Haldi",

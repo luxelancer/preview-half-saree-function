@@ -1,3 +1,4 @@
+import PaperBackground from './src/PaperBackground.jsx';
 import {readFile} from 'node:fs/promises';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
@@ -67,6 +68,7 @@ export default defineConfig({
         tag: 'noscript',
         injectTo: 'body-prepend',
         children: renderToStaticMarkup(createElement('div', {className: 'gallery-static'},
+          createElement(PaperBackground),
           createElement('svg', {viewBox: '298 62 646 870', width: 120, height: 162,
             style: {display: 'block', margin: '0 auto'}, 'aria-hidden': true},
             createElement('clipPath', {id: 'static-vinayaka'},

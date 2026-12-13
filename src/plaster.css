@@ -1,37 +1,34 @@
-/* Shared by the invitation and the standalone gallery without JavaScript. */
-.invitation, .gallery-static {
+.invitation {
   --wall-tone: #e8cbad;
-  --wall-grain: url('/art/plaster-wall.webp');
-  --grain-size: clamp(440px, 42vw, 800px);
   --light-x: 57%; --light-y: 44%; --light-end: 51%;
-  --wall-shade: linear-gradient(90deg, #9b57281c, transparent 36%, transparent 72%, #9b57281c);
 }
 
 @media (max-width: 1100px) and (max-aspect-ratio: 4/5) {
-  .invitation, .gallery-static {
+  .invitation {
     --wall-tone: #eec6a1;
-    --wall-grain: url('/art/plaster-wall-phone.webp');
-    --grain-size: clamp(285px, 86vw, 600px);
-    --wall-shade: linear-gradient(90deg, #ca743324, #ffad641a 45%, #ffad641a 55%, #ca743324);
   }
 }
 
 @media (max-width: 670px) {
-  .invitation, .gallery-static {
+  .invitation {
     --light-x: 50%; --light-y: 39%; --light-end: 69%;
   }
 }
 
-.hero-light, .plaster-background, .gallery-static {
+.hero-light {
   --hero-light: radial-gradient(ellipse at var(--light-x) var(--light-y), #fff0dd3a, transparent var(--light-end));
 }
 
-/* One uninterrupted wall. The soft light repeats at screen scale independently
-   of the fine plaster grain, without restarting at each section boundary. */
-.plaster-background, .gallery-static {
-  --light-y: 50%;
-  background:
-    var(--hero-light) center top / 100% 100svh repeat-y,
-    var(--wall-shade),
-    var(--wall-tone) var(--wall-grain) center top / var(--grain-size) auto repeat;
+.plaster-flow, .gallery-static {
+  position: relative;
+  isolation: isolate;
+}
+
+.paper-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
 }
