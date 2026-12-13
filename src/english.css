@@ -203,3 +203,12 @@
     font-size: min(var(--type-message), 3.4svh);
   }
 }
+
+/* The invitation's sentences share the celebrant message's voice: Lora italic in its burgundy. Labels, names, headings,
+   dates and the address keep their own faces. */
+.en :is(.hero-copy .mark p, .hero-copy .lede, .hero-copy .inviting, .gallery-subtitle, .family .blessings) {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: var(--weight-regular);
+  color: #76172d;
+}
