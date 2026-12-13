@@ -218,44 +218,21 @@ function CountdownCard({value, previous, unit}) {
   </div>;
 }
 
-// Google Calendar can't open .ics files on Android, so each event also gets its own Google link.
+// Save-to-calendar choices, always shown under the countdown: one Google link per event (Google Calendar can't open
+// .ics files on Android), plus the .ics file holding both.
 function CalendarMenu({c, lang, events, timeZone}) {
-  const [open, setOpen] = useState(false);
-  const menuId = useId();
-  const root = useRef(null);
-  const toggle = useRef(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const outside = event => { if (!root.current.contains(event.target)) setOpen(false); };
-    const escape = event => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      toggle.current.focus();
-    };
-    // Let the target receive its click before collapsing the menu shifts the page.
-    document.addEventListener('click', outside);
-    document.addEventListener('keydown', escape);
-    return () => {
-      document.removeEventListener('click', outside);
-      document.removeEventListener('keydown', escape);
-    };
-  }, [open]);
-
-  return <div className="calendar-menu" ref={root}>
-    <button ref={toggle} type="button" className="countdown-calendar" aria-expanded={open} aria-controls={menuId}
-      onClick={() => setOpen(value => !value)}>
-      <CalendarDays size={18} aria-hidden="true"/>{c.calendar}
-    </button>
-    <ul id={menuId} className="calendar-options" hidden={!open}>
+  const headingId = useId();
+  return <div className="calendar-menu">
+    <h3 id={headingId} className="countdown-calendar"><CalendarDays size={18} aria-hidden="true"/>{c.calendar}</h3>
+    <ul className="calendar-options" aria-labelledby={headingId}>
       {events.map(item => <li key={item.uid}>
-        <a href={googleCalendarUrl(item, timeZone)} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+        <a href={googleCalendarUrl(item, timeZone)} target="_blank" rel="noopener noreferrer">
           <span>{c.calendarGoogle}</span><small>{item.title}</small>
           <span className="count-hinge" aria-hidden="true"><i/><i/></span>
         </a>
       </li>)}
       <li>
-        <a href={calendarPath(lang)} type="text/calendar" onClick={() => setOpen(false)}>
+        <a href={calendarPath(lang)} type="text/calendar">
           <span>{c.calendarFile}</span><small>{events.map(item => item.title).join(' · ')}</small>
           <span className="count-hinge" aria-hidden="true"><i/><i/></span>
         </a>

@@ -1,5 +1,7 @@
 .countdown {
-  --tile-red: radial-gradient(ellipse 78% 72% at 50% 50%, #e21d14 0%, #c40d0d 30%, #9b0508 62%, #6c0207 100%);
+  /* Burgundy, from the ceremony panel's mulberry (--mulberry-paper) and the heading's ink: a little brighter at the
+     centre, so the tiles still seem lit from within. */
+  --tile-burgundy: radial-gradient(ellipse 78% 72% at 50% 50%, #a8325c 0%, #8e2149 30%, #6b1236 62%, #460a22 100%);
   --tile-gold: linear-gradient(140deg, #fde7a4 0%, #d3973a 22%, #f7d684 46%, #b0701f 70%, #f1c86f 88%, #c4852b 100%);
   position: relative;
   container-type: inline-size;
@@ -159,21 +161,15 @@
   max-width: 62%;
   margin-bottom: clamp(24px, 4.5cqi, 65px);
   padding: 4px 8px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
   color: #692035;
   font-size: clamp(16px, 1.65cqi, 23px);
+  font-weight: inherit;
   line-height: 1.22;
-  text-decoration: underline;
-  text-underline-offset: .2em;
-  cursor: pointer;
 }
 
-.countdown-calendar:hover { color: #8b2946; }
 .countdown-calendar svg { flex: none; }
 
-/* Save-to-calendar choices: one Google link per event, plus the .ics file holding both. */
+/* Save-to-calendar choices, always shown: one Google link per event, plus the .ics file holding both. */
 .calendar-menu {
   display: grid;
   justify-items: center;
@@ -181,7 +177,7 @@
   margin-bottom: clamp(24px, 4.5cqi, 65px);
 }
 
-.calendar-menu .countdown-calendar { margin-bottom: 0; }
+.calendar-menu .countdown-calendar { margin: 0; }
 
 .calendar-options {
   display: grid;
@@ -191,8 +187,6 @@
   padding: 0;
   list-style: none;
 }
-
-.calendar-options[hidden] { display: none; }
 
 .calendar-options a {
   position: relative;
@@ -204,30 +198,22 @@
   row-gap: 12px;
   border: 2px solid transparent;
   border-radius: 10px;
-  background: linear-gradient(#ffd7c21a, transparent 23%, transparent 78%, #2c00022e) padding-box,
-              var(--tile-red) padding-box, var(--tile-gold) border-box;
+  background: linear-gradient(#ffd7e01a, transparent 23%, transparent 78%, #2604132e) padding-box,
+              var(--tile-burgundy) padding-box, var(--tile-gold) border-box;
   color: #fbe6ba;
   text-align: center;
   text-decoration: none;
-  box-shadow: 0 3px 6px -1px #5d0d1259, 0 1px 2px #7a3a1233;
+  box-shadow: 0 3px 6px -1px #4a0b2659, 0 1px 2px #5c1f3333;
 }
 
 .calendar-options span:first-child { padding-top: 6px; }
 .calendar-options a:hover { filter: brightness(1.06); }
-.calendar-options .count-hinge { inset-inline: -4px; height: 1.5px; box-shadow: 0 1px 1px #3a000388; }
-.calendar-options .count-hinge i { width: 6px; height: 15px; border-radius: 2px; box-shadow: 0 1px 2px #3a000399; }
-.calendar-options a:focus-visible { outline: 2px solid #9a4226; outline-offset: 3px; }
+.calendar-options .count-hinge { inset-inline: -4px; height: 1.5px; box-shadow: 0 1px 1px #2a041588; }
+.calendar-options .count-hinge i { width: 6px; height: 15px; border-radius: 2px; box-shadow: 0 1px 2px #2a041599; }
+.calendar-options a:focus-visible { outline: 2px solid #8b2946; outline-offset: 3px; }
 .calendar-options span { font-size: clamp(16px, 1.5cqi, 20px); font-weight: 600; line-height: 1.25; }
 .calendar-options small { padding-bottom: 6px; font-size: clamp(13px, 1.2cqi, 16px); line-height: 1.3; }
 .te .calendar-options span { font-weight: 400; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .calendar-options:not([hidden]) { animation: calendar-options-in 260ms cubic-bezier(.22, 1, .36, 1) both; }
-}
-
-@keyframes calendar-options-in {
-  from { opacity: 0; transform: translateY(-6px); }
-}
 
 .count-card {
   /* Red flip tile in a gold rim. The card is the size container, so everything inside is sized in cqi of the tile
@@ -254,7 +240,7 @@
   border-radius: 9.4cqi;
   background: var(--tile-gold) border-box;
   perspective: 260cqi;
-  box-shadow: 0 2.4cqi 4.5cqi -1cqi #5d0d1259, 0 .6cqi 1cqi #7a3a1233, inset 0 0 0 .3cqi #5e0306;
+  box-shadow: 0 2.4cqi 4.5cqi -1cqi #4a0b2659, 0 .6cqi 1cqi #5c1f3333, inset 0 0 0 .3cqi #4c0a26;
 }
 
 /* The two halves, each showing its half of one continuous red gradient. */
@@ -266,7 +252,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--tile-red);
+  background: var(--tile-burgundy);
   background-size: 100% 200%;
 }
 
@@ -295,12 +281,12 @@
 
 .count-top::after,
 .count-face-front::after {
-  background: linear-gradient(#ffd7c21a, transparent 45%), radial-gradient(ellipse 90% 120% at 50% 100%, transparent 55%, #3b00031f);
+  background: linear-gradient(#ffd7e01a, transparent 45%), radial-gradient(ellipse 90% 120% at 50% 100%, transparent 55%, #30051a1f);
 }
 
 .count-bottom::after,
 .count-face-back::after {
-  background: linear-gradient(transparent 55%, #2c00022e), radial-gradient(ellipse 90% 120% at 50% 0, transparent 55%, #3b00031f);
+  background: linear-gradient(transparent 55%, #2604132e), radial-gradient(ellipse 90% 120% at 50% 0, transparent 55%, #30051a1f);
 }
 
 .count-number {
@@ -311,7 +297,7 @@
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -.01em;
   color: #fbe6ba;
-  text-shadow: 0 .9cqi 1.1cqi #45000699, 0 -.25cqi 0 #fff6de40;
+  text-shadow: 0 .9cqi 1.1cqi #2a051699, 0 -.25cqi 0 #fff6de40;
 }
 
 .count-unit {
@@ -322,7 +308,7 @@
   line-height: 1.2;
   color: #fbe6ba;
   white-space: nowrap;
-  text-shadow: 0 .6cqi .8cqi #45000699;
+  text-shadow: 0 .6cqi .8cqi #2a051699;
 }
 
 .te .count-unit {
@@ -347,7 +333,7 @@
   translate: 0 -50%;
   border-radius: 1cqi;
   background: linear-gradient(#fff0bd, #d49a3c 55%, #8a5114);
-  box-shadow: 0 .45cqi .6cqi #3a000388;
+  box-shadow: 0 .45cqi .6cqi #2a041588;
   pointer-events: none;
 }
 
@@ -359,7 +345,7 @@
   translate: 0 -50%;
   border-radius: 1.4cqi;
   background: linear-gradient(90deg, #8a5114, #f3cd78 28%, #fff1c2 46%, #d2973a 70%, #7d4710);
-  box-shadow: 0 .6cqi .9cqi #3a000399, inset 0 0 0 .25cqi #6d3a0b80;
+  box-shadow: 0 .6cqi .9cqi #2a041599, inset 0 0 0 .25cqi #6d3a0b80;
 }
 
 .count-hinge i:first-child { left: 0; }
@@ -396,7 +382,7 @@
   z-index: 2;
   inset: 0;
   border-radius: inherit;
-  background: #2a0003;
+  background: #22040f;
   pointer-events: none;
 }
 
@@ -408,7 +394,7 @@
   z-index: 2;
   inset: 50% 0 0;
   border-radius: 0 0 7.8cqi 7.8cqi;
-  background: linear-gradient(#1c0002cc, #1c000233 70%, transparent);
+  background: linear-gradient(#18020bcc, #18020b33 70%, transparent);
   pointer-events: none;
   animation: count-shade 640ms both;
 }
