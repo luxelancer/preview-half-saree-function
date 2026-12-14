@@ -42,9 +42,9 @@ export default function Akshinthalu() {
         node.animate([
           {transform: `translate(0,-14px) rotate(${angle}deg)`, opacity: 0},
           {offset: .12, opacity: .82},
-          {offset: .5, transform: `translate(${sway}px,50dvh) rotate(${angle + 95}deg)`},
+          {offset: .5, transform: `translate(${sway}px,50vh) rotate(${angle + 95}deg)`},
           {offset: .94, opacity: .82},
-          {transform: `translate(${-sway / 2}px,calc(100dvh + 14px)) rotate(${angle + 185}deg)`, opacity: 0}
+          {transform: `translate(${-sway / 2}px,calc(100vh + 14px)) rotate(${angle + 185}deg)`, opacity: 0}
         ], {duration, delay: -Math.random() * duration, iterations: Infinity});
       }
     }

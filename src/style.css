@@ -221,7 +221,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .hero .garland-left-outer{left:6svh;--strand-height:min(43svh,430px)}
 }
 /* Finish the hero at the first screen edge, with the complete seal above it. */
-.hero{height:100vh;height:100dvh}
+.hero{height:calc(100 * var(--screen-unit,1svh))}
 .hero .scroll-link{bottom:max(7px,env(safe-area-inset-bottom))}
 .scroll-link{position:absolute;z-index:4;bottom:0;left:50%;translate:-50% 0;display:grid;place-items:center;width:clamp(47px,7svh,61px);height:auto;aspect-ratio:1;border:0;background:none;color:#fff0c7;box-shadow:none;border-radius:0;isolation:isolate;transition:filter .2s}
 .scroll-link:hover{filter:brightness(1.13)}
@@ -342,20 +342,17 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 /* Room between the celebrant's closing lotus divider and the schedule's hanging mango corners. */
 .meet + .details{margin-top:clamp(56px,8vw,142px)}
 .details{
-  --schedule-wave-height:clamp(100px,min(20vw,31svh),265px);
+  --schedule-wave-height:clamp(100px,min(20vw,calc(31 * var(--screen-unit,1svh))),265px);
   /* The lotus border's height. Its drops are spaced at 0.626 of it, as in the supplied artwork, which shows about
      thirty drops across a screen. */
   --border-h:clamp(22px,5.4vw,84px);
   /* The long bell's width. */
-  --bell-long-w:clamp(25px,min(6vw,10.4svh),83px);
+  --bell-long-w:clamp(25px,min(6vw,calc(10.4 * var(--screen-unit,1svh))),83px);
 }
 .schedule-sequence {
-  --schedule-screen:100vh;
+  --schedule-screen:calc(100 * var(--screen-unit,1svh));
   position:relative;
   display:flow-root;
-}
-@supports(height:100svh){
-  .schedule-sequence{--schedule-screen:100svh}
 }
 .schedule-wave{
   position:absolute;
@@ -438,7 +435,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   --bell-start:-4.2deg;
   --bell-end:4deg;
   --bell-period:2.45s;
-  width:clamp(17px,min(4.3vw,7.2svh),60px);
+  width:clamp(17px,min(4.3vw,calc(7.2 * var(--screen-unit,1svh))),60px);
 }
 @media(prefers-reduced-motion:no-preference){
  .event-bell{
@@ -460,8 +457,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   padding-bottom:var(--pattern-room,0px);   /* extra height when the details need a larger empty centre (panelPattern.js) */
   --schedule-start-clearance:calc(var(--schedule-wave-height) / 2 + 4px);
   --schedule-end-clearance:calc(var(--schedule-wave-height) / 2 + 14px);
-  --title-size:clamp(30px,min(6.3vw,8.2svh),82px);
-  --info-size:clamp(17px,min(2.66vw,3.65svh),37px);
+  --title-size:clamp(30px,min(6.3vw,calc(8.2 * var(--screen-unit,1svh))),82px);
+  --info-size:clamp(17px,min(2.66vw,calc(3.65 * var(--screen-unit,1svh))),37px);
   --date-gild:linear-gradient(180deg,#fff5d6 12%,#f1c56c 88%);
   position:relative;
   margin-inline:calc(-1 * var(--details-gutter));
@@ -531,7 +528,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   left:0;
   bottom:calc(100% - 1px);
   width:200%;
-  height:clamp(24px,3.4svh,36px);
+  height:clamp(24px,calc(3.4 * var(--screen-unit,1svh)),36px);
   background:var(--flood-edge);
   -webkit-mask:var(--water) 0 0 / 25% 100% repeat-x;
   mask:var(--water) 0 0 / 25% 100% repeat-x;
@@ -609,10 +606,10 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 /* Each panel wraps its heading and details, centred, with room above and below for the ribbons. */
 .details .detail-inner{
-  --schedule-inset:clamp(16px,3.5svh,38px);
+  --schedule-inset:clamp(16px,calc(3.5 * var(--screen-unit,1svh)),38px);
   --pad-start:max(var(--schedule-inset),var(--schedule-start-clearance));
   --pad-end:max(calc(var(--schedule-inset) * var(--schedule-end-inset-scale,1)),var(--schedule-end-clearance));
-  --content-gap:clamp(10px,2svh,20px);
+  --content-gap:clamp(10px,calc(2 * var(--screen-unit,1svh)),20px);
   position:relative;
   display:flex;
   flex-direction:column;
@@ -663,7 +660,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 :is(.meet h2,.haldi h3,.countdown h2,.venue h2,.editorial-gallery h2)::after{margin-inline:.3em 0}
 :is(.meet h2,.haldi h3,.countdown h2,.venue h2,.editorial-gallery h2)::after{background-image:url('/art/name-flower-right.webp')}
-.detail-inner > .heading-lotus{font-size:clamp(11px,2svh,19px)}
+.detail-inner > .heading-lotus{font-size:clamp(11px,calc(2 * var(--screen-unit,1svh)),19px)}
 .schedule-content{
   display:flex;
   justify-content:center;
@@ -681,14 +678,14 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   margin:0 auto;
   text-align:center;
 }
-.details .info-grid > .schedule-divider{width:min(100%,340px);margin-block:clamp(3px,.6svh,7px)}
+.details .info-grid > .schedule-divider{width:min(100%,340px);margin-block:clamp(3px,calc(.6 * var(--screen-unit,1svh)),7px)}
 .details .info{
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:clamp(6px,1svh,10px);
+  gap:clamp(6px,var(--screen-unit,1svh),10px);
   width:100%;
-  padding:clamp(9px,1.7svh,19px) 0;
+  padding:clamp(9px,calc(1.7 * var(--screen-unit,1svh)),19px) 0;
   line-height:1.12;
   min-width:0;
 }
@@ -711,7 +708,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   transform-origin:left;
   background:linear-gradient(90deg,currentColor,transparent);
 }
-.schedule-divider-motif{width:clamp(36px,min(5.5vw,8.2svh),66px);height:auto}
+.schedule-divider-motif{width:clamp(36px,min(5.5vw,calc(8.2 * var(--screen-unit,1svh))),66px);height:auto}
 @media(prefers-reduced-motion:no-preference){
  :is(.detail-card,.haldi-when).armed .schedule-divider::before,
  :is(.detail-card,.haldi-when).armed .schedule-divider::after{transform:scaleX(0)}
@@ -752,8 +749,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 /* Light-on-red text and icons on the ceremony panel keep a soft dark shadow. */
 .details .detail-card-ceremony .info > svg{filter:drop-shadow(0 0 6px #4a040ccc)}
-.details .info-date{padding-block:clamp(4px,1svh,12px) clamp(11px,2.1svh,21px)}
-.date-leaf{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4svh,14px)}
+.details .info-date{padding-block:clamp(4px,var(--screen-unit,1svh),12px) clamp(11px,calc(2.1 * var(--screen-unit,1svh)),21px)}
+.date-leaf{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,calc(1.4 * var(--screen-unit,1svh)),14px)}
 .date-day{
   font:600 calc(var(--info-size) * 2.85)/.86 var(--serif);
   font-variant-numeric:lining-nums;
@@ -779,7 +776,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 @media(max-width:670px){
  .details{
   --details-gutter:13px;
-  --schedule-wave-height:clamp(76px,min(21vw,15svh),114px);
+  --schedule-wave-height:clamp(76px,min(21vw,calc(15 * var(--screen-unit,1svh))),114px);
  }
  .event-bell{
   left:clamp(var(--bell-inset),var(--bell-x),calc(100% - var(--bell-inset)));
@@ -800,8 +797,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .details .detail-inner{padding-inline:clamp(12px,3.8vw,25px)}
  /* Phones: larger type. */
  .details .detail-card{
-  --title-size:clamp(31px,min(9.2vw,7.6svh),46px);
-  --info-size:clamp(20px,min(5.7vw,4.4svh),26px);
+  --title-size:clamp(31px,min(9.2vw,calc(7.6 * var(--screen-unit,1svh))),46px);
+  --info-size:clamp(20px,min(5.7vw,calc(4.4 * var(--screen-unit,1svh))),26px);
  }
  .details .info > svg{width:24px}
  .details .section-name .detail-bloom{width:clamp(16px,5vw,26px)}
@@ -811,20 +808,17 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .te .details .info-label{font-size:clamp(18px,5vw,20px)}
 }
 @media(min-width:671px) and (max-width:1023px){
- .details{--schedule-wave-height:clamp(100px,min(19vw,24svh),170px)}
- .details{--bell-long-w:clamp(44px,min(7.8vw,11.5svh),66px)}
+ .details{--schedule-wave-height:clamp(100px,min(19vw,calc(24 * var(--screen-unit,1svh))),170px)}
+ .details{--bell-long-w:clamp(44px,min(7.8vw,calc(11.5 * var(--screen-unit,1svh))),66px)}
  .details .info-grid > .schedule-divider{width:clamp(220px,34vw,290px)}
  .event-bell-short{
-  width:clamp(29px,min(5.5vw,8svh),46px);
+  width:clamp(29px,min(5.5vw,calc(8 * var(--screen-unit,1svh))),46px);
  }
 }
 @media(max-width:670px) and (orientation:portrait){
- /* Each panel is nearly a full screen tall on phones, its content centred in it, so neither looks cramped. Its height
-    follows the screen with the browser's toolbars showing (svh, set on .schedule-sequence), never the visible height
-    (dvh): that changes as the address bar hides while scrolling, which would resize the panel and refit its carving
-    mid-scroll, so the art jumped larger and the refits stuttered. */
+ /* Keep the panel and its carved frame stable while the browser toolbar moves. */
  .details .detail-inner{
-  --schedule-inset:clamp(40px,7svh,72px);
+  --schedule-inset:clamp(40px,calc(7 * var(--screen-unit,1svh)),72px);
   --schedule-end-inset-scale:.8;
   /* The heading is nearly as wide as the gap between the bells, so it stays below them: the long bell hangs from
      0.17 of the border's height below the panel's top and is 2.874 of its width tall, chain and all (2.05 on short phones). */
@@ -833,10 +827,10 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   justify-content:center;
  }
  .schedule-content{
-  margin-top:clamp(12px,2svh,18px);
+  margin-top:clamp(12px,calc(2 * var(--screen-unit,1svh)),18px);
  }
  .details .info{
-  padding-block:clamp(11px,1.9svh,17px);
+  padding-block:clamp(11px,calc(1.9 * var(--screen-unit,1svh)),17px);
  }
 }
 /* Portrait tablets: roomier panels and larger type, as on phones. */
@@ -860,7 +854,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
  .details .info{padding-block:5px}
 }
 @media(max-height:520px) and (orientation:landscape){
- .details{--schedule-wave-height:clamp(80px,22svh,110px)}
+ .details{--schedule-wave-height:clamp(80px,calc(22 * var(--screen-unit,1svh)),110px)}
  .details .detail-inner{--schedule-inset:12px}
  .details .info{padding-block:6px}
  .details .info > div{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:.6em}

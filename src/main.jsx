@@ -1,6 +1,6 @@
 import SilkRise from './SilkRise.jsx';
 import PaperBackground from './PaperBackground.jsx';
-import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
+import React,{useCallback,useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {CalendarDays,AlarmClock,ChevronDown,Volume2,VolumeX} from 'lucide-react';
 import useInvitationMusic from './useInvitationMusic.js';
@@ -345,6 +345,9 @@ function PageEffects(){
  // light drifts across each panel. Keep motion outside the arch filters so the carved layers can be cached.
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   // Keep the static lighting and entrance animations on touch screens.
+   // Moving a full-card overlay under the filtered relief repaints it on scroll.
+   if(window.matchMedia('(pointer: coarse)').matches)return;
    const sequence=document.querySelector('.schedule-sequence');
    if(!sequence)return;
    const panels=[...sequence.querySelectorAll('.detail-card, .haldi')].map(card=>({
@@ -431,9 +434,27 @@ function PageEffects(){
  },[]);
  return null;
 }
-function useMedia(query){
- const subscribe=useCallback(change=>{const list=window.matchMedia(query);list.addEventListener('change',change);return()=>list.removeEventListener('change',change)},[query]);
- return useSyncExternalStore(subscribe,()=>window.matchMedia(query).matches);
+// Mobile browser chrome changes the visible height mid-gesture. Keep one
+// layout for the artwork and all sections above the scroll position.
+function readViewport(){
+  return {width:window.innerWidth,height:window.innerHeight};
+}
+function useInvitationViewport(){
+  const [viewport,setViewport]=useState(readViewport);
+  useLayoutEffect(()=>{
+    const touch=window.matchMedia('(pointer: coarse)');
+    const resize=()=>{
+      const {width,height}=readViewport();
+      if(width===viewport.width && height===viewport.height)return;
+      const sameOrientation=(width>height)===(viewport.width>viewport.height);
+      if(width===viewport.width && sameOrientation && touch.matches &&
+         Math.abs(height-viewport.height)<=150)return;
+      setViewport({width,height});
+    };
+    window.addEventListener('resize',resize);
+    return ()=>window.removeEventListener('resize',resize);
+  },[viewport]);
+  return viewport;
 }
 // Load and decode a picture once; later calls share the same promise.
 const pictures=new Map();
@@ -448,8 +469,10 @@ function preload(src){
 }
 function App({event,copy,gallery,portrait,celebrantPhoto,credits}){
  const hasCelebrant=Boolean(celebrantPhoto && copy.te.celebrant && copy.en.celebrant);
- const tallPortrait=useMedia('(max-width:670px) and (max-aspect-ratio:12/25)');
- const mediumPortrait=useMedia('(max-width:670px) and (max-aspect-ratio:8/15)');
+ const {width,height}=useInvitationViewport();
+ const aspect=width/height;
+ const tallPortrait=width<=670 && aspect<=12/25;
+ const mediumPortrait=width<=670 && aspect<=8/15;
  const [lang,setLang]=useState('te');
  const c=copy[lang];
  const hasHaldi=Boolean(event.haldiStart&&c.haldi);
@@ -459,8 +482,8 @@ function App({event,copy,gallery,portrait,celebrantPhoto,credits}){
  // The page mounts once the envelope's artwork is ready (or has failed), so on a slow connection the envelope gets the
  // whole connection first; the page then loads behind the sealed envelope while the guest looks at it and taps.
  const [pageOn,setPageOn]=useState(()=>!!location.hash);
- const phoneArt=useMedia('(max-aspect-ratio:6/11)');
- const portraitArt=useMedia('(max-aspect-ratio:6/5)');
+ const phoneArt=aspect<=6/11;
+ const portraitArt=aspect<=6/5;
  // What the hand-over to the page waits for (at most 20 seconds, see EnvelopeIntro): the hero picture for
  // this screen, its gold title ribbon and the fonts. The hero picture is requested first, at high priority, the
  // moment the envelope is ready and before the page mounts, so nothing else gets ahead of it.
@@ -494,7 +517,7 @@ function App({event,copy,gallery,portrait,celebrantPhoto,credits}){
  return <>
  {intro!=='done'&&<EnvelopeIntro opening={intro==='handover'} c={c} copy={copy} lang={lang} onLanguage={setLang} onReady={showPage} pageReady={pageReady} onOpen={music.prepare} onReveal={music.play} onHandover={introHandover} onDone={introDone}/>}
  {intro==='done'&&<Akshinthalu/>}
- {pageOn&&<main className={'invitation '+lang+(intro==='envelope'?' envelope-waiting':intro==='handover'?' opening-site':'')} inert={intro!=='done'}>
+ {pageOn&&<main style={{'--screen-unit':height/100+'px'}} data-compact={aspect>=.5 || undefined} data-short={height<=600 || undefined} className={'invitation '+lang+(intro==='envelope'?' envelope-waiting':intro==='handover'?' opening-site':'')} inert={intro!=='done'}>
    <section className="hero" aria-labelledby="guest-name">
      <div className={'art art-'+scene} aria-hidden="true" style={{'--scene':'url("'+heroArt+'")'}}>
        {scene==='landscape'&&
