@@ -294,7 +294,8 @@ html.envelope-lock,html.envelope-lock body {
   z-index: 1;
   border-radius: 999px;
   outline: 1px solid #e8bd77;
-  outline-offset: -4px;
+  /* Inset the gold rim while retaining two 44px touch targets. */
+  outline-offset: -8px;
   top: 10%;
   left: 50%;
   translate: -50% -50%;
@@ -306,7 +307,7 @@ html.envelope-lock,html.envelope-lock body {
   position: absolute;
   left: 50%;
   width: 1px;
-  height: 13px;
+  height: 11px;
   background: #e8bd77aa;
   pointer-events: none;
 }
@@ -318,10 +319,11 @@ html.envelope-lock,html.envelope-lock body {
   border: 0;
   background: transparent;
   color: #e5b578;
-  font: 400 13px/1 Marcellus, serif;
+  font: 400 12px/1 Marcellus, serif;
   cursor: pointer;
 }
-.envelope-language button[lang=te] { font: 400 18px/1 var(--telugu) }
+.envelope-language button[lang=te] { padding-left: 10px; font: 400 16px/1 var(--telugu) }
+.envelope-language button[lang=en] { padding-right: 10px }
 .envelope-language button[aria-pressed=true] { color: #fff6da }
 .envelope-language button:focus-visible { outline: 1px solid #ffdf97; outline-offset: -3px }
 @media (prefers-reduced-motion: no-preference) {
