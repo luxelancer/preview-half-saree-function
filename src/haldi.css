@@ -19,7 +19,7 @@
   --panel-ink: #41141a;
   --panel-accent: #68132a;
   --panel-ornament: #fff2ce;
-  --info-size: clamp(17px, min(2.15cqi, 3.3svh), 30px);
+  --info-size: clamp(17px, min(2.15cqi, calc(3.3 * var(--screen-unit,1svh))), 30px);
 }
 
 .details {
@@ -132,7 +132,7 @@
   background: none;
   -webkit-text-fill-color: currentColor;
 }
-.haldi .info { padding-block: clamp(4px, .9svh, 10px) }
+.haldi .info { padding-block: clamp(4px, calc(.9 * var(--screen-unit,1svh)), 10px) }
 .en .haldi h3 { font-family: var(--font-heading) }
 .en .haldi-name { font: 700 min(8.7cqi, 136px)/1.15 var(--font-signature) }
 .en .haldi h3 + .haldi-name { margin-top: clamp(8px, 1.4vw, 22px) }

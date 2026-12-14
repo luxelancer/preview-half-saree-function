@@ -171,7 +171,7 @@
 .en .meet-name span { translate: 0 .04em }
 .te .meet-message { font-size: 2.7cqi }
 @media (max-width: 670px) {
-  .meet { display: flex; flex-direction: column; min-height: 100svh }
+  .meet { display: flex; flex-direction: column; min-height: calc(100 * var(--screen-unit,1svh)) }
   .meet-card {
     width: 100%;
     display: flex;
@@ -194,11 +194,11 @@
   .te .meet-name { font-size: 6cqi }
   .meet-message, .te .meet-message { width: 77%; font-size: clamp(15px,3.9cqi,21px) }
 }
-@media (max-width: 670px) and (min-aspect-ratio: 1/2) {
-  .meet-rule { margin-block: 1cqi }
-  .meet-frame { margin-block: 2cqi }
-  .meet-message, .te .meet-message { width: 84% }
+@media (max-width: 670px) {
+  [data-compact] .meet-rule { margin-block: 1cqi }
+  [data-compact] .meet-frame { margin-block: 2cqi }
+  [data-compact] .meet-message, .te[data-compact] .meet-message { width: 84% }
 }
-@media (max-width: 340px) and (max-height: 600px) {
-  .meet-card { padding-block: 35px 3px }
+@media (max-width: 340px) {
+  [data-short] .meet-card { padding-block: 35px 3px }
 }
