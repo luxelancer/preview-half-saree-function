@@ -243,7 +243,8 @@
   box-shadow: 0 2.4cqi 4.5cqi -1cqi #4a0b2659, 0 .6cqi 1cqi #5c1f3333, inset 0 0 0 .3cqi #4c0a26;
 }
 
-/* The two halves, each showing its half of one continuous red gradient. */
+/* Share one pre-rendered burgundy face (including the sheen and rounded corners)
+   across the resting halves and flipping leaves. Keep the live text separate. */
 .count-half,
 .count-face {
   position: absolute;
@@ -252,41 +253,22 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--tile-burgundy);
+  background: url("/art/count-face.webp") no-repeat;
   background-size: 100% 200%;
 }
 
 .count-top,
 .count-face-front {
   top: 0;
-  border-radius: 7.8cqi 7.8cqi 0 0;
+  --leaf-radius: 7.8cqi 7.8cqi 0 0;
   background-position: 50% 0;
 }
 
 .count-bottom,
 .count-face-back {
   bottom: 0;
-  border-radius: 0 0 7.8cqi 7.8cqi;
+  --leaf-radius: 0 0 7.8cqi 7.8cqi;
   background-position: 50% 100%;
-}
-
-/* Inner light: a faint sheen from above and a soft vignette at the edges. */
-.count-half::after,
-.count-face::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.count-top::after,
-.count-face-front::after {
-  background: linear-gradient(#ffd7e01a, transparent 45%), radial-gradient(ellipse 90% 120% at 50% 100%, transparent 55%, #30051a1f);
-}
-
-.count-bottom::after,
-.count-face-back::after {
-  background: linear-gradient(transparent 55%, #2604132e), radial-gradient(ellipse 90% 120% at 50% 0, transparent 55%, #30051a1f);
 }
 
 .count-number {
@@ -381,7 +363,7 @@
   position: absolute;
   z-index: 2;
   inset: 0;
-  border-radius: inherit;
+  border-radius: var(--leaf-radius);
   background: #22040f;
   pointer-events: none;
 }

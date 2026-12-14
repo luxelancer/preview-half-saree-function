@@ -72,7 +72,7 @@ function useTileMotion(sectionRef) {
           image.style.translate = `0 ${(-progress * drift).toFixed(2)}%`;
         }
       };
-      const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+      const schedule = () => { if (nearby.size && !frame) frame = requestAnimationFrame(update); };
 
       const reveal = new IntersectionObserver(entries => entries.forEach(({target, isIntersecting}) => {
         if (isIntersecting) target.dataset.in = '';

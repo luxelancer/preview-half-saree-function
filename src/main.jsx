@@ -266,23 +266,43 @@ function CalendarMenu({c, lang, events, timeZone}) {
 }
 
 function Counter({c,start,calendar}) {
+  const section = useRef(null);
   const [time, setTime] = useState(() => {
     const current = countdown(start);
     return {current, previous: current};
   });
   useEffect(() => {
-    const update = () => {
+    let timer;
+    let near = !('IntersectionObserver' in window);
+    const update = (animate = true) => {
       const current = countdown(start);
-      setTime(time => current.every((value, i) => value === time.current[i])
+      setTime(time => animate && current.every((value, i) => value === time.current[i])
         ? time
-        : {current, previous: time.current});
+        : {current, previous: animate ? time.current : current});
     };
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
+    const sync = () => {
+      clearInterval(timer);
+      if (!near || document.hidden) return;
+      // Catch up before the timer enters view, without flipping from stale digits.
+      update(false);
+      timer = setInterval(update, 1000);
+    };
+    const observer = near ? null : new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      sync();
+    }, {rootMargin: '200px 0px'});
+    observer?.observe(section.current);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      clearInterval(timer);
+    };
   }, [start]);
   const active = time.current.some(Boolean);
 
-  return <section className="countdown" aria-labelledby="countdown-title">
+  return <section ref={section} className="countdown" aria-labelledby="countdown-title">
     <span className="count-art count-emblem" aria-hidden="true"/>
     <SilkRise as="h2" variant="heading" id="countdown-title" className={active ? undefined : 'count-elapsed'}>
       {active ? c.saveDate || c.countdown : c.elapsed}
@@ -356,7 +376,7 @@ function PageEffects(){
    };
    const update=now=>{
      frame=0;
-     const dt=last?Math.min(.1,(now-last)/1000):1/60;
+     const dt=last?Math.max(.001,Math.min(.1,(now-last)/1000)):1/60;
      last=now;
      const follow=1-Math.exp(-dt/.2);  // the water trails the screen by about a fifth of a second
      const height=window.innerHeight;
@@ -375,19 +395,27 @@ function PageEffects(){
      if(moving||energy>.02)schedule();
      else last=0;
    };
-   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+   const schedule=()=>{if(near.size&&!frame)frame=requestAnimationFrame(update)};
    // Start every panel at its true position so nothing flashes before the first scroll.
    sequence.classList.add('is-flowing');
    measureCrests();
-   panels.forEach(panel=>place(panel,panel.surface.getBoundingClientRect(),window.innerHeight,1));
+   for(const panel of panels)panel.box=panel.surface.getBoundingClientRect();
+   for(const panel of panels)place(panel,panel.box,window.innerHeight,1);
    const resize=()=>{measureCrests();schedule()};
    const observer=new IntersectionObserver(entries=>{
      for(const {target,isIntersecting} of entries){
        const panel=panels.find(item=>item.card===target);
-       if(isIntersecting)near.add(panel);else near.delete(panel);
+       if(isIntersecting)near.add(panel);
+       else{
+         near.delete(panel);
+         panel.painted=null;
+       }
        panel.card.classList.toggle('is-near',isIntersecting);
      }
-     schedule();
+     if(!near.size){
+       cancelAnimationFrame(frame);
+       frame=last=energy=0;
+     }else schedule();
    },{rootMargin:'25% 0px'});
    panels.forEach(panel=>observer.observe(panel.card));
    window.addEventListener('scroll',schedule,{passive:true});

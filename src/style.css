@@ -535,8 +535,9 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   -webkit-mask:var(--water) 0 0 / 25% 100% repeat-x;
   mask:var(--water) 0 0 / 25% 100% repeat-x;
   transform-origin:50% 100%;
-  animation:flood-ripple 7s linear infinite;
+  animation:flood-ripple 7s linear infinite paused;
 }
+:is(.detail-card,.haldi).is-near .flood-crest{animation-play-state:running}
 @keyframes flood-ripple{to{translate:-50% 0}}
 .details .detail-card-ceremony{--flood-edge:#510d26;--flood-deep:#320719}
 /* No picture until panelPattern.js has picked the shape for the panel and set --pattern and --glint, so only that one
