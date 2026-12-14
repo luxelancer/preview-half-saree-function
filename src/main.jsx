@@ -161,17 +161,44 @@ function DateAndTime({start, schedule, zone}) {
   </>;
 }
 
+// Green offsets the two ends vertically. Neutral grey pins the sides and the text area.
+const archMap = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" preserveAspectRatio="none">
+  <linearGradient id="ends" x2="0" y2="1">
+    <stop stop-color="#80ff80"/><stop offset=".24" stop-color="#80ff80"/>
+    <stop offset=".45" stop-color="#808080"/><stop offset=".55" stop-color="#808080"/>
+    <stop offset=".76" stop-color="#800080"/><stop offset="1" stop-color="#800080"/>
+  </linearGradient>
+  <linearGradient id="corners">
+    <stop stop-color="gray"/><stop offset=".09" stop-color="gray"/>
+    <stop offset=".16" stop-color="gray" stop-opacity=".88"/>
+    <stop offset=".25" stop-color="gray" stop-opacity=".56"/>
+    <stop offset=".5" stop-color="gray" stop-opacity="0"/>
+    <stop offset=".75" stop-color="gray" stop-opacity=".56"/>
+    <stop offset=".84" stop-color="gray" stop-opacity=".88"/>
+    <stop offset=".91" stop-color="gray"/><stop offset="1" stop-color="gray"/>
+  </linearGradient>
+  <rect width="100%" height="100%" fill="url(#ends)"/>
+  <rect width="100%" height="100%" fill="url(#corners)"/>
+</svg>`);
+
 function ScheduleCard({title, start, schedule, zone}) {
   const headingId = useId();
+  const archId = useId();
   const card = useRef(null);
   useLayoutEffect(() => fitPanelPattern(card.current), []);
   return <section ref={card} className="detail-card detail-card-ceremony" aria-labelledby={headingId}>
-    <span className="detail-surface" aria-hidden="true">
+    <span className="detail-surface" aria-hidden="true" style={{'--arch-filter': `url("#${archId}")`}}>
+      <svg width="0" height="0" style={{position:'absolute'}}>
+        <filter id={archId} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href={archMap} preserveAspectRatio="none" result="arch"/>
+          <feDisplacementMap in="SourceGraphic" in2="arch" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </svg>
       <span className="detail-paper"/>
       <span className="detail-flood"><span className="flood-crest"/></span>
-      <span className="detail-relief"/>
+      <span className="detail-carving"><span className="detail-relief"/></span>
       <span className="detail-glow"><i/></span>
-      <span className="detail-shine"><i/></span>
+      <span className="detail-gleam"><span className="detail-shine"><i/></span></span>
     </span>
     <span className="schedule-fronds" aria-hidden="true"/>
     <div className="detail-inner">

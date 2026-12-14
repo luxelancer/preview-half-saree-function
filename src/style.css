@@ -339,7 +339,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 /* Letterpress contours and painted botanical corners. */
 .details{--details-gutter:max(15px,3vw);position:relative;overflow-x:clip;padding:clamp(48px,4.9vw,72px) var(--details-gutter) 0;text-align:center}
 /* Room between the celebrant's closing lotus divider and the schedule's hanging mango corners. */
-.meet + .details{margin-top:clamp(36px,6vw,110px)}
+.meet + .details{margin-top:clamp(56px,8vw,142px)}
 .details{
   --schedule-wave-height:clamp(100px,min(20vw,31svh),265px);
   /* The lotus border's height. Its drops are spaced at 0.626 of it, as in the supplied artwork, which shows about
@@ -467,8 +467,9 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 .details .detail-card-ceremony{
   --carving-strength:1;
-  --glow-color:#ff9f6e2e;
-  --glint-color:#f2b1a0e0;   /* rose-gold, so the moving light blends with the burgundy */
+  /* Keep both moving lights in the paper's ruby tones, even where they overlap. */
+  --glow-color:#c51c5226;
+  --glint-color:#d72b6059;
 }
 /* Carved panels. Each panel's colour flows down it as it scrolls in (see .detail-flood). The carving is the
    peacock-and-lotus pattern (panel-pattern-<shape>.webp), which carries light and shade through any colour, so the
@@ -541,11 +542,17 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 /* No picture until panelPattern.js has picked the shape for the panel and set --pattern and --glint, so only that one
    downloads. */
 .details .detail-card{--pattern:none;--glint:linear-gradient(transparent,transparent)}
+.detail-carving,.detail-gleam{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.with-join :is(.detail-carving,.detail-gleam){filter:var(--arch-filter)}
+.detail-carving{mix-blend-mode:overlay}
+.detail-gleam{z-index:2}
 .detail-relief,.detail-shine{
   position:absolute;
-  /* The carving and its highlights fill only the part of the panel that is burgundy edge to edge: below the arch at
-     its top and above the one at its bottom. The arch's corners reach a full --arch-height into the panel, so a
-     carving drawn under them would lose its corner birds and flowers. */
+  /* Fit the original rectangle first. Both outer layers follow the same arch. */
   /* Fade only inside the actual picture, including any exposed side edges. */
   --picture:var(--pattern-at,center) / var(--pattern-size,contain) no-repeat;
   --side:var(--side-fade,0px);
@@ -563,7 +570,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   -webkit-mask-composite:source-in;
   mask:var(--edge-fade),var(--side-mask);
   mask-composite:intersect;
-  mix-blend-mode:overlay;
   opacity:var(--carving-strength,.9);
   pointer-events:none;
 }
@@ -618,6 +624,11 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .details .schedule-heading{margin-bottom:clamp(12px,2vw,25px)}
 .schedule-sequence:not(.with-join){margin-top:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
 .details > .countdown{margin-top:clamp(36px,5vw,80px)}
+@media(max-width:670px){
+  .invitation{--section-breathing-room:clamp(24px,7vw,32px)}
+  .details > .countdown{margin-top:calc(36px + var(--section-breathing-room))}
+  .details > .venue,.details + .editorial-gallery{margin-top:var(--section-breathing-room)}
+}
 .schedule-heading h2{font-size:clamp(34px,4.8vw,66px);text-wrap:balance}
 .details .section-name h3{margin:0;font-size:var(--title-size);font-weight:650;line-height:1.08;color:var(--panel-ink);text-wrap:balance}
 /* The event's name stands out as the panel's own heading, gilded in gold like its date, each line with the gradient
@@ -637,7 +648,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 .details .section-name .detail-bloom{width:clamp(25px,3.6vw,44px);height:auto}
 /* Telugu headings that wrap need room between their lines: stacked consonants reach well below a line and vowel
    signs above it, so at the tight English spacing two lines run into each other. */
-.te :is(.section-name h2,.details .section-name h3){line-height:1.3}
+.te .section-name h2{line-height:1.3}
+.te .details .section-name h3{line-height:1.62}
 /* The same small flowers beside the headings that have no .section-name of their own (the celebrant, Haldi, Save the
    Date, venue and gallery headings), drawn by the heading itself so its markup stays as it is. They sit inline, so a
    heading that wraps keeps them close: before its first line and after its last. They grow with the heading. */

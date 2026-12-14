@@ -22,17 +22,38 @@
   --info-size: clamp(17px, min(2.15cqi, 3.3svh), 30px);
 }
 
+.details {
+  --mango-width: min(14vw, 196px);
+  --rail-height: clamp(10px, 1.45vw, 22px);
+}
+/* Tile at the engraved rod's natural aspect ratio between the bracket collars. */
+.details::before {
+  content: "";
+  position: absolute;
+  inset-inline: calc(var(--mango-width) * .64);
+  top: 0;
+  transform: translateY(-50%);
+  height: var(--rail-height);
+  --collar: linear-gradient(90deg, #693308, #ffdf88 22%, #88430b 46%, #ffce63 70%, #643008);
+  border-radius: calc(var(--rail-height) * .4);
+  background:
+    var(--collar) left / calc(var(--rail-height) * .6) 100% no-repeat,
+    var(--collar) right / calc(var(--rail-height) * .6) 100% no-repeat,
+    url('/art/mango-rail.png') center / auto 100% repeat-x;
+  box-shadow: 0 3px 5px #602e1038;
+  pointer-events: none;
+}
 .mango-corner {
   position: absolute;
   top: 0;
-  width: min(14vw, 196px);
+  width: var(--mango-width);
   height: auto;
   overflow: visible;
   pointer-events: none;
   z-index: 1;
 }
 @media (max-width: 900px) {
-  .mango-corner { width: min(21.5vw, 159px) }
+  .details { --mango-width: min(21.5vw, 159px) }
 }
 .mango-corner-left { left: 0 }
 .mango-corner-right { right: 0; transform: scaleX(-1); --phase: -1.7s }
@@ -142,15 +163,15 @@
   .haldi-girl { animation: haldi-breathe 4s ease-in-out infinite alternate }
   .haldi-lid {
     transform-origin: 0 -36px;
-    animation: haldi-blink 4.4s ease-in-out infinite;
+    animation: haldi-blink 3.3s ease-in-out infinite;
   }
 }
 .haldi-lid { opacity: 0 }
 @keyframes haldi-blink {
-  0%, 27%, 33%, 85%, 91%, 100% { opacity: 0; transform: scaleY(0) }
-  27.5%, 85.5% { opacity: 1; transform: scaleY(.2) }
-  29%, 29.6%, 87%, 87.6% { opacity: 1; transform: scaleY(1) }
-  32.5%, 90.5% { opacity: 1; transform: scaleY(.2) }
+  0%, 26%, 34%, 84%, 92%, 100% { opacity: 0; transform: scaleY(0) }
+  26.7%, 84.7% { opacity: 1; transform: scaleY(.2) }
+  28.7%, 29.5%, 86.7%, 87.5% { opacity: 1; transform: scaleY(1) }
+  33.3%, 91.3% { opacity: 1; transform: scaleY(.2) }
 }
 @keyframes haldi-breathe {
   from { transform: translateY(0) }

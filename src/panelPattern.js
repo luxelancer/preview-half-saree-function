@@ -22,7 +22,6 @@ const MIN_SCALE = .8;      // a block too wide for the oval even when wrapped is
 const MIN_HEADING_SCALE = .7;   // headings are large, so one can go further (a long Telugu word cannot wrap)
 const MIN_WRAP = .75;      // wrapped text keeps at least this share of its one-line width
 const PASSES = 8;          // place, narrow, place again: at most this many rounds
-const BRUSH = 0;           // text never reaches into the carving (the measured empty centre already keeps a margin)
 const FIT_ROOM = .15;     // the panel may grow by up to 15% more than its text needs, to reduce empty margins
 const ROOM_STEP = 6;       // px
 const SHIFT_STEP = 3;      // px
@@ -58,9 +57,9 @@ function ink(el) {
 }
 
 // How far a set of blocks pokes out of the picture's empty centre, in px summed over the picture's bands (0 when all
-// of them are inside, give or take `brush` px on each side), for a picture drawn at x, y with size w × h and the
+// of them are inside), for a picture drawn at x, y with size w × h and the
 // details moved down by `shift`.
-function overflow(blocks, spans, x, y, w, h, shift, brush = 0) {
+function overflow(blocks, spans, x, y, w, h, shift) {
   let total = 0;
   const bands = spans.length;
   for (const block of blocks) {
@@ -69,7 +68,7 @@ function overflow(blocks, spans, x, y, w, h, shift, brush = 0) {
     for (let band = Math.max(0, first); band <= Math.min(bands - 1, last); band++) {
       const [l, r] = spans[band];
       total += r > l
-        ? Math.max(0, x + l * w - block.left - brush) + Math.max(0, block.right - x - r * w - brush)
+        ? Math.max(0, x + l * w - block.left) + Math.max(0, block.right - x - r * w)
         : block.right - block.left;
     }
   }
@@ -79,6 +78,7 @@ function overflow(blocks, spans, x, y, w, h, shift, brush = 0) {
 // Lay the pattern over one panel and place its details. Returns a cleanup function.
 export function fitPanelPattern(card) {
   const relief = card.querySelector('.detail-relief');
+  const displacement = card.querySelector('feDisplacementMap');
   const inner = card.querySelector('.detail-inner');
   const parts = () => [inner.querySelector('.section-name'), inner.querySelector('.heading-lotus'),
     ...inner.querySelectorAll('.info-grid > *')].filter(Boolean);
@@ -119,7 +119,7 @@ export function fitPanelPattern(card) {
       const margin = (width - w) + (space - h);
       let found = null;
       const tryShift = s => {
-        const miss = overflow(blocks, pattern.spans, x, y, w, h, s, width * BRUSH);
+        const miss = overflow(blocks, pattern.spans, x, y, w, h, s);
         // Prefer: fewer px outside the empty centre, then less empty margin, then a shorter panel, then details
         // nearer its middle.
         const score = miss * 1000 + margin * 4 + extra * 2 + Math.abs(s - middle);
@@ -161,7 +161,7 @@ export function fitPanelPattern(card) {
   // are centred, so a block fits when half its width fits on each side of the panel's centre. Returns whether
   // anything changed.
   const narrow = ({blocks, pattern, x, y, w, h, s, width}, shrink) => {
-    const bands = pattern.spans.length, centre = width / 2, brush = width * BRUSH;
+    const bands = pattern.spans.length, centre = width / 2;
     let changed = false;
     for (const block of blocks) {
       const first = Math.max(0, Math.floor((block.top + s - y) / h * bands));
@@ -169,7 +169,7 @@ export function fitPanelPattern(card) {
       let half = Infinity;
       for (let band = first; band <= last; band++) {
         const [l, r] = pattern.spans[band];
-        half = Math.min(half, r > l ? Math.min(centre - (x + l * w), x + r * w - centre) + brush : 0);
+        half = Math.min(half, r > l ? Math.min(centre - (x + l * w), x + r * w - centre) : 0);
       }
       const allowed = 2 * half, wide = block.right - block.left;
       if (!(allowed > 0) || allowed === Infinity || wide <= allowed + 1) continue;   // fits, or only moving or growing helps
@@ -243,6 +243,9 @@ export function fitPanelPattern(card) {
     }
 
     card.dataset.pattern = best.pattern.shape;
+    // The map moves each end by half its scale. Keep clearance at the arch shoulders.
+    const archHeight = (relief.parentElement.offsetHeight - relief.offsetHeight) / 2;
+    displacement.setAttribute('scale', Math.min(archHeight * 1.48, best.w * .17).toFixed(1));
     card.style.setProperty('--pattern', `url('/art/panel-pattern-${best.pattern.shape}.webp')`);
     card.style.setProperty('--glint', `url('/art/panel-glint-${best.pattern.shape}.webp')`);
     card.dataset.patternMiss = Math.round(best.miss);   // px outside the empty centre: 0 when the details fit

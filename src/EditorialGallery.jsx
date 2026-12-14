@@ -36,7 +36,7 @@ export function GalleryMosaic({photos, copy, lang, sectionRef, onOpen}) {
   }
 
   return <section ref={sectionRef} className="editorial-gallery" lang={lang} aria-labelledby={headingId}>
-    <div className="gallery-feature">
+    <div>
       <SilkRise as="header" className="gallery-header">
         <span className="gallery-ornament" aria-hidden="true">✧</span>
         <h2 data-silk="heading" id={headingId}>{copy.title}</h2>

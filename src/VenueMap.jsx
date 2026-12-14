@@ -106,10 +106,6 @@ function MapArt({id}) {
       </g>
     </g>
 
-    {/* The venue's lot, under the pin. */}
-    <path d="M296 112 L 336 108 L 342 134 L 300 140 Z" fill="#ecc5cd" stroke="#8b2946" strokeOpacity=".55" strokeWidth="1"/>
-    <path d="M301 126 L 338 122" stroke="#8b2946" strokeOpacity=".5" strokeWidth=".9" strokeDasharray="3 2.4"/>
-
     {/* Compass. */}
     <g transform="translate(486 34)">
       <circle r="12" fill="#fffaf3" stroke="#e2c4b2"/>
