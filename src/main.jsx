@@ -198,7 +198,7 @@ function ScheduleCard({title, start, schedule, zone}) {
       <span className="detail-flood"><span className="flood-crest"/></span>
       <span className="detail-carving"><span className="detail-relief"/></span>
       <span className="detail-glow"><i/></span>
-      <span className="detail-gleam"><span className="detail-shine"><i/></span></span>
+      <span className="detail-gleam"><span className="detail-shine"/></span>
     </span>
     <span className="schedule-fronds" aria-hidden="true"/>
     <div className="detail-inner">
@@ -322,18 +322,14 @@ function PageEffects(){
  // the same colour (.detail-flood) covers the part below a water line and slides down out of the way. The line chases
  // the bottom of the screen with easing, so while you scroll the colour visibly flows down the panel like water, and at rest everything on screen is in its finished
  // colour. The water line ripples sideways on its own (a CSS animation) and swells with the speed of the flow; a soft
- // light drifts across each panel and glints along the carving as it passes.
- // Performance: per frame this reads one rectangle per nearby panel and writes only transforms on a few composited
- // layers, so the browser never restyles, re-lays-out or repaints the panels while scrolling. The loop sleeps when
- // the water is still. Reduced motion shows the finished colour, without the flood, ripple or light.
+ // light drifts across each panel. Keep motion outside the arch filters so the carved layers can be cached.
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    const sequence=document.querySelector('.schedule-sequence');
    if(!sequence)return;
-   // The Haldi has no carving, so it has the water and the drifting light but no glint (shine).
    const panels=[...sequence.querySelectorAll('.detail-card, .haldi')].map(card=>({
      card,surface:card.querySelector('.detail-surface, .haldi-frame'),flood:card.querySelector('.detail-flood'),crest:card.querySelector('.flood-crest'),
-     glow:card.querySelector('.detail-glow i'),shine:card.querySelector('.detail-shine i'),
+     glow:card.querySelector('.detail-glow i'),
      painted:null,crestHeight:0,
    }));
    // At rest the water line sits one crest below the screen, so the settled screen shows no flood at all.
@@ -343,8 +339,7 @@ function PageEffects(){
    let energy=0;
    let last=0;
    // Easing and decay are time-based, so the water feels the same at 60, 90 or 120 frames a second.
-   const place=(panel,height,follow)=>{
-     const box=panel.surface.getBoundingClientRect();
+   const place=(panel,box,height,follow)=>{
      // Water line in px from the top of the panel surface: one resting crest below the bottom of the screen, so the
      // settled screen never shows the flood, while the line's lag shows it flowing during a scroll. Kept just outside
      // the surface when the panel is off screen.
@@ -357,7 +352,6 @@ function PageEffects(){
      const at=1-pass;
      const light=`translate3d(${(at*100).toFixed(2)}%,0,0)`;
      panel.glow.style.transform=light;
-     if(panel.shine)panel.shine.style.transform=light;
      return [next!==goal,Math.abs(next-current)];
    };
    const update=now=>{
@@ -368,8 +362,10 @@ function PageEffects(){
      const height=window.innerHeight;
      let moving=false;
      let flow=0;
+     // Read both cards before changing either transform during the handover.
+     for(const panel of near)panel.box=panel.surface.getBoundingClientRect();
      for(const panel of near){
-       const [chasing,speed]=place(panel,height,follow);
+       const [chasing,speed]=place(panel,panel.box,height,follow);
        moving||=chasing;
        flow=Math.max(flow,speed/(dt*60));  // px per 60fps frame
      }
@@ -383,7 +379,7 @@ function PageEffects(){
    // Start every panel at its true position so nothing flashes before the first scroll.
    sequence.classList.add('is-flowing');
    measureCrests();
-   panels.forEach(panel=>place(panel,window.innerHeight,1));
+   panels.forEach(panel=>place(panel,panel.surface.getBoundingClientRect(),window.innerHeight,1));
    const resize=()=>{measureCrests();schedule()};
    const observer=new IntersectionObserver(entries=>{
      for(const {target,isIntersecting} of entries){
@@ -402,7 +398,7 @@ function PageEffects(){
      window.removeEventListener('resize',resize);
      cancelAnimationFrame(frame);
      sequence.classList.remove('is-flowing');
-     panels.forEach(panel=>{panel.card.classList.remove('is-near');[panel.flood,panel.glow,panel.shine].forEach(el=>{if(el)el.style.transform=''});panel.crest.style.scale='';});
+     panels.forEach(panel=>{panel.card.classList.remove('is-near');panel.flood.style.transform='';panel.glow.style.transform='';panel.crest.style.scale='';});
    };
  },[]);
  return null;

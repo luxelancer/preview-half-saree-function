@@ -473,8 +473,8 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 /* Carved panels. Each panel's colour flows down it as it scrolls in (see .detail-flood). The carving is the
    peacock-and-lotus pattern (panel-pattern-<shape>.webp), which carries light and shade through any colour, so the
-   panel keeps the envelope tint. While the panel scrolls past a soft light drifts across it and a band of light
-   glints along the raised carving (panel-glint-<shape>.webp). panelPattern.js picks the shape closest to the panel's,
+   panel keeps the envelope tint. A soft light drifts over the fixed highlights of the raised carving
+   (panel-glint-<shape>.webp). panelPattern.js picks the shape closest to the panel's,
    sets --pattern, --glint, --pattern-size and --pattern-at, and moves the details onto the pattern's empty centre
    (--content-shift). */
 .detail-surface{
@@ -489,7 +489,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   position:absolute;
   inset:0;
 }
-.detail-glow{isolation:isolate}
+.detail-glow{isolation:isolate;z-index:2;overflow:hidden}
 .detail-paper{
   isolation:isolate;
   background:var(--mulberry-paper);
@@ -573,28 +573,27 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   opacity:var(--carving-strength,.9);
   pointer-events:none;
 }
-.detail-glow,.detail-shine{z-index:2;overflow:hidden}
-.detail-glow i,.detail-shine i{
+.detail-glow i{
   position:absolute;
   inset-block:-12%;
   left:-50%;
   width:100%;
   transform:translate3d(50%,0,0);
+  background:radial-gradient(ellipse 50% 46% at 50% 44%,var(--glow-color),transparent);
 }
-:is(.detail-card,.haldi).is-near :is(.detail-glow,.detail-shine) i{will-change:transform}
-.detail-glow i{background:radial-gradient(ellipse 50% 46% at 50% 44%,var(--glow-color),transparent)}
+:is(.detail-card,.haldi).is-near .detail-glow i{will-change:transform}
 .detail-shine{
-  /* Let moving highlights fall off with the relief at both ends. */
+  background:linear-gradient(102deg,transparent 22%,var(--glint-color) 50%,transparent 78%);
+  /* Fade the fixed highlights with the relief at both ends. */
   --highlights:var(--glint) var(--picture);
   -webkit-mask:var(--highlights),var(--edge-fade),var(--side-mask);
   -webkit-mask-composite:source-in;
   mask:var(--highlights),var(--edge-fade),var(--side-mask);
   mask-composite:intersect;
 }
-.detail-shine i{background:linear-gradient(102deg,transparent 22%,var(--glint-color) 50%,transparent 78%)}
 @media(prefers-reduced-motion:no-preference){
- .detail-glow,.detail-shine{transition:opacity 1.2s ease .9s}
- .detail-card.armed:not(.seen) :is(.detail-glow,.detail-shine),
+ .detail-glow{transition:opacity 1.2s ease .9s}
+ .detail-card.armed:not(.seen) .detail-glow,
  .haldi:has(.haldi-when.armed:not(.seen)) .detail-glow{opacity:0}
 }
 .schedule-fronds{
