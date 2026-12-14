@@ -41,7 +41,7 @@ function Pocket({hint}) {
   </span>;
 }
 
-export default function EnvelopeIntro({c, copy, lang, onReady, pageReady, onOpen, onReveal, onHandover, onDone, opening}) {
+export default function EnvelopeIntro({c, copy, lang, onLanguage, onReady, pageReady, onOpen, onReveal, onHandover, onDone, opening}) {
   const [ready, setReady] = useState(false);
   const [requested, setRequested] = useState(false);
   const tapped = useRef(false);
@@ -104,6 +104,10 @@ export default function EnvelopeIntro({c, copy, lang, onReady, pageReady, onOpen
 
   return <div data-ready={ready} className={'cover ' + lang + (opening ? ' is-opening' : '')}>
     {!ready && <span className="seal-loading" role="status">{c.envelope.loading}</span>}
+    {ready && !requested && <div className="envelope-language" role="group" aria-label={lang==='te'?'భాష':'Language'}>
+      <button type="button" lang="te" aria-label="తెలుగు" aria-pressed={lang==='te'} onClick={()=>onLanguage('te')}>తె</button>
+      <button type="button" lang="en" aria-label="English" aria-pressed={lang==='en'} onClick={()=>onLanguage('en')}>EN</button>
+    </div>}
     <button type="button" className={'stationery' + (opening ? ' opening' : '')}
       aria-label={c.envelope.open} disabled={!ready || requested} onClick={open}
       onAnimationEnd={event => { if (event.animationName === 'lower-pocket') onDone(); }}>

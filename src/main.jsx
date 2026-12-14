@@ -448,6 +448,8 @@ function preload(src){
 }
 function App({event,copy,gallery,portrait,celebrantPhoto,credits}){
  const hasCelebrant=Boolean(celebrantPhoto && copy.te.celebrant && copy.en.celebrant);
+ const tallPortrait=useMedia('(max-width:670px) and (max-aspect-ratio:12/25)');
+ const mediumPortrait=useMedia('(max-width:670px) and (max-aspect-ratio:8/15)');
  const [lang,setLang]=useState('te');
  const c=copy[lang];
  const hasHaldi=Boolean(event.haldiStart&&c.haldi);
@@ -490,7 +492,7 @@ function App({event,copy,gallery,portrait,celebrantPhoto,credits}){
  useEffect(()=>{document.documentElement.lang=lang;document.title=c.page;},[lang,c.page]);
  const map=event.mapsPin||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.mapsSearch);
  return <>
- {intro!=='done'&&<EnvelopeIntro opening={intro==='handover'} c={c} copy={copy} lang={lang} onReady={showPage} pageReady={pageReady} onOpen={music.prepare} onReveal={music.play} onHandover={introHandover} onDone={introDone}/>}
+ {intro!=='done'&&<EnvelopeIntro opening={intro==='handover'} c={c} copy={copy} lang={lang} onLanguage={setLang} onReady={showPage} pageReady={pageReady} onOpen={music.prepare} onReveal={music.play} onHandover={introHandover} onDone={introDone}/>}
  {intro==='done'&&<Akshinthalu/>}
  {pageOn&&<main className={'invitation '+lang+(intro==='envelope'?' envelope-waiting':intro==='handover'?' opening-site':'')} inert={intro!=='done'}>
    <section className="hero" aria-labelledby="guest-name">
@@ -529,7 +531,7 @@ function App({event,copy,gallery,portrait,celebrantPhoto,credits}){
    </section>
    {restOn&&<div className="plaster-flow">
     <PaperBackground/>
-    {hasCelebrant && <Celebrant copy={c} photo={celebrantPhoto}/>}
+    {hasCelebrant && <Celebrant copy={c} photo={celebrantPhoto} frameHeight={tallPortrait ? 974 : mediumPortrait ? 790 : 597}/>}
    <section className="details" id="ceremony" aria-labelledby="ceremony-title">
      <MangoCorner side="left"/>
      <MangoCorner side="right"/>
