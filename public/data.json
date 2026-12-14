@@ -1,0 +1,266 @@
+{
+  "event": {
+    "start": "2027-02-14T11:30:00+05:30",
+    "end": "2027-02-14T14:30:00+05:30",
+    "haldiStart": "2027-02-13T16:30:00+05:30",
+    "mapsPin": "https://www.google.com/maps/search/?api=1&query=Jubilee+Hills%2C+Hyderabad",
+    "timeZone": "Asia/Kolkata",
+    "calendarUid": "aadhya-20270214@demo.invalid"
+  },
+  "celebrantPhoto": "/demo/celebrant.webp",
+  "gallery": {
+    "photos": [
+      {
+        "src": "/demo/1.webp",
+        "width": 506,
+        "height": 762,
+        "position": "50% 80%",
+        "alt": {
+          "te": "పూల తోటలో ఆద్య",
+          "en": "Aadhya in a flowering garden"
+        }
+      },
+      {
+        "src": "/demo/2.webp",
+        "width": 506,
+        "height": 762,
+        "position": "50% 32%",
+        "alt": {
+          "te": "బంతిపూల మధ్య ఆద్య",
+          "en": "Aadhya beside marigold garlands"
+        }
+      },
+      {
+        "src": "/demo/3.webp",
+        "width": 506,
+        "height": 762,
+        "position": "50% 24%",
+        "alt": {
+          "te": "పూల పళ్లెంతో ఆద్య",
+          "en": "Aadhya carrying a tray of flowers"
+        }
+      },
+      {
+        "src": "/demo/4.webp",
+        "width": 506,
+        "height": 762,
+        "position": "50% 26%",
+        "alt": {
+          "te": "తామర పువ్వుతో ఆద్య",
+          "en": "Aadhya with a pink lotus"
+        }
+      },
+      {
+        "src": "/demo/5.webp",
+        "width": 506,
+        "height": 762,
+        "position": "50% 32%",
+        "alt": {
+          "te": "పూల ఉయ్యాలపై ఆద్య",
+          "en": "Aadhya on a flower swing"
+        }
+      },
+      {
+        "src": "/demo/6.webp",
+        "width": 506,
+        "height": 762,
+        "position": "50% 28%",
+        "alt": {
+          "te": "గాజులు సరిచేసుకుంటున్న ఆద్య",
+          "en": "Aadhya adjusting her bangles"
+        }
+      },
+      {
+        "src": "/demo/7.webp",
+        "width": 506,
+        "height": 762,
+        "position": "50% 30%",
+        "alt": {
+          "te": "తోటలో చిరునవ్వుతో ఆద్య",
+          "en": "Aadhya turning on a garden path"
+        }
+      },
+      {
+        "src": "/demo/8.webp",
+        "width": 506,
+        "height": 762,
+        "position": "50% 30%",
+        "alt": {
+          "te": "సాయంత్రపు వెలుగులో ఆద్య",
+          "en": "Aadhya in the evening light"
+        }
+      },
+      {
+        "src": "/demo/9.webp",
+        "width": 506,
+        "height": 762,
+        "position": "50% 28%",
+        "alt": {
+          "te": "దీపంతో ఆద్య",
+          "en": "Aadhya holding a lamp"
+        }
+      },
+      {
+        "src": "/demo/10.webp",
+        "width": 506,
+        "height": 762,
+        "position": "50% 28%",
+        "alt": {
+          "te": "గులాబీ రంగు పూల మధ్య ఆద్య",
+          "en": "Aadhya among pink blossoms"
+        }
+      }
+    ]
+  },
+  "portrait": {
+    "src": "/demo/family.webp",
+    "width": 1024,
+    "height": 682,
+    "alt": {
+      "te": "తల్లిదండ్రులతో ఆద్య",
+      "en": "Aadhya with her parents"
+    }
+  },
+  "credits": [
+    {
+      "show": true,
+      "text": "Crafted with love by",
+      "name": "Luxelancer",
+      "url": "https://luxelancer.com/templates",
+      "linkTitle": "Digital Invitation Templates | LUXELANCER",
+      "underline": true,
+      "instagram": "https://www.instagram.com/luxelancer/"
+    }
+  ],
+  "share": {
+    "url": "",
+    "welcome": {
+      "te": "నమూనా ఆహ్వానం · ఆద్య పుష్పాలంకరణ వేడుకకు స్వాగతం.",
+      "en": "Demo invitation · Welcome to Aadhya’s Half Saree Ceremony."
+    },
+    "image": {
+      "src": "/demo/welcome.jpg",
+      "width": 1024,
+      "height": 538,
+      "alt": "Aadhya and her parents in a flowering garden"
+    }
+  },
+  "copy": {
+    "te": {
+      "invocation": "॥ శ్రీ గణేశాయ నమః ॥",
+      "intro": "మా అమూల్యమైన కుమార్తె",
+      "name": "ఆద్య",
+      "title": "పుష్పాలంకరణ కార్యక్రమానికి",
+      "invite": [
+        "మీ కుటుంబంతో విచ్చేసి",
+        "మా అమ్మాయిని ఆశీర్వదించండి."
+      ],
+      "celebrant": {
+        "occasion": "పుష్పాలంకరణ వేడుక",
+        "heading": "మా ఇంటి వెలుగు",
+        "message": "చిరునవ్వులో సొగసు, మనసులో సంప్రదాయం, కళ్లలో ఎన్నో కలలతో మా ఆద్య మీ ప్రేమాభిమానాలు, ఆశీస్సుల నడుమ జీవితంలో ఓ అందమైన కొత్త అధ్యాయాన్ని ఆరంభిస్తోంది."
+      },
+      "details": "కార్యక్రమ వివరాలు",
+      "haldi": {
+        "title": "హల్దీ వేడుక",
+        "time": "{time} గంటలకు"
+      },
+      "morning": "సమయం",
+      "time": "{time} గంటల నుండి",
+      "zone": "భారత కాలమానం",
+      "venueLabel": "వేదిక",
+      "venue": "మల్లిక గార్డెన్స్",
+      "city": "జూబ్లీ హిల్స్, హైదరాబాద్",
+      "countdown": "కార్యక్రమానికి మిగిలిన సమయం",
+      "saveDate": "తేదీ గుర్తుంచుకోండి",
+      "units": [
+        "రోజులు",
+        "గంటలు",
+        "నిమిషాలు",
+        "సెకన్లు"
+      ],
+      "elapsed": "వేడుక సమయం వచ్చేసింది",
+      "directions": "వేదిక స్థానం వెతకండి",
+      "pin": "మ్యాప్స్‌లో తెరవండి",
+      "mapNote": "చిత్రించిన మ్యాప్",
+      "calendar": "క్యాలెండర్‌లో సేవ్ చేయండి",
+      "calendarGoogle": "గూగుల్ క్యాలెండర్",
+      "calendarFile": "ఐఫోన్ & ఇతర క్యాలెండర్లు",
+      "gallery": {
+        "title": "ఆద్య చిత్రమాలిక",
+        "subtitle": "చిన్న చిన్న క్షణాలు, జీవితాంతం నిలిచే జ్ఞాపకాలు.",
+        "close": "ఫోటో వీక్షణను మూసివేయండి",
+        "previous": "మునుపటి ఫోటో",
+        "next": "తదుపరి ఫోటో"
+      },
+      "hosts": "ఆహ్వానిస్తున్నవారు",
+      "family": "అర్జున్ & నందిని రావు",
+      "signoff": "కుటుంబ సభ్యులతో",
+      "blessings": "మీ రాకే మా ఆనందం",
+      "nameSuffix": "",
+      "pageTitle": "పుష్పాలంకరణ వేడుక",
+      "envelope": {
+        "open": "కవరు తెరిచి ఆహ్వాన పత్రిక చూడండి",
+        "loading": "ఆహ్వాన పత్రిక సిద్ధమవుతోంది"
+      }
+    },
+    "en": {
+      "invocation": "With the blessings of Lord Ganesha",
+      "intro": "Together with our family, we invite you to",
+      "name": "Aadhya",
+      "title": "Half Saree Ceremony",
+      "invite": [
+        "A cherished tradition, a graceful new beginning,",
+        "and a joyful celebration with family and friends."
+      ],
+      "celebrant": {
+        "occasion": "Half Saree Ceremony",
+        "heading": "The Light of Our Home",
+        "message": "With grace in her smile, tradition in her heart, and dreams in her eyes, Aadhya blossoms into a beautiful new chapter of life, surrounded by love and blessings."
+      },
+      "details": "Ceremony details",
+      "haldi": {
+        "title": "Haldi",
+        "time": "{time}"
+      },
+      "morning": "",
+      "time": "{time} onwards",
+      "zone": "Indian Standard Time",
+      "venueLabel": "Venue",
+      "venue": "Mallika Gardens",
+      "city": "Jubilee Hills, Hyderabad",
+      "countdown": "Until the celebration",
+      "saveDate": "Save the Date",
+      "units": [
+        "Days",
+        "Hours",
+        "Minutes",
+        "Seconds"
+      ],
+      "elapsed": "The ceremony time has arrived",
+      "directions": "Search in Maps",
+      "pin": "Open venue in Maps",
+      "mapNote": "Illustrated map",
+      "calendar": "Save to calendar",
+      "calendarGoogle": "Google Calendar",
+      "calendarFile": "iPhone & other calendars",
+      "gallery": {
+        "title": "Aadhya’s Gallery",
+        "subtitle": "Little moments, a lifetime of memories.",
+        "close": "Close photo viewer",
+        "previous": "Previous photograph",
+        "next": "Next photograph"
+      },
+      "hosts": "Hosted by",
+      "family": "Arjun & Nandini Rao",
+      "signoff": "and family",
+      "blessings": "We look forward to welcoming you",
+      "nameSuffix": "’s",
+      "envelope": {
+        "open": "Open the envelope to see the invitation",
+        "hint": "Tap to open",
+        "loading": "Preparing your invitation"
+      }
+    }
+  }
+}

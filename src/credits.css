@@ -1,0 +1,70 @@
+/* The credits under the family portrait, set off by a short gold rule: side by side with a fine gold divider on wide
+   screens, one under the other on phones; each has its Instagram glyph on the line below. */
+.credits {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  width: min(100% - 40px, 760px);
+  margin: clamp(26px, 4vw, 44px) auto 0;
+  padding: clamp(16px, 2.2vw, 22px) 0 max(clamp(22px, 3.4vw, 36px), env(safe-area-inset-bottom));
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, #c48a37 30% 70%, transparent) 1;
+  text-align: center;
+  color: #6d402d;
+}
+.credit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-inline: clamp(18px, 3vw, 36px);
+}
+.credit + .credit {
+  border-left: 1px solid transparent;
+  border-image: linear-gradient(transparent, #c48a37aa 25% 75%, transparent) 1;
+}
+.credit p {
+  margin: 0;
+  font: italic 400 clamp(15px, 14px + .25vw, 17px)/1.5 var(--font-body, 'Lora', Georgia, serif);
+  letter-spacing: .01em;
+}
+.credit-name {
+  font: 400 1.08em/1 var(--font-heading, 'Marcellus', Georgia, serif);
+  font-style: normal;
+  letter-spacing: .05em;
+  color: #76172d;
+  text-decoration: none;
+}
+/* A gold underline drawn as a gradient, a little below the letters; it brightens on hover when it is a link. */
+.credit-name.underlined {
+  padding-bottom: .2em;
+  background: linear-gradient(90deg, #c48a3700, #c48a37 18% 82%, #c48a3700) left bottom / 100% 1.5px no-repeat;
+  transition: color .2s, background-size .3s;
+}
+a.credit-name.underlined:hover {
+  color: #9b2448;
+  background-image: linear-gradient(90deg, #d9a14a, #e8bb6a 50%, #d9a14a);
+  background-size: 100% 2px;
+}
+/* The glyph alone, in the names' burgundy, with no disc behind it. */
+.credit-instagram {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #76172d;
+  background: transparent;
+  transition: color .2s, transform .2s;
+}
+.credit-instagram svg { width: 22px; height: 22px; }
+.credit-instagram:hover { color: #9b2448; transform: translateY(-1px); }
+.credits a:focus-visible { outline: 2px solid #76172d; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .credits { flex-direction: column; align-items: center; gap: 14px; }
+  .credit + .credit { border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .credits a { transition: none; }
+  .credit-instagram:hover { transform: none; }
+}

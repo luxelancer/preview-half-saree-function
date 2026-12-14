@@ -1,0 +1,156 @@
+/* The venue section under the countdown (VenueMap.jsx): a heading like the countdown's, an ivory card holding the
+   illustrated map, the venue's name and address, and a burgundy Maps button like the calendar buttons. */
+.venue {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  margin: 0 calc(-1 * var(--details-gutter, 0px));
+  padding: clamp(18px, 3vw, 44px) var(--details-gutter, 16px) clamp(40px, 6vw, 84px);
+  text-align: center;
+}
+
+.venue h2 {
+  margin: 0;
+  font: 400 clamp(32px, 7cqi, 92px)/1.05 var(--serif);
+  color: #651124;
+  text-wrap: balance;
+}
+.te .venue h2 {
+  font-family: inherit;
+  font-size: clamp(30px, 6cqi, 70px);
+  line-height: 1.2;
+}
+.venue .heading-lotus { margin-bottom: clamp(16px, 2.6cqi, 34px) }
+
+/* The card's rim is the countdown cards' polished gold (--tile-gold in countdown.css), with the same soft
+   burgundy shadow beneath. */
+.venue-card {
+  box-sizing: border-box;
+  width: min(100%, 680px);
+  margin: 0;
+  padding: clamp(10px, 1.9cqi, 16px);
+  border: clamp(3px, .55cqi, 5px) solid transparent;
+  border-radius: 18px;
+  background:
+    linear-gradient(#fffaf2, #fdf3e7) padding-box,
+    linear-gradient(140deg, #fde7a4 0%, #d3973a 22%, #f7d684 46%, #b0701f 70%, #f1c86f 88%, #c4852b 100%) border-box;
+  box-shadow: 0 12px 26px -12px #4a0b2666, 0 2px 4px #5c1f3333;
+}
+
+.venue-map {
+  overflow: hidden;
+  border: 1px solid #ecd3c3;
+  border-radius: 12px;
+}
+.venue-map-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.venue-map-note {
+  margin: 6px 2px 0 auto;
+  width: max-content;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #8a5a4c;
+}
+
+.venue-card figcaption {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: clamp(6px, 1.4cqi, 12px) clamp(6px, 2cqi, 20px) clamp(4px, 1cqi, 8px);
+}
+.venue-name {
+  font-size: clamp(22px, 3.2cqi, 30px);
+  font-weight: 400;
+  line-height: 1.25;
+  color: #651124;
+}
+.te .venue-name { font-size: clamp(24px, 3.4cqi, 34px) }
+.te .venue-address { font-size: clamp(16px, 2.2cqi, 21px) }
+.te .venue-link { font-size: clamp(17px, 2.2cqi, 21px) }
+.venue-address {
+  max-width: 34ch;
+  font-size: clamp(15px, 2cqi, 19px);
+  line-height: 1.45;
+  color: #7c4a3c;
+  text-wrap: balance;
+}
+
+/* The Maps button: the calendar buttons' burgundy and gold (countdown.css). */
+.venue-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  min-height: 48px;
+  margin-top: clamp(16px, 2.6cqi, 28px);
+  padding: 6px clamp(18px, 3cqi, 28px);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(#ffd7e01a, transparent 30%, transparent 70%, #2604132e) padding-box,
+              radial-gradient(ellipse 78% 72% at 50% 50%, #a8325c 0%, #8e2149 30%, #6b1236 62%, #460a22 100%) padding-box,
+              linear-gradient(140deg, #fde7a4 0%, #d3973a 22%, #f7d684 46%, #b0701f 70%, #f1c86f 88%, #c4852b 100%) border-box;
+  box-shadow: 0 3px 6px -1px #4a0b2659, 0 1px 2px #5c1f3333;
+  color: #fbe6ba;
+  font-size: clamp(16px, 2cqi, 20px);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.venue-link svg { flex: none; color: #f6d08c }
+.venue-link:hover { filter: brightness(1.06) }
+.venue-link:focus-visible { outline: 2px solid #8b2946; outline-offset: 3px }
+
+.en .venue h2 { font-family: var(--font-heading); font-size: var(--type-section) }
+.en :is(.venue-name, .venue-link) { font-family: var(--font-heading); font-weight: var(--weight-regular) }
+.en .venue-name { font-size: var(--type-venue) }
+.en .venue-address { font-size: var(--type-support) }
+.en .venue-link { font-size: var(--type-button) }
+
+/* The Lotus Seal. Every animated group pivots on the pin's tip, (318, 124) in the picture. At rest only the pin and
+   its shadow show; the seal and petals appear only while it plays. */
+.venue-seal, .venue-petals, .venue-shadow, .venue-pin, .venue-petal {
+  transform-box: view-box;
+  transform-origin: 318px 124px;
+}
+.venue-seal, .venue-petal { opacity: 0 }
+.venue-card.is-waiting :is(.venue-pin, .venue-shadow) { opacity: 0 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .venue-card.is-playing .venue-seal { animation: venue-seal 1.6s .2s both }
+  .venue-card.is-playing .venue-pin { animation: venue-pin .8s .53s both }
+  .venue-card.is-playing .venue-shadow { animation: venue-shadow .8s .53s both }
+  .venue-card.is-playing .venue-petal { animation: venue-petal .97s .76s both }
+  .venue-card.is-playing .venue-petal.late { animation-delay: .91s }
+}
+
+/* 0.20–1.80 s: opens from 18%, turned back 32°, to 95% and 80% opacity by 0.73 s, then grows to 135% as it fades. */
+@keyframes venue-seal {
+  0% { opacity: 0; transform: scale(.18) rotate(-32deg); animation-timing-function: cubic-bezier(.22, 1, .36, 1) }
+  33% { opacity: .8; transform: scale(.95) rotate(0); animation-timing-function: cubic-bezier(.45, 0, .55, 1) }
+  100% { opacity: 0; transform: scale(1.35) rotate(0) }
+}
+
+/* 0.53–1.33 s: rises from 4 units below the anchor at 35%, overshoots to 108% with the tip 4 units above it at
+   1.03 s, eases through 98% and settles exactly on the anchor. */
+@keyframes venue-pin {
+  0% { opacity: 0; transform: translateY(4px) scale(.35); animation-timing-function: cubic-bezier(.3, .7, .4, 1) }
+  62.5% { opacity: 1; transform: translateY(-4px) scale(1.08); animation-timing-function: cubic-bezier(.45, 0, .55, 1) }
+  81% { transform: translateY(.6px) scale(.98); animation-timing-function: cubic-bezier(.33, 0, .2, 1) }
+  100% { opacity: 1; transform: none }
+}
+
+@keyframes venue-shadow {
+  0% { opacity: 0; transform: scale(.3); animation-timing-function: cubic-bezier(.3, .7, .4, 1) }
+  62.5% { opacity: 1; transform: scale(.82) }
+  100% { opacity: 1; transform: none }
+}
+
+/* 0.76 or 0.91 s, for 0.97 s: out from the seal, brightening on the way, gone within about 47 units. */
+@keyframes venue-petal {
+  0% { opacity: 0; transform: translate(0, 0) scale(.5); fill: #a8325c; animation-timing-function: cubic-bezier(.22, 1, .36, 1) }
+  30% { opacity: 1; fill: #d6668b }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.85); fill: #a8325c }
+}

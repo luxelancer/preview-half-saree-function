@@ -1,0 +1,434 @@
+.countdown {
+  /* Burgundy, from the ceremony panel's mulberry (--mulberry-paper) and the heading's ink: a little brighter at the
+     centre, so the tiles still seem lit from within. */
+  --tile-burgundy: radial-gradient(ellipse 78% 72% at 50% 50%, #a8325c 0%, #8e2149 30%, #6b1236 62%, #460a22 100%);
+  --tile-gold: linear-gradient(140deg, #fde7a4 0%, #d3973a 22%, #f7d684 46%, #b0701f 70%, #f1c86f 88%, #c4852b 100%);
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  margin: clamp(32px, 4vw, 58px) calc(-1 * var(--details-gutter)) 0;
+}
+
+/* The lehenga emblem, cropped from the supplied countdown artwork (tools/bake_web_assets.py); the text and cards
+   are rendered live. */
+.count-art {
+  display: block;
+  aspect-ratio: 552 / 211;
+  background: url('/art/countdown-emblem.webp') center / 100% 100% no-repeat;
+  mix-blend-mode: darken;
+  pointer-events: none;
+}
+
+.count-emblem {
+  width: clamp(120px, 34cqi, 470px);
+  margin-top: clamp(10px, 1.8cqi, 26px);
+  mask-image:
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 10%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+
+.countdown h2 {
+  --ink-mt: clamp(1px, .7cqi, 10px);
+  width: min(72%, 1060px);
+  margin-top: clamp(1px, .7cqi, 10px);
+  font: 400 clamp(34px, 11.5cqi, 158px)/.98 var(--serif);
+  color: #651124;
+  text-wrap: balance;
+}
+
+.te .countdown h2,
+.countdown .count-elapsed {
+  font-family: inherit;
+  font-size: clamp(26px, 6.5cqi, 85px);
+  line-height: 1.15;
+  margin-bottom: 1.4cqi;
+  --ink-mb: 1.4cqi;
+}
+
+.te .countdown h2:not(.count-elapsed) {
+  font-size: clamp(31px, 7.6cqi, 70px);
+}
+
+.heading-lotus {
+  --lotus-delay: .12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .78em;
+  width: clamp(140px, 23vw, 320px);
+  max-width: 78%;
+  margin: clamp(4px, .65vw, 9px) auto 0;
+  color: #a16b24;
+  font-size: clamp(12px, 1.45vw, 20px);
+}
+
+.heading-lotus::before,
+.heading-lotus::after {
+  content: '';
+  flex: 1;
+  height: max(1px, .028em);
+  background: linear-gradient(90deg, transparent, currentColor 30%, #c2944d);
+  border-radius: 50%;
+}
+
+.heading-lotus-emblem {
+  display: block;
+  width: 1.95em;
+  aspect-ratio: 1;
+  flex: none;
+  background: url('/art/heading-lotus.webp') center / contain no-repeat;
+}
+
+.heading-lotus::before {
+  transform-origin: right;
+}
+
+.heading-lotus::after {
+  transform-origin: left;
+  background: linear-gradient(90deg, #c2944d, currentColor 70%, transparent);
+}
+
+.detail-card-ceremony .heading-lotus {
+  color: #e9bf76;
+}
+
+.detail-card-ceremony .heading-lotus-emblem {
+  filter: drop-shadow(0 0 1px #ffe3aa6b);
+}
+
+.hero-copy > .heading-lotus {
+  --lotus-delay: .72s;
+  width: clamp(122px, 18vw, 250px);
+  margin: clamp(1px, .3vw, 4px) auto clamp(7px, 1.05vw, 14px);
+}
+
+.family-copy > .heading-lotus {
+  width: clamp(110px, 17vw, 216px);
+  margin: 0 auto clamp(5px, .9vw, 11px);
+}
+
+.countdown > .heading-lotus {
+  width: min(45%, 460px);
+  margin-top: 1cqi;
+  font-size: clamp(13px, 1.9cqi, 25px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heading-lotus.armed::before,
+  .heading-lotus.armed::after {
+    transform: scaleX(0);
+  }
+
+  .heading-lotus.armed .heading-lotus-emblem {
+    opacity: 0;
+    transform: translateY(3px) scale(.8);
+  }
+
+  .heading-lotus.armed.seen::before,
+  .heading-lotus.armed.seen::after {
+    animation: heading-lotus-extend .9s cubic-bezier(.22, 1, .36, 1) calc(var(--lotus-delay) + .12s) both;
+  }
+
+  .heading-lotus.armed.seen .heading-lotus-emblem {
+    animation: heading-lotus-appear .58s ease-out var(--lotus-delay) both;
+  }
+}
+
+@keyframes heading-lotus-extend {
+  to { transform: scaleX(1); }
+}
+
+@keyframes heading-lotus-appear {
+  to { opacity: 1; transform: none; }
+}
+
+.countdown-clock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.7cqi;
+  width: min(80%, 1216px);
+  margin: 4.1cqi 0 clamp(10px, 1.8cqi, 25px);
+}
+
+.countdown-calendar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  min-height: 44px;
+  max-width: 62%;
+  margin-bottom: clamp(24px, 4.5cqi, 65px);
+  padding: 4px 8px;
+  color: #692035;
+  font-size: clamp(16px, 1.65cqi, 23px);
+  font-weight: inherit;
+  line-height: 1.22;
+}
+
+.countdown-calendar svg { flex: none; }
+
+/* Save-to-calendar choices, always shown: one Google link per event, plus the .ics file holding both. */
+.calendar-menu {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  margin-bottom: clamp(24px, 4.5cqi, 65px);
+}
+
+.calendar-menu .countdown-calendar { margin: 0; }
+
+.calendar-options {
+  display: grid;
+  gap: 12px;
+  width: min(88%, 380px);
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-options a {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  min-height: 78px;
+  padding-inline: 16px;
+  row-gap: 12px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(#ffd7e01a, transparent 23%, transparent 78%, #2604132e) padding-box,
+              var(--tile-burgundy) padding-box, var(--tile-gold) border-box;
+  color: #fbe6ba;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 3px 6px -1px #4a0b2659, 0 1px 2px #5c1f3333;
+}
+
+.calendar-options span:first-child { padding-top: 6px; }
+.calendar-options a:hover { filter: brightness(1.06); }
+.calendar-options .count-hinge { inset-inline: -4px; height: 1.5px; box-shadow: 0 1px 1px #2a041588; }
+.calendar-options .count-hinge i { width: 6px; height: 15px; border-radius: 2px; box-shadow: 0 1px 2px #2a041599; }
+.calendar-options a:focus-visible { outline: 2px solid #8b2946; outline-offset: 3px; }
+.calendar-options span { font-size: clamp(16px, 1.5cqi, 20px); font-weight: 600; line-height: 1.25; }
+.calendar-options small { padding-bottom: 6px; font-size: clamp(13px, 1.2cqi, 16px); line-height: 1.3; }
+.te .calendar-options span { font-weight: 400; }
+
+.count-card {
+  /* Red flip tile in a gold rim. The card is the size container, so everything inside is sized in cqi of the tile
+     itself and keeps its proportions at every screen size. */
+  container-type: inline-size;
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
+.count-readable {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.count-tile {
+  position: relative;
+  display: block;
+  height: 100%;
+  border: 1.6cqi solid transparent;
+  border-radius: 9.4cqi;
+  background: var(--tile-gold) border-box;
+  perspective: 260cqi;
+  box-shadow: 0 2.4cqi 4.5cqi -1cqi #4a0b2659, 0 .6cqi 1cqi #5c1f3333, inset 0 0 0 .3cqi #4c0a26;
+}
+
+/* Share one pre-rendered burgundy face (including the sheen and rounded corners)
+   across the resting halves and flipping leaves. Keep the live text separate. */
+.count-half,
+.count-face {
+  position: absolute;
+  inset-inline: 0;
+  height: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: url("/art/count-face.webp") no-repeat;
+  background-size: 100% 200%;
+}
+
+.count-top,
+.count-face-front {
+  top: 0;
+  --leaf-radius: 7.8cqi 7.8cqi 0 0;
+  background-position: 50% 0;
+}
+
+.count-bottom,
+.count-face-back {
+  bottom: 0;
+  --leaf-radius: 0 0 7.8cqi 7.8cqi;
+  background-position: 50% 100%;
+}
+
+.count-number {
+  position: relative;
+  z-index: 1;
+  margin-top: 6cqi;
+  font: 700 43cqi/1 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.01em;
+  color: #fbe6ba;
+  text-shadow: 0 .9cqi 1.1cqi #2a051699, 0 -.25cqi 0 #fff6de40;
+}
+
+.count-unit {
+  position: relative;
+  z-index: 1;
+  margin-top: -4cqi;
+  font-size: 12.5cqi;
+  line-height: 1.2;
+  color: #fbe6ba;
+  white-space: nowrap;
+  text-shadow: 0 .6cqi .8cqi #2a051699;
+}
+
+.te .count-unit {
+  font-size: 14.5cqi;
+}
+
+.en .count-unit {
+  font-size: 11.5cqi;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+/* The hinge: a gold rod across the split, held by two gold clips. Each clip is centred on the gold rim (1.6cqi wide),
+   so it straddles the edge like a real clasp: a little over the red, a little past the outer edge. */
+.count-hinge {
+  position: absolute;
+  z-index: 4;
+  inset-inline: -3.1cqi;
+  top: 50%;
+  height: 1cqi;
+  translate: 0 -50%;
+  border-radius: 1cqi;
+  background: linear-gradient(#fff0bd, #d49a3c 55%, #8a5114);
+  box-shadow: 0 .45cqi .6cqi #2a041588;
+  pointer-events: none;
+}
+
+.count-hinge i {
+  position: absolute;
+  top: 50%;
+  width: 4.6cqi;
+  height: 12cqi;
+  translate: 0 -50%;
+  border-radius: 1.4cqi;
+  background: linear-gradient(90deg, #8a5114, #f3cd78 28%, #fff1c2 46%, #d2973a 70%, #7d4710);
+  box-shadow: 0 .6cqi .9cqi #2a041599, inset 0 0 0 .25cqi #6d3a0b80;
+}
+
+.count-hinge i:first-child { left: 0; }
+.count-hinge i:last-child { right: 0; }
+
+/* The flip. The leaf covers the upper half, hinged on its lower edge. It falls forward (rotateX to -180deg),
+   speeding up as it goes like a real leaf, lands with a tiny bounce, and ends showing its back face, which is the
+   lower half, exactly where the lower half is. It darkens as it turns away from the light, the back brightens as it
+   lands, and its shadow passes over the lower half. Transforms and opacity only. */
+.count-leaf {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 50%;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  animation: count-leaf-fall 640ms both;
+}
+
+.count-leaf .count-face {
+  inset: 0;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.count-face-back {
+  transform: rotateX(180deg);
+}
+
+.count-face-front::before,
+.count-face-back::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: var(--leaf-radius);
+  background: #22040f;
+  pointer-events: none;
+}
+
+.count-face-front::before { animation: count-leaf-dim 640ms both; }
+.count-face-back::before { animation: count-leaf-light 640ms both; }
+
+.count-shade {
+  position: absolute;
+  z-index: 2;
+  inset: 50% 0 0;
+  border-radius: 0 0 7.8cqi 7.8cqi;
+  background: linear-gradient(#18020bcc, #18020b33 70%, transparent);
+  pointer-events: none;
+  animation: count-shade 640ms both;
+}
+
+@keyframes count-leaf-fall {
+  0% { transform: rotateX(0); animation-timing-function: cubic-bezier(.55, .02, .85, .45); }
+  72% { transform: rotateX(-180deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  84% { transform: rotateX(-171deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  100% { transform: rotateX(-180deg); }
+}
+
+@keyframes count-leaf-dim {
+  0% { opacity: 0; }
+  18% { opacity: .06; }
+  38% { opacity: .5; }
+  100% { opacity: .5; }
+}
+
+@keyframes count-leaf-light {
+  0%, 36% { opacity: .5; }
+  72%, 100% { opacity: 0; }
+}
+
+@keyframes count-shade {
+  0% { opacity: 0; }
+  40% { opacity: .55; }
+  72%, 100% { opacity: 0; }
+}
+
+@media (min-width: 1024px) {
+  .countdown-clock {
+    container-type: inline-size;
+    width: min(70%, 920px);
+    gap: min(1.7cqi, 20px);
+  }
+}
+
+@media (max-width: 670px) {
+  .countdown-clock {
+    width: calc(100% - 2 * var(--details-gutter));
+    gap: 1.8cqi;
+  }
+
+  .en .count-unit {
+    font-size: 12.5cqi;
+    letter-spacing: .05em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count-leaf,
+  .count-shade {
+    display: none;
+  }
+}

@@ -1,0 +1,179 @@
+.haldi {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-inline: calc(-1 * var(--details-gutter));
+  container-type: inline-size;
+  /* The title, the name and the details flow down the middle, so the panel grows to hold them; the girl and the lamp
+     stay pinned to its bottom at their own sizes. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: clamp(540px, 55vw, 760px);
+  padding: calc(var(--arch-height) + clamp(6px, 1vw, 16px)) 0 calc(var(--arch-height) + clamp(14px, 2.4vw, 36px));
+  box-sizing: border-box;
+  text-align: center;
+  color: var(--panel-ink);
+  font-weight: 400;
+  line-height: 1.35;
+  --panel-ink: #41141a;
+  --panel-accent: #68132a;
+  --panel-ornament: #fff2ce;
+  --info-size: clamp(17px, min(2.15cqi, 3.3svh), 30px);
+}
+
+.details {
+  --mango-width: min(14vw, 196px);
+  --rail-height: clamp(10px, 1.45vw, 22px);
+}
+/* Tile at the engraved rod's natural aspect ratio between the bracket collars. */
+.details::before {
+  content: "";
+  position: absolute;
+  inset-inline: calc(var(--mango-width) * .64);
+  top: 0;
+  transform: translateY(-50%);
+  height: var(--rail-height);
+  --collar: linear-gradient(90deg, #693308, #ffdf88 22%, #88430b 46%, #ffce63 70%, #643008);
+  border-radius: calc(var(--rail-height) * .4);
+  background:
+    var(--collar) left / calc(var(--rail-height) * .6) 100% no-repeat,
+    var(--collar) right / calc(var(--rail-height) * .6) 100% no-repeat,
+    url('/art/mango-rail.png') center / auto 100% repeat-x;
+  box-shadow: 0 3px 5px #602e1038;
+  pointer-events: none;
+}
+.mango-corner {
+  position: absolute;
+  top: 0;
+  width: var(--mango-width);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+@media (max-width: 900px) {
+  .details { --mango-width: min(21.5vw, 159px) }
+}
+.mango-corner-left { left: 0 }
+.mango-corner-right { right: 0; transform: scaleX(-1); --phase: -1.7s }
+@media (prefers-reduced-motion: no-preference) {
+  .mango-strand {
+    animation: mango-sway 2.6s ease-in-out var(--phase, -1s) infinite alternate;
+  }
+  .mango-strand:nth-of-type(3) { animation-duration: 2.2s; animation-direction: alternate-reverse }
+  .mango-strand:last-child { animation-duration: 2.9s }
+}
+@keyframes mango-sway {
+  from { transform: rotate(-2.4deg) }
+  to { transform: rotate(2.4deg) }
+}
+
+/* Keep only the lamp and its leaves below the hanging bell. */
+.haldi::after {
+  clip-path: polygon(0 46%, 21% 46%, 24% 50%, 100% 50%, 100% 100%, 0 100%);
+  content: "";
+  position: absolute;
+  inset: auto 0 0 auto;
+  transform: scaleX(-1);
+  height: clamp(540px, 55vw, 760px);
+  aspect-ratio: 1 / 3;
+  background: url('/art/haldi-flowers.webp') left bottom / auto 100% no-repeat;
+  z-index: -1;
+  pointer-events: none;
+}
+.haldi-frame {
+  position: absolute;
+  inset: 3% 0;
+  background: radial-gradient(ellipse at 50% 35%, #e9951c, #df8810 58%, #c66a0c);
+  z-index: -2;
+  /* The scroll-synced water and drifting light (.detail-flood and .detail-glow in style.css, driven from main.jsx as
+     in the ceremony panel) stay inside the yellow, under the girl, the lamp and the words. */
+  overflow: hidden;
+  --flood-edge: #b85c06;
+  --flood-deep: #8f4203;
+  --glow-color: #fff3c442;
+}
+.haldi-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('/envelope/lotus/grain.png') center / 240px repeat;
+  mix-blend-mode: soft-light;
+  opacity: .38;
+}
+.haldi-girl {
+  position: absolute;
+  bottom: calc(var(--border-h) * .2);
+  left: max(1%, calc(50% - 930px));
+  width: min(34%, 470px);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.haldi h3, .haldi-name, .haldi-when {
+  width: max-content;
+  max-width: 90%;
+  margin: 0;
+}
+.haldi h3 {
+  color: var(--panel-ink);
+  font: 400 clamp(34px, 3.8cqi, 56px)/1.3 var(--telugu);
+}
+.haldi-name {
+  margin-top: clamp(4px, 1.2vw, 20px);
+  font-size: clamp(64px, 7.6cqi, 110px);
+  color: var(--panel-accent);
+  line-height: 1.3;
+}
+.haldi .haldi-when { width: 90%; margin: clamp(14px, 2.2vw, 34px) 0 0 }
+.te .haldi .haldi-when { margin-top: clamp(20px, 3.2vw, 48px) }   /* clear of the name's low conjuncts */
+.haldi .date-day {
+  color: var(--panel-accent);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.haldi .info { padding-block: clamp(4px, .9svh, 10px) }
+.en .haldi h3 { font-family: var(--font-heading) }
+.en .haldi-name { font: 700 min(8.7cqi, 136px)/1.15 var(--font-signature) }
+.en .haldi h3 + .haldi-name { margin-top: clamp(8px, 1.4vw, 22px) }
+
+@media (max-width: 900px) {
+  .haldi { min-height: clamp(448px, 124vw, 695px) }
+  .haldi::after { height: min(124vw, 695px) }
+  .haldi-girl { width: min(42%, 226px) }
+  .haldi h3 { font-size: min(7.4cqi, 46px) }
+  .haldi-name { font-size: min(12.6cqi, 86px) }
+  .en .haldi-name { font-size: min(12.2cqi, 88px) }
+}
+@media (min-width: 671px) and (max-width: 1023px) {
+  .haldi { --info-size: clamp(19px, 2.6cqi, 26px) }   /* larger on tablets, as the ceremony's */
+}
+@media (max-width: 670px) {
+  /* The girl sits below the details here, across the bottom: they keep clear of her height. */
+  .haldi {
+    --girl-width: min(65vw, 375px);
+    --info-size: clamp(18px, 5vw, 24px);
+    min-height: 0;
+    padding-top: calc(var(--arch-height) + clamp(24px, 9vw, 48px));
+    padding-bottom: calc(var(--girl-width) * 1396 / 1127 + var(--border-h) * .2 + 10px);
+  }
+  .haldi-girl { width: var(--girl-width) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .haldi-girl { animation: haldi-breathe 4s ease-in-out infinite alternate }
+  .haldi-lid {
+    transform-origin: 0 -36px;
+    animation: haldi-blink 3.3s ease-in-out infinite;
+  }
+}
+.haldi-lid { opacity: 0 }
+@keyframes haldi-blink {
+  0%, 26%, 34%, 84%, 92%, 100% { opacity: 0; transform: scaleY(0) }
+  26.7%, 84.7% { opacity: 1; transform: scaleY(.2) }
+  28.7%, 29.5%, 86.7%, 87.5% { opacity: 1; transform: scaleY(1) }
+  33.3%, 91.3% { opacity: 1; transform: scaleY(.2) }
+}
+@keyframes haldi-breathe {
+  from { transform: translateY(0) }
+  to { transform: translateY(-.45%) }
+}

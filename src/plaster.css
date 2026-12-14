@@ -1,0 +1,28 @@
+.invitation {
+  --wall-tone: #fae8cf;
+  --light-x: 57%; --light-y: 44%; --light-end: 51%;
+}
+
+@media (max-width: 670px) {
+  .invitation {
+    --light-x: 50%; --light-y: 39%; --light-end: 69%;
+  }
+}
+
+.hero-light {
+  --hero-light: radial-gradient(ellipse at var(--light-x) var(--light-y), #fff0dd16, transparent var(--light-end));
+}
+
+.plaster-flow, .gallery-static {
+  position: relative;
+  isolation: isolate;
+}
+
+.paper-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}

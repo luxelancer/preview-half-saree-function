@@ -1,0 +1,907 @@
+:root{
+  --mulberry-paper:radial-gradient(ellipse at 50% 30%,#94274b,#660e31 58%,#410920);
+  color-scheme:light;--ink:#501a1b;--serif:"Cormorant Garamond Variable",Georgia,serif;--telugu:"Akaya Telivigala",serif;scroll-behavior:smooth}
+*{box-sizing:border-box}body{margin:0;background:#f6e5c5;color:var(--ink)}button,a{ -webkit-tap-highlight-color:transparent}button{font:inherit}a{color:inherit}svg{display:block}h1,h2,p{margin:0}button:focus-visible,a:focus-visible{outline:2px solid #9a4226;outline-offset:5px}
+.invitation{overflow:clip;font-family:var(--serif);font-weight:600;-webkit-font-smoothing:antialiased}
+.te{font-family:var(--telugu);font-weight:400;font-synthesis-weight:none}.en{font-family:var(--serif)}
+.hero{position:relative;isolation:isolate;display:grid;place-items:center;background:var(--wall-tone)}
+.art,.hero-light{position:absolute;inset:0;pointer-events:none}
+
+.hero-light{z-index:-2;background:var(--hero-light);animation:light 9s ease-in-out 2s infinite alternate}
+.language{position:absolute;z-index:2;display:flex;gap:2px;padding:3px;border-radius:50px;background:#f9e9cca8;border:1px solid #f5d695cc;backdrop-filter:blur(8px);box-shadow:0 3px 14px #39160937}
+.language button{border:0;border-radius:32px;background:transparent;color:#541b22;min-height:37px;min-width:53px;padding:0 10px;font:600 14px system-ui,sans-serif;cursor:pointer;transition:background .25s,color .25s}
+.language button[lang=te]{font:400 19px/1 var(--telugu);font-synthesis-weight:none}.language button[aria-pressed=true]{background:#6e1727;color:#fff0cf}.language button:not([aria-pressed=true]):hover{background:#ffefd8}
+.hero-copy{width:min(52vw,730px);margin-left:12.3%;margin-top:-2%;text-align:center;position:relative;z-index:1}
+.hero-item{animation:ink-in 1.08s cubic-bezier(.19,1,.22,1) both}
+.hero-item:nth-child(2){animation-delay:.16s}.hero-item:nth-child(3){animation-delay:.28s}.hero-item:nth-child(5){animation-delay:.52s}.hero-item:nth-child(6){animation-delay:.67s}
+.mark{color:#703719;margin-bottom:clamp(15px,2.8vw,37px);font-size:clamp(16px,1.65vw,22px);line-height:1.15}
+.ganesh{margin:0 auto 10px;color:#945424}
+.lede{font-size:clamp(23px,2.5vw,35px);line-height:1.14;color:#57251f}
+.name-line{display:flex;justify-content:center;align-items:center;margin:0 auto}
+h1{font-size:clamp(74px,9.4vw,151px);line-height:1.02;font-weight:700;color:#7e1530;letter-spacing:-.025em;text-shadow:0 2px #e8b875,0 3px #7b2d1c22}
+.te h1{font-weight:400;font-size:clamp(72px,8.5vw,126px);line-height:1.04;letter-spacing:0;text-shadow:0 1px #e8b875}
+.name-flower{display:block;flex:0 1 auto;width:clamp(68px,7.4vw,116px);height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none}
+.ribbon{position:relative;place-items:center;max-width:100%;font-size:clamp(23px,3.05vw,45px);line-height:1.1}
+.ribbon span{display:block}
+.inviting{margin:clamp(17px,2.05vw,30px) auto 13px;font-size:clamp(21px,2.23vw,30px);line-height:1.26}.inviting span{display:block}
+.section-name{display:flex;align-items:center;justify-content:center;gap:clamp(4px,.8vw,12px);color:#721a23;margin-bottom:2px}
+.section-name h2,.family h2{font-size:clamp(36px,4.8vw,68px);line-height:1.05;font-weight:650}
+.te h2{font-weight:400}
+/* Section headings stand out with the same gilding as the event dates: a deep maroon gradient on the plaster,
+   repeated per line (1lh) so a heading that wraps is even, over a hairline of light below each letter, as if cut
+   into the wall. Without background-clip:text they stay plain maroon. */
+/* Gradient text is painted only inside the element's box, and Telugu marks reach past the line box (vowel signs
+   about 0.15em above, stacked consonants about 0.6em below), so gilded headings get room around their text
+   (--ink-room) taken back by equal negative margins, with the gradient starting at the first line. */
+@supports (background-clip:text) or (-webkit-background-clip:text){
+ :is(.section-name h2,.family h2,.countdown h2,.editorial-gallery h2,.details .detail-card .section-name h3){
+  padding-block:.25em .7em;
+  margin-block:calc(var(--ink-mt,0px) - .25em) calc(var(--ink-mb,0px) - .7em);
+  background-position:0 .25em;
+ }
+ :is(.section-name h2,.family h2,.countdown h2,.editorial-gallery h2){
+  background-image:linear-gradient(180deg,#9b2a3a 0%,#721a23 50%,#4c0a15 100%);
+  background-size:100% 100%;
+  background-size:100% 1lh;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 1px 0 #fff3d8);
+ }
+}
+.footer{position:relative;isolation:isolate;text-align:center}
+.family-portrait{
+  position:relative;
+  width:min(98%,1080px);
+  aspect-ratio:6048/4024;
+  margin:calc(-1 * clamp(12px,2vw,28px)) auto 0;
+}
+/* The soft, moving "amoeba" frame (FamilyPortrait.jsx draws its outline). */
+.family-portrait-shape{position:absolute;width:0;height:0;overflow:hidden}
+.family-portrait picture{
+  display:block;
+  height:100%;
+  -webkit-clip-path:var(--portrait-clip);
+  clip-path:var(--portrait-clip);
+}
+.family-portrait img{display:block;width:100%;height:100%;object-fit:cover}
+.family{
+  position:relative;
+  padding:clamp(43px,6.8vw,90px) 20px clamp(38px,5vw,66px);
+  margin:0 auto;
+  max-width:1050px;
+}
+.family-names{
+  --flower-width:clamp(55px,16vw,166px);
+  display:inline-grid;
+  position:relative;
+  vertical-align:top;
+  grid-template-columns:var(--flower-width) minmax(0,max-content) var(--flower-width);
+  column-gap:clamp(3px,.8vw,10px);
+  max-width:100%;
+}
+.family-names h2{grid-area:1/2;min-width:0}
+.family p{font-size:clamp(21px,2vw,27px);line-height:1.12;color:#6d402d}.family .footer-label{font-size:clamp(18px,1.9vw,24px)}
+.family h2{--ink-mb:3px;font-size:clamp(30px,4.4vw,58px);color:#721b2a;margin-bottom:3px}.family .blessings{margin-top:17px;font-size:clamp(17px,1.8vw,24px)}
+
+@keyframes ink-in{from{opacity:0;transform:translateY(13px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes light{from{opacity:.55}to{opacity:.88}}
+@media(max-width:900px) and (min-width:671px){.hero-copy{margin-left:17%;width:57vw}.name-flower{width:clamp(65px,9.2vw,83px)}}
+@media(max-width:670px){
+ .hero{display:block}
+ .language{padding:2px}.language button{min-height:34px;min-width:49px;font-size:13px}.language button[lang=te]{font-size:17px}
+ .hero-copy{margin:0;position:absolute;top:clamp(100px,16.5vw,129px);inset-inline:7%;width:auto}
+ .mark{margin-bottom:13px;font-size:15px}.ganesh{margin-bottom:7px}.lede{font-size:clamp(20px,5.8vw,30px)}
+ .name-flower{width:clamp(46px,13.8vw,75px)}h1,.te h1{font-size:clamp(66px,17vw,100px);line-height:.99}
+ .ribbon{font-size:clamp(20px,6.2vw,34px)}.inviting{font-size:clamp(19px,5.5vw,25px);margin:13px auto 8px}
+}
+@media(max-width:365px){.hero-copy{inset-inline:9%;top:92px}.te h1,h1{font-size:62px}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Keep the scroll cue above the next section. */
+.hero{z-index:1}
+/* Hide only the browser bar; touch, mouse, keyboard and anchor scrolling remain native. */
+html{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* Anchor the canopy and floor independently. Blend only over the wall
+   and straight pillar shafts, keeping both images at their native ratio. */
+.art{
+ z-index:-3;isolation:isolate;overflow:hidden;
+ background:var(--scene) center top / 100% auto no-repeat;
+ animation:wide-scene-in 1.7s cubic-bezier(.19,1,.22,1) both;
+ --join:min(50%,calc(100% - 77vw));
+ --clearance:72vw;
+}
+.art-tablet{--join:min(79vw,50%,calc(100% - 49vw));--clearance:42vw}
+.art::before{
+ content:"";position:absolute;inset:0;
+ background:var(--scene) center bottom / 100% auto no-repeat;
+ mask-image:linear-gradient(transparent calc(var(--join) - 3vw),black calc(var(--join) + 3vw));
+}
+.art .paper-background{
+ z-index:1;
+ mask-image:linear-gradient(90deg,transparent 6%,black 21% 79%,transparent 94%),
+ linear-gradient(transparent 16vw,black 31vw,black calc(100% - var(--clearance) - 9vw),transparent calc(100% - var(--clearance) + 3vw));
+ mask-composite:intersect;
+}
+/* Keep the original landscape subjects at full height, one on each side. */
+.art-landscape{background-position:left bottom;background-size:auto 100%}
+/* On wide screens extend only the empty bay between two curtain folds. */
+.art-extension{
+ position:absolute;left:89.0625svh;top:0;height:100%;width:calc(100% - 89.0625svh);
+ mask-image:linear-gradient(90deg,transparent,black 2svh);
+}
+.art-landscape::before{
+ z-index:1;background-position:right bottom;background-size:auto 100%;
+ /* Meet the reflected folds at equal heights, away from the skirt. */
+ --fold:calc(100% - 52svh);
+ mask-image:linear-gradient(90deg,transparent calc(var(--fold) - 1svh),black calc(var(--fold) + 1svh)),
+ linear-gradient(55deg,transparent 63svh,black 68svh);
+ mask-composite:intersect;
+}
+@supports(width:round(1px,1px)){
+ .art-landscape::before{
+  --fold:calc(50% + 14.0625svh + round(nearest,50% - 75svh,14.16015625svh));
+ }
+}
+.art-landscape .paper-background{
+ mask-image:linear-gradient(90deg,transparent 32svh,black 50svh,black calc(100% - 38svh),transparent calc(100% - 23svh)),
+ linear-gradient(transparent 12%,black 24% 75%,transparent 89%),
+ linear-gradient(55deg,transparent 63svh,black 73svh);
+}
+@media(min-width:671px) and (max-aspect-ratio:6/5){
+ .hero .hero-copy{margin:0 0 10svh;width:min(61vw,600px)}
+}
+@media(max-width:370px) and (max-height:630px) and (orientation:portrait){
+ .hero .hero-copy .vinayaka{height:10svh}
+ .hero .hero-copy .ribbon.hero-item{width:73%}
+}
+@keyframes wide-scene-in{from{filter:brightness(.91)}to{filter:brightness(1)}}
+/* Real cutouts are pinned to the valance and move on slightly different beats. */
+.hero-botanicals{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+/* Hanging garlands, pinned just above the top edge. Each swings like a pendulum from its pin (`rotate` on the
+   wrapper) while its lower length bends a little further on a different beat (skewX on the image), so the motion
+   reads as a soft flower string in a light breeze, never repeats exactly, and no two garlands move in step.
+   Shorter garlands swing a little faster, as real ones do. Only transforms animate; the soft shadow is baked into
+   the images. The right-hand garlands are mirrored. */
+.hero-garland{position:absolute;top:-5px;height:var(--strand-height);aspect-ratio:var(--garland-ratio);transform-origin:50% 0;
+  animation:garland-swing var(--swing-time) cubic-bezier(.37,0,.63,1) var(--swing-delay) infinite alternate}
+.hero-garland img{display:block;width:100%;height:100%;transform-origin:50% 0;
+  animation:garland-flex var(--flex-time) cubic-bezier(.45,0,.55,1) var(--flex-delay) infinite alternate}
+.garland-gold-cap{--garland-ratio:254 / 1114}
+.garland-left-outer{left:clamp(30px,7.8svh,90px);translate:-50% 0;--strand-height:clamp(210px,46svh,430px);
+  --swing-time:2.6s;--swing-delay:-1.1s;--swing-from:-1.6deg;--swing-to:1.4deg;--flex-time:3.4s;--flex-delay:-.4s;--flex-from:-1.1deg;--flex-to:.9deg}
+.hero{--garland-right:clamp(26px,4.4svh,46px);--garland-right-height:clamp(190px,41svh,385px)}
+.garland-right-outer{right:var(--garland-right);translate:50% 0;scale:-1 1;--strand-height:var(--garland-right-height);
+  --swing-time:2.75s;--swing-delay:-2s;--swing-from:-1.5deg;--swing-to:1.5deg;--flex-time:3.6s;--flex-delay:-2.6s;--flex-from:-1deg;--flex-to:1deg}
+/* Place the controls below the valance and inside the hanging garland. */
+.hero .language{
+  top:max(env(safe-area-inset-top),clamp(60px,12svh,154px));
+  right:calc(var(--garland-right) + var(--garland-right-height) * .114 + clamp(24px,6vw,116px));
+}
+@media(max-width:670px){
+  .hero .language{
+    top:max(env(safe-area-inset-top),clamp(52px,17vw,100px));
+    right:calc(var(--garland-right) + var(--garland-right-height) * .114 + 10px);
+  }
+}
+@media(orientation:landscape) and (max-height:520px){
+  .hero .language{
+    top:max(env(safe-area-inset-top),clamp(49px,13svh,66px));
+    right:calc(var(--garland-right) + var(--garland-right-height) * .114 + 13px);
+  }
+}
+.hero-foliage{position:absolute;top:8.5%;width:clamp(108px,24.5vw,392px);opacity:.53;transform-origin:3% 5%;mix-blend-mode:multiply}
+.hero-foliage img{display:block;width:100%;height:auto;transform-origin:4% 5%;animation:branch-drift 12s ease-in-out -1.7s infinite}
+.foliage-left{left:13%;top:6.3%;width:clamp(102px,22vw,362px);opacity:.48;transform:rotate(7deg);mask-image:linear-gradient(137deg,#000 0 57%,#000c 76%,transparent 100%)}
+.foliage-right{right:6.9%;width:clamp(95px,18vw,306px);top:10.7%;opacity:.37;transform:scaleX(-1) rotate(2deg);transform-origin:50% 0}
+.foliage-right img{animation-delay:-5.2s;animation-duration:15s}
+@keyframes garland-swing{from{rotate:var(--swing-from)}to{rotate:var(--swing-to)}}
+/* Shorten the garlands on phones held sideways. */
+@media(max-height:520px) and (orientation:landscape){
+ .garland-left-outer{--strand-height:clamp(140px,50svh,230px)}
+ .hero{--garland-right-height:clamp(130px,46svh,210px)}
+}
+@keyframes garland-flex{from{transform:skewX(var(--flex-from))}to{transform:skewX(var(--flex-to))}}
+@keyframes branch-drift{0%,100%{transform:rotate(-1.7deg)}50%{transform:rotate(2.15deg)}}
+@media(max-width:670px){
+ .hero-garland{top:-3px}
+ .garland-left-outer{left:6%;--strand-height:clamp(195px,56vw,min(280px,82svh))}
+ .hero{--garland-right:5%;--garland-right-height:clamp(185px,52vw,min(260px,76svh))}
+ .hero-foliage{top:8%;width:clamp(87px,27vw,151px);opacity:.45}
+ .foliage-left{left:6%;top:8%;width:clamp(87px,27vw,151px);opacity:.45}
+ .foliage-right{right:5%;width:clamp(71px,21vw,120px);opacity:.33;top:11%}
+}
+@media(min-width:671px) and (max-width:950px) and (max-height:520px) and (orientation:landscape){
+ .garland-left-outer{--strand-height:clamp(165px,58svh,265px)}
+ .hero{--garland-right-height:clamp(155px,54svh,245px)}
+}
+@media(min-aspect-ratio:6/5){
+ .hero .foliage-left{left:14svh;width:min(19vw,25svh)}
+ .hero .garland-left-outer{left:6svh;--strand-height:min(43svh,430px)}
+}
+/* Finish the hero at the first screen edge, with the complete seal above it. */
+.hero{height:100vh;height:100dvh}
+.hero .scroll-link{bottom:max(7px,env(safe-area-inset-bottom))}
+.scroll-link{position:absolute;z-index:4;bottom:0;left:50%;translate:-50% 0;display:grid;place-items:center;width:clamp(47px,7svh,61px);height:auto;aspect-ratio:1;border:0;background:none;color:#fff0c7;box-shadow:none;border-radius:0;isolation:isolate;transition:filter .2s}
+.scroll-link:hover{filter:brightness(1.13)}
+.scroll-link .seal-face{position:absolute;inset:0;width:100%;height:100%;z-index:-1;animation:none;filter:drop-shadow(0 2px 2px #41161a65)}
+.scroll-link .seal-chevron{animation:seal-cue 2.8s ease-in-out .7s infinite}
+@keyframes seal-cue{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
+@media(min-width:671px) and (max-height:690px){
+ .hero .hero-copy{margin-top:-2%;font-size:90%}
+ .hero .mark{margin-bottom:17px}
+ .hero h1{font-size:clamp(64px,13.1vh,106px)}
+ .hero .name-flower{width:clamp(55px,12.5vh,86px)}
+ .hero .ribbon{font-size:clamp(23px,4.4vh,36px)}
+ .hero .inviting{margin-top:14px;margin-bottom:7px;font-size:clamp(18px,3.8vh,26px)}
+}
+/* Phones held sideways: a slightly smaller, narrower text block, so the last line clears the scroll seal. */
+@media(min-width:671px) and (max-height:430px){
+ .hero .hero-copy{width:min(44vw,600px);font-size:82%;margin-top:-4%}
+ .hero .ganesh{margin-bottom:4px}
+ .hero .mark{margin-bottom:8px}
+ .hero .ribbon{font-size:clamp(18px,5vh,24px)}
+ .hero .inviting{margin-top:7px;margin-bottom:0;font-size:clamp(14px,4.1vh,18px);line-height:1.18}
+}
+@media(max-width:670px) and (orientation:landscape){
+ .hero .hero-copy{top:max(6px,1.6svh);inset-inline:26%}
+ .hero .ganesh{margin-bottom:2px}
+ .hero .mark{margin-bottom:3px;font-size:11.5px}
+ .hero .lede{font-size:14px}
+ .hero .name-flower{width:32px}
+ .hero .ribbon{font-size:14px}
+ .hero .inviting{margin-top:4px;font-size:12.5px;line-height:1.15}
+}
+@media(max-height:430px) and (orientation:landscape){
+ .scroll-link{width:42px}
+}
+@media(max-width:670px) and (max-height:640px){
+ .hero-copy{top:clamp(61px,16.1svh,99px)}
+ .hero .mark{margin-bottom:10px}
+ .hero .inviting{margin-top:9px}
+}
+@media(max-width:670px) and (min-height:760px){
+ .hero-copy{top:clamp(105px,15svh,153px)}
+}
+@media(max-width:370px) and (max-height:620px){
+ .hero-copy{top:clamp(64px,13svh,80px)}
+ .hero .ganesh{margin-bottom:5px}
+ .hero .mark{margin-bottom:7px}
+ .hero h1{font-size:58px}
+ .hero .inviting{font-size:18px;line-height:1.15}
+}
+/* Tuck the tips under the outer letters without moving the line of type. */
+.name-line{--flower-drop:clamp(8px,.95vw,15px)}
+.name-line .name-flower:first-child{transform:translate(var(--flower-inset),calc(5% + var(--flower-drop)))}
+.name-line .name-flower:last-child{transform:translate(calc(0px - var(--flower-inset)),calc(5% + var(--flower-drop)))}
+@media(max-width:670px){.name-line{--flower-drop:8px}}
+@media(min-width:671px) and (max-width:900px){.name-line{--flower-drop:7px}}
+@media(max-width:370px) and (max-height:620px){.name-line{--flower-drop:6px}}
+/* Compact language pill, with separate touch targets and full accessible labels. */
+.language{gap:2px;padding:2px}
+.language button{min-width:32px;min-height:30px;padding:0 4px;display:grid;place-items:center;font-size:11px;line-height:1;font-weight:700;letter-spacing:.055em}
+.language button[lang=te]{font-size:17px;letter-spacing:0;padding-top:2px}
+.language .music-toggle{margin-left:4px;background:#fff0cf;box-shadow:inset 0 0 0 1px #ba803e80;color:#6e1727}
+.language .music-toggle:focus-visible{outline:2px solid #6e1727;outline-offset:2px}
+/* Reserve the complete brushwork above the invocation. */
+.hero .vinayaka{display:block;width:auto;height:clamp(90px,21svh,325px);aspect-ratio:646/870}
+.vinayaka[data-drawing] image{clip-path:none;mask:var(--draw-mask)}
+@media(orientation:portrait){.hero .vinayaka{height:min(21svh,265px);margin-top:-5svh}}
+@media(max-height:790px) and (orientation:portrait){.hero .vinayaka{height:15svh;margin-top:-3svh}}
+@media(max-width:350px) and (orientation:portrait){
+ .hero .hero-copy{top:max(104px,15svh)}
+ .hero .vinayaka{margin-top:0}
+}
+/* Leave the crown clear of the valance on short laptop displays. */
+@media(max-height:860px) and (orientation:landscape){.hero .vinayaka{height:clamp(9svh,60svh - 335px,21svh)}}
+@media(max-width:670px) and (max-height:430px){.hero .hero-copy{top:8svh}}
+@media(max-height:430px){
+ .hero .vinayaka{height:8svh}
+ .hero .hero-copy{margin-top:4svh}
+ .hero .hero-copy .ribbon.hero-item{width:min(70%,65svh)}
+ .hero .hero-copy .inviting{font-size:14px;margin-block:5px}
+ .hero .hero-copy .name-line h1{font-size:min(15cqi,13svh)}
+}
+
+/* The dyed-paper cartouche and floral ends are artwork; type stays live. */
+.hero .ribbon.hero-item{display:inline-grid;isolation:isolate;aspect-ratio:6.12;container-type:inline-size;color:#fff0c8;text-shadow:0 1px 2px #54100288}
+.ribbon-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:fill;pointer-events:none}
+.hero .ribbon span{max-width:79%;font-size:clamp(16px,7.35cqi,47px);line-height:.95;padding-top:.04em;white-space:nowrap}
+/* Keep the invitation copy within the clear part of the artwork. */
+.hero-copy .mark p{font-size:clamp(14px,1.25vw,18px)}
+.hero-copy .lede{font-size:clamp(18px,2vw,29px);line-height:1.2;margin-bottom:3px}
+.hero-copy h1,.te .hero-copy h1{font-size:clamp(62px,7.6vw,112px)}
+.hero-copy .name-flower{width:clamp(57px,6.1vw,96px)}
+.hero .hero-copy .ribbon.hero-item{width:min(78%,clamp(285px,31.1vw,456px))}
+.hero .hero-copy .ribbon span{font-size:clamp(15px,6.65cqi,41px)}
+.hero-copy .inviting{font-size:clamp(17px,1.9vw,25px);line-height:1.3;max-width:87%;margin:clamp(15px,1.75vw,26px) auto 12px}
+
+@media(max-width:670px){
+ .hero-copy{inset-inline:9%}
+ .hero-copy .mark p{font-size:14px}
+ .hero-copy .lede{font-size:clamp(17px,4.8vw,23px)}
+ .hero-copy h1,.te .hero-copy h1{font-size:clamp(53px,13.8vw,76px)}
+ .hero-copy .name-flower{width:clamp(41px,11.6vw,59px)}
+ .hero-copy .name-line{--flower-drop:7px}
+ .hero .hero-copy .ribbon.hero-item{width:min(85%,349px)}
+ .hero-copy .inviting{font-size:clamp(16px,4.4vw,21px);margin-top:14px;margin-bottom:11px}
+}
+@media(max-width:370px) and (max-height:620px){
+ .hero-copy .lede{font-size:16px}
+ .hero-copy h1,.te .hero-copy h1{font-size:51px}
+ .hero-copy .name-line{--flower-drop:5px}
+ .hero-copy .inviting{margin-top:11px;margin-bottom:9px}
+}
+@media(min-width:671px) and (max-height:690px){
+ .hero-copy h1,.te .hero-copy h1{font-size:clamp(58px,12vh,88px)}
+ .hero .hero-copy .ribbon.hero-item{width:min(75%,404px)}
+}
+/* Letterpress contours and painted botanical corners. */
+.details{--details-gutter:max(15px,3vw);position:relative;overflow-x:clip;padding:clamp(48px,4.9vw,72px) var(--details-gutter) 0;text-align:center}
+/* Room between the celebrant's closing lotus divider and the schedule's hanging mango corners. */
+.meet + .details{margin-top:clamp(56px,8vw,142px)}
+.details{
+  --schedule-wave-height:clamp(100px,min(20vw,31svh),265px);
+  /* The lotus border's height. Its drops are spaced at 0.626 of it, as in the supplied artwork, which shows about
+     thirty drops across a screen. */
+  --border-h:clamp(22px,5.4vw,84px);
+  /* The long bell's width. */
+  --bell-long-w:clamp(25px,min(6vw,10.4svh),83px);
+}
+.schedule-sequence {
+  --schedule-screen:100vh;
+  position:relative;
+  display:flow-root;
+}
+@supports(height:100svh){
+  .schedule-sequence{--schedule-screen:100svh}
+}
+.schedule-wave{
+  position:absolute;
+  z-index:2;
+  inset-inline:calc(-1 * var(--details-gutter));
+  height:var(--schedule-wave-height);
+  pointer-events:none;
+}
+.schedule-wave-top{top:calc(var(--schedule-wave-height) / -2)}
+.schedule-wave-join{
+  position:relative;
+  inset-inline:auto;
+  margin:calc(var(--schedule-wave-height) / -2) calc(-1 * var(--details-gutter));
+}
+/* Each half of the SVG is the same arch. Keep its height independent of card content. */
+.schedule-sequence{
+  --arch-rise:clamp(32px,5vw,88px);
+  --arch-height:calc(var(--arch-rise) + var(--border-h) * .66);
+  --arch-extension:calc(var(--arch-height) - var(--border-h) * .2);
+  padding-bottom:var(--arch-extension);
+}
+.haldi-frame, .detail-surface{
+  --edge:url('/art/ceremony-arch.svg');
+  --edge-size:100% calc(2 * var(--arch-height));
+  --join:calc(var(--arch-height) - 1px);
+  mask:var(--edge) top / var(--edge-size) no-repeat,
+    var(--edge) bottom / var(--edge-size) no-repeat,
+    linear-gradient(transparent var(--top-join,var(--join)),#000 0 calc(100% - var(--join)),transparent 0);
+}
+.schedule-sequence:not(.with-join) .detail-surface{--top-join:0px}
+.with-join .haldi{
+  margin-bottom:calc(var(--arch-rise) + clamp(14px,1.6vw,28px));
+}
+.with-join .detail-surface{
+  top:calc(-1 * var(--arch-rise));
+}
+/* Chain anchors follow the arch at the desktop and phone bell insets. */
+.schedule-wave-join .event-bell{
+  top:calc(50% - var(--arch-rise) + var(--arch-height) * var(--hook) - 2px);
+}
+.schedule-wave-join .event-bell-long{--hook:.95}
+.schedule-wave-join .event-bell-short{--hook:.76}
+@media(max-width:670px){
+  .schedule-wave-join .event-bell-long{--hook:.88}
+  .schedule-wave-join .event-bell-short{--hook:.59}
+}
+.schedule-wave-border{
+  position:absolute;
+  z-index:2;
+  inset-inline:0;
+  top:calc(50% - var(--border-h) * .24);
+  height:var(--border-h);
+  background:url('/art/lotus-border.webp') center top / auto 100% repeat-x;
+  pointer-events:none;
+}
+.event-bells{
+  position:absolute;
+  z-index:2;
+  inset:0;
+  pointer-events:none;
+}
+.event-bell{
+  /* Hung on the border: the chain's top ring hooks over the lower rod, in front of it, and the chain runs down over
+     the lotus drops, so the whole bell shows. */
+  position:absolute;
+  left:var(--bell-x);
+  top:calc(50% + var(--border-h) * .17);
+  height:auto;
+  translate:-50% 0;
+  transform-origin:50% top;
+  filter:drop-shadow(0 2px 2px #411b114a);
+}
+.event-bell-long{
+  --bell-start:-3.1deg;
+  --bell-end:3.3deg;
+  --bell-period:2.9s;
+  width:var(--bell-long-w);
+}
+.event-bell-short{
+  --bell-start:-4.2deg;
+  --bell-end:4deg;
+  --bell-period:2.45s;
+  width:clamp(17px,min(4.3vw,7.2svh),60px);
+}
+@media(prefers-reduced-motion:no-preference){
+ .event-bell{
+   animation:event-bell-sway var(--bell-period) cubic-bezier(.37,0,.63,1) var(--bell-delay) infinite alternate;
+ }
+}
+@keyframes event-bell-sway{
+ from{transform:rotate(var(--bell-start))}
+ to{transform:rotate(var(--bell-end))}
+}
+.details .detail-card {
+  --panel-ink:#fff6e4;
+  --panel-accent:#ffdca0;
+  --text-halo:0 1px 1px #3f0207b3,0 0 10px #4a040ccc,0 0 22px #5a06108c;
+  --heading-gild:linear-gradient(180deg,#fff7df 8%,#f5d08a 55%,#e2ab4f 96%);
+  --heading-halo:drop-shadow(0 1px 1px #3f0207c0) drop-shadow(0 0 10px #4a040ccc);
+  --text-firm:.25px;
+  --panel-ornament:#edc183;
+  padding-bottom:var(--pattern-room,0px);   /* extra height when the details need a larger empty centre (panelPattern.js) */
+  --schedule-start-clearance:calc(var(--schedule-wave-height) / 2 + 4px);
+  --schedule-end-clearance:calc(var(--schedule-wave-height) / 2 + 14px);
+  --title-size:clamp(30px,min(6.3vw,8.2svh),82px);
+  --info-size:clamp(17px,min(2.66vw,3.65svh),37px);
+  --date-gild:linear-gradient(180deg,#fff5d6 12%,#f1c56c 88%);
+  position:relative;
+  margin-inline:calc(-1 * var(--details-gutter));
+}
+.details .detail-card-ceremony{
+  --carving-strength:1;
+  /* Keep both moving lights in the paper's ruby tones, even where they overlap. */
+  --glow-color:#c51c5226;
+  --glint-color:#d72b6059;
+}
+/* Carved panels. Each panel's colour flows down it as it scrolls in (see .detail-flood). The carving is the
+   peacock-and-lotus pattern (panel-pattern-<shape>.webp), which carries light and shade through any colour, so the
+   panel keeps the envelope tint. A soft light drifts over the fixed highlights of the raised carving
+   (panel-glint-<shape>.webp). panelPattern.js picks the shape closest to the panel's,
+   sets --pattern, --glint, --pattern-size and --pattern-at, and moves the details onto the pattern's empty centre
+   (--content-shift). */
+.detail-surface{
+  position:absolute;
+  z-index:-1;
+  inset:0 0 calc(-1 * var(--arch-extension));
+  /* Keep the moving water and its crest inside their own panel as they scroll out. */
+  overflow:hidden;
+  pointer-events:none;
+}
+.detail-paper,.detail-glow{
+  position:absolute;
+  inset:0;
+}
+.detail-glow{isolation:isolate;z-index:2;overflow:hidden}
+.detail-paper{
+  isolation:isolate;
+  background:var(--mulberry-paper);
+}
+/* Continuous paper grain under the carving and both arch tips. */
+.detail-paper::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url('/envelope/lotus/grain.png') center / 240px repeat;
+  mix-blend-mode:soft-light;
+  opacity:.42;
+}
+.with-join .detail-card-ceremony .schedule-fronds{display:none}
+/* Liquid colour. The paper always carries the finished colour. .detail-flood is a deeper shade of the same colour
+   (the darker envelope pocket tones) covering the panel below a water
+   line; script slides it down with translate3d so the line chases the bottom of the screen (see App in main.jsx).
+   It lies over the carving as a see-through tint, never under it: the carving is blended onto the colour below it
+   (mix-blend-mode), and phone graphics chips blend it wrongly (grey, or not at all) across a layer that moves on its
+   own, so the carving only ever blends with the still paper.
+   Its crest is a seamless wave (four tiles across a strip twice the panel's width) that ripples sideways by itself
+   and is swelled from script with the `scale` property. Everything that moves is a composited transform, so the
+   panels are never restyled or repainted while scrolling. Without script, or with reduced motion, there is no flood. */
+.detail-flood{
+  --water:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 100' preserveAspectRatio='none'%3E%3Cpath d='M0 61.6 L6 65.6 L12 68.4 L18 69.8 L24 69.7 L30 68.4 L36 66.2 L42 63.6 L48 61.1 L54 59.2 L60 58.2 L66 58.3 L72 59.3 L78 61.3 L84 63.7 L90 66.3 L96 68.8 L102 70.8 L108 72.3 L114 73.1 L120 73.5 L126 73.6 L132 73.5 L138 73.4 L144 73.4 L150 73.4 L156 73.3 L162 72.8 L168 71.7 L174 69.7 L180 66.7 L186 62.8 L192 58.0 L198 52.7 L204 47.3 L210 42.4 L216 38.4 L222 35.6 L228 34.2 L234 34.3 L240 35.6 L246 37.8 L252 40.4 L258 42.9 L264 44.8 L270 45.8 L276 45.7 L282 44.7 L288 42.7 L294 40.3 L300 37.7 L306 35.2 L312 33.2 L318 31.7 L324 30.9 L330 30.5 L336 30.4 L342 30.5 L348 30.6 L354 30.6 L360 30.6 L366 30.7 L372 31.2 L378 32.3 L384 34.3 L390 37.3 L396 41.2 L402 46.0 L408 51.3 L414 56.7 L420 61.6 V100 H0 Z'/%3E%3C/svg%3E");
+  display:none;
+  position:absolute;
+  z-index:1;
+  inset:0;
+  background:linear-gradient(var(--flood-edge),var(--flood-deep) 70%);
+  opacity:.62;
+  pointer-events:none;
+}
+.schedule-sequence.is-flowing .detail-flood{display:block}
+:is(.detail-card,.haldi).is-near .detail-flood{will-change:transform}
+.flood-crest{
+  position:absolute;
+  left:0;
+  bottom:calc(100% - 1px);
+  width:200%;
+  height:clamp(24px,3.4svh,36px);
+  background:var(--flood-edge);
+  -webkit-mask:var(--water) 0 0 / 25% 100% repeat-x;
+  mask:var(--water) 0 0 / 25% 100% repeat-x;
+  transform-origin:50% 100%;
+  animation:flood-ripple 7s linear infinite paused;
+}
+:is(.detail-card,.haldi).is-near .flood-crest{animation-play-state:running}
+@keyframes flood-ripple{to{translate:-50% 0}}
+.details .detail-card-ceremony{--flood-edge:#510d26;--flood-deep:#320719}
+/* No picture until panelPattern.js has picked the shape for the panel and set --pattern and --glint, so only that one
+   downloads. */
+.details .detail-card{--pattern:none;--glint:linear-gradient(transparent,transparent)}
+.detail-carving,.detail-gleam{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.with-join :is(.detail-carving,.detail-gleam){filter:var(--arch-filter)}
+.detail-carving{mix-blend-mode:overlay}
+.detail-gleam{z-index:2}
+.detail-relief,.detail-shine{
+  position:absolute;
+  /* Fit the original rectangle first. Both outer layers follow the same arch. */
+  /* Fade only inside the actual picture, including any exposed side edges. */
+  --picture:var(--pattern-at,center) / var(--pattern-size,contain) no-repeat;
+  --side:var(--side-fade,0px);
+  --side-mask:linear-gradient(90deg,transparent,#000 var(--side) calc(100% - var(--side)),transparent) var(--picture);
+  --feather:clamp(12px,1.8vw,36px);
+  --edge-fade:linear-gradient(transparent,#0009 calc(var(--feather) * .32),
+    #000 var(--feather) calc(100% - var(--feather)),#0009 calc(100% - var(--feather) * .32),transparent) var(--picture);
+  inset:var(--relief-top,var(--arch-height)) 0 var(--arch-height);
+}
+.schedule-sequence:not(.with-join) .detail-relief,
+.schedule-sequence:not(.with-join) .detail-shine{--relief-top:0px}   /* no arch above the first panel */
+.detail-relief{
+  background:var(--pattern) var(--picture);
+  -webkit-mask:var(--edge-fade),var(--side-mask);
+  -webkit-mask-composite:source-in;
+  mask:var(--edge-fade),var(--side-mask);
+  mask-composite:intersect;
+  opacity:var(--carving-strength,.9);
+  pointer-events:none;
+}
+.detail-glow i{
+  position:absolute;
+  inset-block:-12%;
+  left:-50%;
+  width:100%;
+  transform:translate3d(50%,0,0);
+  background:radial-gradient(ellipse 50% 46% at 50% 44%,var(--glow-color),transparent);
+}
+:is(.detail-card,.haldi).is-near .detail-glow i{will-change:transform}
+.detail-shine{
+  background:linear-gradient(102deg,transparent 22%,var(--glint-color) 50%,transparent 78%);
+  /* Fade the fixed highlights with the relief at both ends. */
+  --highlights:var(--glint) var(--picture);
+  -webkit-mask:var(--highlights),var(--edge-fade),var(--side-mask);
+  -webkit-mask-composite:source-in;
+  mask:var(--highlights),var(--edge-fade),var(--side-mask);
+  mask-composite:intersect;
+}
+@media(prefers-reduced-motion:no-preference){
+ .detail-glow{transition:opacity 1.2s ease .9s}
+ .detail-card.armed:not(.seen) .detail-glow,
+ .haldi:has(.haldi-when.armed:not(.seen)) .detail-glow{opacity:0}
+}
+.schedule-fronds{
+  position:absolute;
+  left:clamp(-24px,-1.4vw,-6px);
+  top:-4px;
+  width:clamp(66px,20vw,290px);
+  height:46%;
+  background:url('/art/coconut-fronds.webp') left top / contain no-repeat;
+  pointer-events:none;
+}
+/* Each panel wraps its heading and details, centred, with room above and below for the ribbons. */
+.details .detail-inner{
+  --schedule-inset:clamp(16px,3.5svh,38px);
+  --pad-start:max(var(--schedule-inset),var(--schedule-start-clearance));
+  --pad-end:max(calc(var(--schedule-inset) * var(--schedule-end-inset-scale,1)),var(--schedule-end-clearance));
+  --content-gap:clamp(10px,2svh,20px);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding-inline:clamp(36px,13vw,170px);
+  padding-block:var(--pad-start) var(--pad-end);
+  translate:0 var(--content-shift,0px);
+}
+.details .section-name{gap:clamp(4px,.7vw,11px);margin:0 0 5px}
+.details .schedule-heading{margin-bottom:clamp(12px,2vw,25px)}
+.schedule-sequence:not(.with-join){margin-top:calc(var(--schedule-wave-height) / 2 + clamp(12px,2vw,25px))}
+.invitation{--section-breathing-room:clamp(40px,5.2vw,76px)}
+.details > .countdown{margin-top:calc(36px + var(--section-breathing-room))}
+.details > .venue,.details + .editorial-gallery,.plaster-flow > .footer{margin-top:var(--section-breathing-room)}
+.schedule-heading h2{font-size:clamp(34px,4.8vw,66px);text-wrap:balance}
+.details .section-name h3{margin:0;font-size:var(--title-size);font-weight:650;line-height:1.08;color:var(--panel-ink);text-wrap:balance}
+/* The event's name stands out as the panel's own heading, gilded in gold like its date, each line with the gradient
+   (1lh), and set off by a soft dark shadow. */
+@supports (background-clip:text) or (-webkit-background-clip:text){
+ .details .detail-card .section-name h3{
+  background-image:var(--heading-gild);
+  background-size:100% 100%;
+  background-size:100% 1lh;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:var(--heading-halo,none);
+ }
+}
+.te .details .section-name h3{font-weight:400}
+.details .section-name .detail-bloom{width:clamp(25px,3.6vw,44px);height:auto}
+/* Telugu headings that wrap need room between their lines: stacked consonants reach well below a line and vowel
+   signs above it, so at the tight English spacing two lines run into each other. */
+.te .section-name h2{line-height:1.3}
+.te .details .section-name h3{line-height:1.62}
+/* The same small flowers beside the headings that have no .section-name of their own (the celebrant, Haldi, Save the
+   Date, venue and gallery headings), drawn by the heading itself so its markup stays as it is. They sit inline, so a
+   heading that wraps keeps them close: before its first line and after its last. They grow with the heading. */
+:is(.meet h2,.haldi h3,.countdown h2,.venue h2,.editorial-gallery h2)::before,
+:is(.meet h2,.haldi h3,.countdown h2,.venue h2,.editorial-gallery h2)::after{
+  content:'';
+  display:inline-block;
+  width:clamp(16px,.6em,44px);
+  aspect-ratio:1;
+  margin-inline:0 .3em;
+  vertical-align:-.08em;
+  background:url('/art/name-flower-left.webp') center / contain no-repeat;
+}
+:is(.meet h2,.haldi h3,.countdown h2,.venue h2,.editorial-gallery h2)::after{margin-inline:.3em 0}
+:is(.meet h2,.haldi h3,.countdown h2,.venue h2,.editorial-gallery h2)::after{background-image:url('/art/name-flower-right.webp')}
+.detail-inner > .heading-lotus{font-size:clamp(11px,2svh,19px)}
+.schedule-content{
+  display:flex;
+  justify-content:center;
+  width:100%;
+  margin-top:var(--content-gap);
+}
+/* Every detail is centred under the heading: the date numeral with its weekday and month beneath it, then the
+   time and the venue, each with its icon above. One centred column at every screen size. */
+.details .info-grid{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  width:100%;
+  max-width:560px;
+  margin:0 auto;
+  text-align:center;
+}
+.details .info-grid > .schedule-divider{width:min(100%,340px);margin-block:clamp(3px,.6svh,7px)}
+.details .info{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:clamp(6px,1svh,10px);
+  width:100%;
+  padding:clamp(9px,1.7svh,19px) 0;
+  line-height:1.12;
+  min-width:0;
+}
+.schedule-divider{
+  --divider-delay:.3s;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:clamp(4px,.55vw,8px);
+  color:var(--panel-ornament);
+}
+.schedule-divider + .info + .schedule-divider{--divider-delay:.52s}
+.schedule-divider::before,.schedule-divider::after{
+  content:"";
+  height:1px;
+  background:linear-gradient(90deg,transparent,currentColor);
+}
+.schedule-divider::before{transform-origin:right}
+.schedule-divider::after{
+  transform-origin:left;
+  background:linear-gradient(90deg,currentColor,transparent);
+}
+.schedule-divider-motif{width:clamp(36px,min(5.5vw,8.2svh),66px);height:auto}
+@media(prefers-reduced-motion:no-preference){
+ :is(.detail-card,.haldi-when).armed .schedule-divider::before,
+ :is(.detail-card,.haldi-when).armed .schedule-divider::after{transform:scaleX(0)}
+ :is(.detail-card,.haldi-when).armed .schedule-divider-motif{opacity:0;transform:scale(.72)}
+ :is(.detail-card,.haldi-when).armed.seen .schedule-divider::before,
+ :is(.detail-card,.haldi-when).armed.seen .schedule-divider::after{
+   animation:schedule-divider-line .85s cubic-bezier(.22,1,.36,1) calc(var(--divider-delay) + .1s) both;
+ }
+ :is(.detail-card,.haldi-when).armed.seen .schedule-divider-motif{
+   animation:schedule-divider-motif .45s ease-out var(--divider-delay) both;
+ }
+}
+@keyframes schedule-divider-line{to{transform:scaleX(1)}}
+@keyframes schedule-divider-motif{to{opacity:1;transform:scale(1)}}
+.details .info > svg{width:clamp(24px,2.6vw,38px);height:auto;color:var(--panel-accent);stroke-width:1.75}
+@media (prefers-reduced-motion: no-preference) {
+  .event-clock {
+    transform-origin: 50% 68%;
+    animation: clock-ring 4.2s ease-in-out 1s infinite;
+  }
+  :is(.detail-card,.haldi-when).armed:not(.seen) .event-clock { animation-play-state: paused }
+}
+@keyframes clock-ring {
+  0%, 20%, 100% { transform: rotate(0) }
+  2% { transform: rotate(-9deg) }
+  5% { transform: rotate(9deg) }
+  8% { transform: rotate(-7deg) }
+  11% { transform: rotate(5deg) }
+  14% { transform: rotate(-3deg) }
+  17% { transform: rotate(1.5deg) }
+}
+.details .info > div{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.details .info-label,.details .info strong{font-size:var(--info-size);color:var(--panel-ink);line-height:1.1}
+.details .detail-card :is(.info-label,.info strong){
+  text-shadow:var(--text-halo,none);
+  -webkit-text-stroke:var(--text-firm,0) currentColor;
+  paint-order:stroke fill;
+}
+/* Light-on-red text and icons on the ceremony panel keep a soft dark shadow. */
+.details .detail-card-ceremony .info > svg{filter:drop-shadow(0 0 6px #4a040ccc)}
+.details .info-date{padding-block:clamp(4px,1svh,12px) clamp(11px,2.1svh,21px)}
+.date-leaf{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4svh,14px)}
+.date-day{
+  font:600 calc(var(--info-size) * 2.85)/.86 var(--serif);
+  font-variant-numeric:lining-nums;
+  letter-spacing:-.02em;
+  padding:0 .04em .04em 0;
+  color:var(--panel-ink);
+  background:var(--date-gild);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:var(--numeral-halo,none);
+}
+.details .detail-card-ceremony .date-day{--numeral-halo:drop-shadow(0 1px 1px #3f0207b3) drop-shadow(0 0 10px #4a040ccc)}
+.date-rest{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+}
+.details .date-rest strong{margin-top:0}
+.details .info-label{margin-bottom:4px;color:var(--panel-accent)}
+
+@media(max-width:670px){
+ .details{
+  --details-gutter:13px;
+  --schedule-wave-height:clamp(76px,min(21vw,15svh),114px);
+ }
+ .event-bell{
+  left:clamp(var(--bell-inset),var(--bell-x),calc(100% - var(--bell-inset)));
+  object-fit:cover;
+  object-position:center bottom;
+ }
+ .details{--bell-long-w:clamp(44px,13.2vw,64px)}
+ /* The bells' whole chains, as drawn (230 x 661 and 166 x 432), so they hang as long as on larger screens. */
+ .event-bell-long{
+  --bell-inset:max(27px,7.6vw);
+  aspect-ratio:230 / 661;
+ }
+ .event-bell-short{
+  --bell-inset:max(54px,15vw);
+  width:clamp(30px,9.1vw,45px);
+  aspect-ratio:166 / 432;
+ }
+ .details .detail-inner{padding-inline:clamp(12px,3.8vw,25px)}
+ /* Phones: larger type. */
+ .details .detail-card{
+  --title-size:clamp(31px,min(9.2vw,7.6svh),46px);
+  --info-size:clamp(20px,min(5.7vw,4.4svh),26px);
+ }
+ .details .info > svg{width:24px}
+ .details .section-name .detail-bloom{width:clamp(16px,5vw,26px)}
+ /* Short dividers between the date, time and venue: about half the screen, never near its edges. */
+ .details .info-grid > .schedule-divider{width:clamp(150px,52vw,230px)}
+ .details .info-label{font-size:clamp(16.5px,4.5vw,18.5px)}
+ .te .details .info-label{font-size:clamp(18px,5vw,20px)}
+}
+@media(min-width:671px) and (max-width:1023px){
+ .details{--schedule-wave-height:clamp(100px,min(19vw,24svh),170px)}
+ .details{--bell-long-w:clamp(44px,min(7.8vw,11.5svh),66px)}
+ .details .info-grid > .schedule-divider{width:clamp(220px,34vw,290px)}
+ .event-bell-short{
+  width:clamp(29px,min(5.5vw,8svh),46px);
+ }
+}
+@media(max-width:670px) and (orientation:portrait){
+ /* Each panel is nearly a full screen tall on phones, its content centred in it, so neither looks cramped. Its height
+    follows the screen with the browser's toolbars showing (svh, set on .schedule-sequence), never the visible height
+    (dvh): that changes as the address bar hides while scrolling, which would resize the panel and refit its carving
+    mid-scroll, so the art jumped larger and the refits stuttered. */
+ .details .detail-inner{
+  --schedule-inset:clamp(40px,7svh,72px);
+  --schedule-end-inset-scale:.8;
+  /* The heading is nearly as wide as the gap between the bells, so it stays below them: the long bell hangs from
+     0.17 of the border's height below the panel's top and is 2.874 of its width tall, chain and all (2.05 on short phones). */
+  --schedule-start-clearance:calc(var(--border-h) * .17 + var(--bell-long-w) * var(--bell-long-tall,2.874) + 14px);
+  min-height:max(600px,calc(var(--schedule-screen) * .94));
+  justify-content:center;
+ }
+ .schedule-content{
+  margin-top:clamp(12px,2svh,18px);
+ }
+ .details .info{
+  padding-block:clamp(11px,1.9svh,17px);
+ }
+}
+/* Portrait tablets: roomier panels and larger type, as on phones. */
+@media(min-width:671px) and (max-width:1023px) and (orientation:portrait){
+ .details .detail-card{
+  --title-size:clamp(37px,6.6vw,58px);
+  --info-size:clamp(22px,3.3vw,30px);
+ }
+ .details .detail-inner{min-height:calc(var(--schedule-screen) * .8);justify-content:center}
+ .details .info-label{font-size:clamp(18px,2.5vw,22px)}
+ .te .details .info-label{font-size:clamp(20px,2.8vw,24px)}
+ .details .info > svg{width:30px}
+}
+@media(max-width:670px) and (max-height:520px) and (orientation:portrait){
+ .event-bell-long{aspect-ratio:1 / 2.05}
+ .details .detail-inner{
+  --bell-long-tall:2.05;
+  --schedule-inset:47px;
+  --schedule-end-inset-scale:1;
+ }
+ .details .info{padding-block:5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .details{--schedule-wave-height:clamp(80px,22svh,110px)}
+ .details .detail-inner{--schedule-inset:12px}
+ .details .info{padding-block:6px}
+ .details .info > div{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:.6em}
+}
+.details .info strong{display:block;margin-top:4px;font-weight:650}
+.te .details .info strong{font-weight:400}
+.plaster-flow .family{padding-top:clamp(23px,3.65vw,62px)}
+/* Independent, stem-anchored movement on the lower invitation artwork. */
+.lower-botanical{display:block;pointer-events:none;user-select:none;--breeze-start:-2deg;--breeze-end:2.2deg}
+.lower-botanical img{display:block;width:100%;height:auto;transform:rotate(var(--rest,0deg));transform-origin:var(--stem,50%) 97%;mask-image:linear-gradient(#000 0 85%,transparent 100%)}
+.lower-botanical.side-right{scale:-1 1;--breeze-start:-1.7deg;--breeze-end:2.8deg}
+.flower-botanical{
+  position:absolute;
+  inset-inline:0;
+  top:50%;
+  translate:0 -50%;
+  --stem:34%;
+  --rest:-7deg;
+  --breeze-time:8.5s;
+  --breeze-phase:-2s;
+  opacity:.88;
+}
+.flower-botanical.side-left{grid-area:1/1/2/2}
+.flower-botanical.side-right{grid-area:1/3/2/4;--rest:-5deg;--breeze-time:10.9s;--breeze-phase:-5s;opacity:.83}
+@media(prefers-reduced-motion:no-preference){
+ .lower-botanical img{animation:lower-breeze var(--breeze-time) cubic-bezier(.45,.02,.55,.98) var(--breeze-phase) infinite alternate}
+}
+@keyframes lower-breeze{
+ 0%{transform:rotate(calc(var(--rest) + var(--breeze-start)))}
+ 100%{transform:rotate(calc(var(--rest) + var(--breeze-end)))}
+}
+@media(max-width:670px){
+ .plaster-flow .family{padding-inline:clamp(12px,3.8vw,25px)}
+ .family-names h2{max-width:clamp(180px,39vw,260px)}
+}
+
+/* Fit the full name between the flowers at every hero width. */
+.hero-copy .name-line{container-type:inline-size;gap:1.5%;--flower-inset:2.5%;margin-bottom:0}
+.hero-copy .name-line .name-flower{width:10%}
+.te .hero-copy h1{font-size:16cqi;white-space:nowrap;padding-block:.17em}
+.en .hero-copy{container-type:inline-size}
+.family h2{text-wrap:balance}
+
+.te .family h2{line-height:1.35}

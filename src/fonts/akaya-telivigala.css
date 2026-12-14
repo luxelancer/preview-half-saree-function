@@ -1,0 +1,10 @@
+/* Akaya Telivigala (SIL Open Font License 1.1), Telugu subset from @fontsource/akaya-telivigala 5.3.1, repaired by
+   tools/fix_akaya_font.py so a final virama after a below-base consonant (న్స్, ప్స్) sits on the base letter instead of
+   floating to the right of the cluster. The original is in source-art/fonts. */
+@font-face {
+  font-family: 'Akaya Telivigala';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('./akaya-telivigala-telugu-400.woff2') format('woff2');
+}

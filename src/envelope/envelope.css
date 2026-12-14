@@ -1,0 +1,335 @@
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  --wine: #420b21;
+  --grain: url(/envelope/lotus/grain.png);
+  --bird: url(/envelope/lotus/peacock.webp);
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--wine);
+}
+.stationery {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  isolation: isolate;
+  --seal-size: min(26vw,16dvh,164px);
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.stationery:focus-visible {
+  outline-offset: -6px;
+}
+.envelope-object {
+  position: absolute;
+  inset: 0;
+}
+.back-paper, .pocket, .pocket-inner, .flap, .wax {
+  position: absolute;
+}
+.back-paper, .pocket {
+  inset: 0;
+  border: 2px solid #b99253;
+  border-radius: 10px;
+  background-color: var(--wine);
+}
+.pocket {
+  z-index: 2;
+  overflow: hidden;
+  background-size: 150px, cover;
+  clip-path: polygon(0 29%, 50% 48%, 100% 29%, 100% 100%, 0 100%);
+  background-image: var(--grain),radial-gradient(ellipse at 50% 32%,#78223a,#510d26 62%,#320719);
+}
+.pocket-inner {
+  border: 1px solid #c69a617a;
+  border-radius: 6px;
+  inset: 7px;
+  border-color: #deb372aa;
+}
+.flap {
+  z-index: 4;
+  inset: 0 0 auto;
+  height: 61%;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 5px 3px #170a0799);
+}
+.flap-surface, .flap-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.flap-surface {
+  clip-path: url(#flap-clip);
+  background-size: 160px, cover;
+  background-image: var(--grain),var(--mulberry-paper);
+}
+.wax {
+  z-index: 5;
+  left: 50%;
+  width: var(--seal-size);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  filter: drop-shadow(1px 6px 3px #21070799);
+  transition: filter .35s;
+  top: 52%;
+}
+.stationery:hover .wax {
+  filter: drop-shadow(1px 6px 3px #21070799) brightness(1.08);
+}
+.envelope-message {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-shadow: 0 1px 2px #38141a;
+  inset: 70% 4% 3%;
+  color: #ffe6b0;
+  font: 400 clamp(12px,min(3.6vw,2.2dvh),18px)/1.5 Marcellus,serif;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  gap: .55em;
+}
+
+/* Let the live announcement sit between the backing and the front pocket. */
+.cover.is-opening {
+  position: absolute;
+  z-index: auto;
+  inset: 0;
+  background: transparent;
+  isolation: auto;
+  overflow: clip;
+  pointer-events: none;
+}
+.stationery.opening {
+  isolation: auto;
+}
+.opening-site .hero {
+  z-index: 1;
+  transform-origin: center top;
+  animation: lift-announcement 3.15s linear both;
+}
+.pocket-lip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #c5a15a;
+  pointer-events: none;
+}
+.opening .envelope-message {
+  animation: hush-prompt .24s ease-out both;
+}
+.opening .wax {
+  pointer-events: none;
+  animation: release-seal .62s ease-in-out both;
+}
+.opening .flap {
+  backface-visibility: hidden;
+  animation: lift-flap 1.25s .24s cubic-bezier(.4,0,.2,1) both;
+}
+.opening .pocket {
+  animation: lower-pocket 1.67s 1.48s cubic-bezier(.43,0,.2,1) both;
+}
+@keyframes lift-announcement {
+  0%, 21% {
+    transform: perspective(1100px) translateY(55dvh) scale(.86) rotateX(-4deg);
+    animation-timing-function: cubic-bezier(.22,.65,.27,1);
+  }
+  51% {
+    transform: perspective(1100px) translateY(10dvh) scale(.88) rotateX(-3deg);
+    animation-timing-function: cubic-bezier(.28,.6,.3,1);
+  }
+  83% {
+    transform: perspective(1100px) translateY(-5px) scale(.99);
+    animation-timing-function: ease-out;
+  }
+  100% { transform: none; }
+}
+@keyframes hush-prompt { to { opacity: 0; } }
+@keyframes release-seal {
+  from { transform: translate(-50%,-50%) rotate(-7deg); }
+  40% { transform: translate(-50%,-54%) rotate(-5deg) scale(1.035); }
+  to { opacity: 0; transform: translate(-50%,-65%) rotate(-3deg); }
+}
+@keyframes lift-flap {
+  from { transform: perspective(max(950px, 140vh)) rotateX(0); }
+  to { transform: perspective(max(950px, 140vh)) rotateX(112deg); }
+}
+@keyframes lower-pocket {
+  from { transform: translateY(0); }
+  to { transform: translateY(102%); }
+}
+.flap-surface:before,.flap-surface:after {
+  content: "";
+  position: absolute;
+  top: 4%;
+  width: min(44vw,28dvh);
+  aspect-ratio: 1;
+  background: var(--bird) center/contain no-repeat;
+  left: max(2vw,12px);
+  filter: drop-shadow(0 2px 1px #40061e);
+}
+.flap-surface:after {
+  left: auto;
+  right: max(2vw,12px);
+  scale: -1 1;
+}
+.flap-surface,.pocket {
+  background-blend-mode: soft-light,normal;
+  background-color: #56112b;
+}
+@media(max-aspect-ratio:4/5){.wax{top:55%}}
+.wax span {
+  font: 700 calc(var(--seal-size)*.47)/1 Tangerine;
+  transform: rotate(7deg) translate(-7%,4%);
+  color: #fadc94;
+  text-shadow: 0 2px 1px #240303;
+}
+.frontTitle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 39%;
+  translate: 0 -50%;
+  text-align: center;
+  color: #fce2a1;
+  font: 400 min(10vw,9dvh)/1.3 var(--telugu);
+  text-shadow: 0 2px 3px #370413;
+}
+.frontTitle small {
+  display: block;
+  font: 400 min(5.4vw,4.2dvh)/1.4 var(--telugu);
+  color: #ffe9b3;
+}
+.envelope-message svg {
+  width: min(6vw,3.7dvh);
+  height: auto;
+}
+@media(max-aspect-ratio:4/5){.frontTitle{top:49%;font-size:min(10.5vw,7dvh)}.frontTitle small{font-size:min(5.6vw,4dvh)}}
+.edge {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  width: min(32vw,26dvh);
+  aspect-ratio: 1;
+  background: url(/envelope/lotus/lotus.webp) center/contain no-repeat;
+  filter: drop-shadow(0 1px 1px #300412);
+}
+.edge.right {
+  left: auto;
+  right: 4px;
+  transform: scaleX(-1);
+}
+.wax:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url(/envelope/lotus/wax.webp);
+  background-size: contain;
+  background-repeat: no-repeat;
+  z-index: -1;
+}
+.pendant {
+  position: absolute;
+  width: min(97%,12dvh);
+  height: auto;
+  left: 44.5%;
+  top: 95%;
+  transform: translate(-50%,-12%) rotate(7deg);
+  transform-origin: 50% 12%;
+  z-index: -2;
+  pointer-events: none;
+}
+
+@keyframes pendulum{from{transform:translate(-50%,-12%) rotate(-2deg)}to{transform:translate(-50%,-12%) rotate(16deg)}}
+@media(prefers-reduced-motion:no-preference){.pendant{animation:pendulum 1.85s ease-in-out alternate infinite}}
+@media(max-aspect-ratio:4/5){.envelope-message{top:72%}}
+html.envelope-lock,html.envelope-lock body {
+  overflow: hidden;
+}
+.envelope-waiting .hero,.envelope-waiting .hero *,.envelope-waiting .hero *::before,.envelope-waiting .hero *::after {
+  animation-play-state: paused!important;
+}
+.opening-site {
+  height: 100dvh;
+  overflow: clip;
+}
+.opening-site .hero~* {
+  visibility: hidden;
+}
+.cover.en .frontTitle {
+  font: 700 min(14vw,12dvh)/1.05 Tangerine,cursive;
+}
+.cover.en .frontTitle small {
+  font: 400 min(4.6vw,3.7dvh)/1.4 Marcellus,serif;
+}
+.seal-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffe6b0;
+}
+.cover[data-ready=false] .stationery {
+  visibility: hidden;
+}
+
+/* Separate hit targets keep language changes independent of the envelope tap. */
+.envelope-language {
+  position: absolute;
+  z-index: 1;
+  border-radius: 999px;
+  outline: 1px solid #e8bd77;
+  outline-offset: -4px;
+  top: 10%;
+  left: 50%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+}
+.envelope-language::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: 13px;
+  background: #e8bd77aa;
+  pointer-events: none;
+}
+.envelope-language button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e5b578;
+  font: 400 13px/1 Marcellus, serif;
+  cursor: pointer;
+}
+.envelope-language button[lang=te] { font: 400 18px/1 var(--telugu) }
+.envelope-language button[aria-pressed=true] { color: #fff6da }
+.envelope-language button:focus-visible { outline: 1px solid #ffdf97; outline-offset: -3px }
+@media (prefers-reduced-motion: no-preference) {
+  .envelope-language button { transition: color .25s ease }
+}
+@media (max-aspect-ratio: 4/5) {
+  .envelope-language { top: 16% }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .frontTitle { top: 44% }
+}

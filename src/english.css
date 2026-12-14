@@ -1,0 +1,221 @@
+@font-face {
+  font-family: 'Marcellus';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/marcellus/files/marcellus-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Tangerine';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/tangerine/files/tangerine-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('@fontsource-variable/lora/files/lora-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource-variable/lora/files/lora-latin-wght-italic.woff2') format('woff2');
+}
+
+:root {
+  --font-heading: 'Marcellus', Georgia, serif;
+  --font-signature: 'Tangerine', cursive;
+  --font-body: 'Lora', Georgia, serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-signature: 1.15;
+  --leading-heading: 1.25;
+  --leading-body: 1.75;
+  --leading-label: 1.4;
+  --tracking-signature: 0;
+  --tracking-heading: .02em;
+  --tracking-body: 0;
+  --tracking-label: .1em;
+
+  --type-name: clamp(76px, 64px + 3.4vw, 112px);
+  --type-ceremony: clamp(30px, 24px + 1.65vw, 48px);
+  --type-section: clamp(32px, 26px + 1.7vw, 54px);
+  --type-event: clamp(30px, 24px + 1.5vw, 48px);
+  --type-venue: clamp(22px, 20px + .56vw, 28px);
+  --type-date: clamp(20px, 18px + .56vw, 26px);
+  --type-digits: clamp(36px, 32px + 1.1vw, 48px);
+  --type-message: clamp(16px, 15px + .28vw, 19px);
+  --type-body: clamp(16px, 15px + .25vw, 18px);
+  --type-support: clamp(16px, 15px + .25vw, 18px);
+  --type-button: clamp(16px, 15px + .23vw, 18px);
+  --type-label: clamp(12.5px, 11.5px + .25vw, 14.5px);
+}
+
+.invitation.en {
+  font-family: var(--font-body);
+  font-size: var(--type-body);
+  font-weight: var(--weight-regular);
+  font-synthesis: none;
+}
+
+.en :is(.section-name h2, .section-name h3, .editorial-gallery h2, .countdown h2,
+  .footer-label, .countdown-calendar,
+  .calendar-options span, .count-number, .count-unit, .date-day, .date-rest, .info strong),
+.language button[lang=en] {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-regular);
+  font-style: normal;
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  font-synthesis: none;
+}
+
+.en .hero-copy h1 {
+  font: var(--weight-bold) var(--type-name)/var(--leading-signature) var(--font-signature);
+  text-transform: none;
+  letter-spacing: var(--tracking-signature);
+  text-shadow: none;
+}
+
+.en .hero-copy .mark p, .en .hero-copy .lede, .en .hero-copy .inviting,
+.en .gallery-subtitle, .en .family p {
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.language button[lang=en] {
+  font-size: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-label);
+}
+
+/* Cap the signature between the flowers and the title inside the painted ribbon. */
+.en .hero-copy h1 {
+  font-size: min(var(--type-name), 19cqi, 14svh);
+  white-space: nowrap;
+}
+.en .hero-copy .mark p { font-size: var(--type-support); }
+.en .hero-copy .lede { font-size: min(var(--type-message), 5cqi); text-wrap: balance; }
+.en .hero-copy .inviting {
+  max-width: 100%;
+  font-size: var(--type-message);
+  text-wrap: balance;
+}
+.en .hero .hero-copy .ribbon span {
+  font: var(--weight-regular) min(var(--type-ceremony), 7.65cqi)/var(--leading-heading) var(--font-heading);
+  letter-spacing: var(--tracking-heading);
+  text-shadow: none;
+}
+
+.en :is(.section-name h2, .countdown h2, .editorial-gallery h2) { font-size: var(--type-section); }
+.en .details .section-name h3 { font-size: var(--type-event); }
+.en .details .detail-card {
+  --text-firm: 0;
+  --text-halo: none;
+}
+.en .details .date-day {
+  font-size: calc(var(--type-date) * 2.45);
+  line-height: 1;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  filter: none;
+}
+.en .details .info-label {
+  font-size: var(--type-support);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-label);
+}
+.en .details .date-rest .info-label { font-weight: var(--weight-regular); }
+.en .details .info strong {
+  font-size: var(--type-date);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-heading);
+}
+.en :is(.countdown-calendar, .calendar-options span) { font-size: var(--type-button); }
+.en .calendar-options small, .en .gallery-subtitle { font-size: var(--type-support); }
+.en .gallery-position { font: var(--weight-medium) var(--type-support)/var(--leading-label) var(--font-body); }
+
+/* Both faces use the same fixed tile width, including while a digit flips. */
+.en .count-number {
+  margin-top: 0;
+  width: 100%;
+  text-align: center;
+  font-size: min(var(--type-digits), 38cqi);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+.en .count-unit {
+  font-size: min(var(--type-label), 14.5cqi);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-label);
+  text-shadow: none;
+}
+.en .family .footer-label {
+  font-size: var(--type-body);
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+}
+.en .family h2 {
+  font-size: clamp(28px, 24px + 1.3vw, 44px);
+  line-height: var(--leading-heading);
+  font-weight: var(--weight-semibold);
+}
+.en .family .blessings { font-style: italic; }
+
+@media (max-width: 900px) {
+  .en .detail-card { --type-event: clamp(29px, 7.8vw, 38px); }
+}
+
+@media (orientation: portrait) and (max-width: 350px) {
+  .en .hero-copy .mark p { font-size: 13px; }
+}
+@media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 3/2) {
+  .en .hero .hero-copy .inviting { max-width: 33svh; margin-inline: auto; }
+}
+
+/* On short phones the lower corners of the artwork flank the closing lines. */
+@media (orientation: portrait) and (max-width: 900px) and (max-aspect-ratio: 4/5) and (min-aspect-ratio: 1/2) {
+  .en .hero-copy .inviting {
+    max-width: 62%;
+    font-size: min(var(--type-message), 5.2cqi);
+    line-height: 1.45;
+    margin-top: 6px;
+  }
+  .en .hero-copy .inviting span { display: inline; }
+  .en .hero-copy .inviting span + span::before { content: ' '; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .en .hero-copy {
+    --type-message: min(14px, 4.4cqi);
+    --type-support: 12px;
+    --leading-body: 1.4;
+  }
+  .en .hero-copy .inviting {
+    max-width: 86%;
+    margin-block: 5px 0;
+    font-size: min(var(--type-message), 3.4svh);
+  }
+}
+
+/* The invitation's sentences share the celebrant message's voice: Lora italic in its burgundy. Labels, names, headings,
+   dates and the address keep their own faces. */
+.en :is(.hero-copy .mark p, .hero-copy .lede, .hero-copy .inviting, .gallery-subtitle, .family .blessings) {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: var(--weight-regular);
+  color: #76172d;
+}
