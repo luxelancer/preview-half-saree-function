@@ -185,7 +185,7 @@ function ScheduleCard({title, start, schedule, zone}) {
   const headingId = useId();
   const archId = useId();
   const card = useRef(null);
-  useLayoutEffect(() => fitPanelPattern(card.current), []);
+  useLayoutEffect(() => fitPanelPattern(card.current, preload), []);
   return <section ref={card} className="detail-card detail-card-ceremony" aria-labelledby={headingId}>
     <span className="detail-surface" aria-hidden="true" style={{'--arch-filter': `url("#${archId}")`}}>
       <svg width="0" height="0" style={{position:'absolute'}}>
@@ -194,11 +194,12 @@ function ScheduleCard({title, start, schedule, zone}) {
           <feDisplacementMap in="SourceGraphic" in2="arch" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
       </svg>
-      <span className="detail-paper"/>
+      <span className="detail-paper">
+        <span className="detail-carving"><span className="detail-relief"/></span>
+        <span className="detail-gleam"><span className="detail-shine"/></span>
+      </span>
       <span className="detail-flood"><span className="flood-crest"/></span>
-      <span className="detail-carving"><span className="detail-relief"/></span>
       <span className="detail-glow"><i/></span>
-      <span className="detail-gleam"><span className="detail-shine"/></span>
     </span>
     <span className="schedule-fronds" aria-hidden="true"/>
     <div className="detail-inner">
@@ -345,9 +346,6 @@ function PageEffects(){
  // light drifts across each panel. Keep motion outside the arch filters so the carved layers can be cached.
  useEffect(()=>{
    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   // Keep the static lighting and entrance animations on touch screens.
-   // Moving a full-card overlay under the filtered relief repaints it on scroll.
-   if(window.matchMedia('(pointer: coarse)').matches)return;
    const sequence=document.querySelector('.schedule-sequence');
    if(!sequence)return;
    const panels=[...sequence.querySelectorAll('.detail-card, .haldi')].map(card=>({
@@ -369,12 +367,12 @@ function PageEffects(){
      const goal=Math.min(Math.max(height-box.top+panel.crestHeight*1.1+2,0),box.height+160);
      const current=panel.painted??goal;
      const next=Math.abs(goal-current)<.5?goal:current+(goal-current)*follow;
+     if(next!==panel.painted)panel.flood.style.transform=`translate3d(0,${next.toFixed(1)}px,0)`;
      panel.painted=next;
-     panel.flood.style.transform=`translate3d(0,${next.toFixed(1)}px,0)`;
      const pass=Math.min(1,Math.max(0,(height-box.top)/(height+box.height)));
      const at=1-pass;
      const light=`translate3d(${(at*100).toFixed(2)}%,0,0)`;
-     panel.glow.style.transform=light;
+     if(panel.light!==light){panel.glow.style.transform=light;panel.light=light}
      return [next!==goal,Math.abs(next-current)];
    };
    const update=now=>{
@@ -404,14 +402,17 @@ function PageEffects(){
    measureCrests();
    for(const panel of panels)panel.box=panel.surface.getBoundingClientRect();
    for(const panel of panels)place(panel,panel.box,window.innerHeight,1);
-   const resize=()=>{measureCrests();schedule()};
+   // Toolbar motion changes the viewport, not the stable crest sizes.
+   const sizes=new ResizeObserver(()=>{measureCrests();schedule()});
+   panels.forEach(panel=>sizes.observe(panel.surface));
    const observer=new IntersectionObserver(entries=>{
      for(const {target,isIntersecting} of entries){
        const panel=panels.find(item=>item.card===target);
        if(isIntersecting)near.add(panel);
        else{
          near.delete(panel);
-         panel.painted=null;
+         // Park the tint on the correct side before a fast return scroll.
+         place(panel,panel.surface.getBoundingClientRect(),window.innerHeight,1);
        }
        panel.card.classList.toggle('is-near',isIntersecting);
      }
@@ -419,14 +420,15 @@ function PageEffects(){
        cancelAnimationFrame(frame);
        frame=last=energy=0;
      }else schedule();
-   },{rootMargin:'25% 0px'});
+   },{rootMargin:'65% 0px'});
    panels.forEach(panel=>observer.observe(panel.card));
    window.addEventListener('scroll',schedule,{passive:true});
-   window.addEventListener('resize',resize,{passive:true});
+   window.addEventListener('resize',schedule,{passive:true});
    return()=>{
      observer.disconnect();
      window.removeEventListener('scroll',schedule);
-     window.removeEventListener('resize',resize);
+     sizes.disconnect();
+     window.removeEventListener('resize',schedule);
      cancelAnimationFrame(frame);
      sequence.classList.remove('is-flowing');
      panels.forEach(panel=>{panel.card.classList.remove('is-near');panel.flood.style.transform='';panel.glow.style.transform='';panel.crest.style.scale='';});

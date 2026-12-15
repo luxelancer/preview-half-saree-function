@@ -63,7 +63,7 @@ export default function useInvitationMusic() {
     // Low priority: the music must never hold up the pictures the guest is about to see.
     current.download = () => current.ready ??= Promise.all([
       resumed,
-      fetch('/invitation-music.mp3?v=4614d763', {signal: request.signal, priority: 'low'})
+      fetch('/invitation-music.mp3?v=cbfd883b', {signal: request.signal, priority: 'low'})
         .then(response => {
           if (!response.ok) throw new Error('Music unavailable');
           return response.arrayBuffer();
