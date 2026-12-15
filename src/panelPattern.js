@@ -76,7 +76,8 @@ function overflow(blocks, spans, x, y, w, h, shift) {
 }
 
 // Lay the pattern over one panel and place its details. Returns a cleanup function.
-export function fitPanelPattern(card) {
+export function fitPanelPattern(card, preload) {
+  let active = true, selectedShape;
   const relief = card.querySelector('.detail-relief');
   const displacement = card.querySelector('feDisplacementMap');
   const inner = card.querySelector('.detail-inner');
@@ -242,12 +243,26 @@ export function fitPanelPattern(card) {
       }
     }
 
-    card.dataset.pattern = best.pattern.shape;
+    // Decode only the chosen shape. A late network response must not reveal
+    // a different shape after rotation, a font change or unmount.
+    const shape = best.pattern.shape;
+    if (selectedShape !== shape) {
+      selectedShape = shape;
+      card.dataset.pattern = shape;
+      for (const layer of ['pattern', 'glint']) {
+        const src = '/art/panel-' + layer + '-' + shape + '.webp';
+        card.removeAttribute('data-' + layer + '-ready');
+        preload(src).then(() => {
+          if (active && selectedShape === shape) {
+            card.setAttribute('data-' + layer + '-ready', '');
+          }
+        });
+        card.style.setProperty('--' + layer, 'url("' + src + '")');
+      }
+    }
     // The map moves each end by half its scale. Keep clearance at the arch shoulders.
     const archHeight = (relief.parentElement.offsetHeight - relief.offsetHeight) / 2;
     displacement.setAttribute('scale', Math.min(archHeight * 1.48, best.w * .17).toFixed(1));
-    card.style.setProperty('--pattern', `url('/art/panel-pattern-${best.pattern.shape}.webp')`);
-    card.style.setProperty('--glint', `url('/art/panel-glint-${best.pattern.shape}.webp')`);
     card.dataset.patternMiss = Math.round(best.miss);   // px outside the empty centre: 0 when the details fit
     card.style.setProperty('--pattern-size', `${best.w.toFixed(1)}px ${best.h.toFixed(1)}px`);
     card.style.setProperty('--side-fade', Math.min(28, best.x * 2, best.w * .045).toFixed(2) + 'px');
@@ -274,5 +289,5 @@ export function fitPanelPattern(card) {
   const observer = new ResizeObserver(measure);
   observer.observe(card);
   parts().forEach(el => observer.observe(el));
-  return () => observer.disconnect();
+  return () => { active = false; observer.disconnect(); };
 }

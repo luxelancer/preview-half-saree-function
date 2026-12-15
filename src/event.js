@@ -12,13 +12,15 @@ function formatSchedule(timestamp, timeZone, lang, {morning, time}) {
   const locale = lang + '-IN';
   const format = options => new Intl.DateTimeFormat(locale, {timeZone, ...options});
   const clockOptions = {hour: 'numeric', minute: '2-digit', hour12: true};
-  let clock = format(clockOptions).format(start).toUpperCase();
+  let clock;
 
   if (lang === 'te') {
     const parts = format({...clockOptions, dayPeriod: 'long'}).formatToParts(start);
     const hour = Number(format({hour: 'numeric', hourCycle: 'h23'}).format(start));
     morning = teluguDayPart(hour);
     clock = parts.filter(part => part.type !== 'dayPeriod').map(part => part.value).join('').trim();
+  } else {
+    clock = format(clockOptions).format(start).toUpperCase();
   }
 
   return {
@@ -27,7 +29,6 @@ function formatSchedule(timestamp, timeZone, lang, {morning, time}) {
     dayNumber: format({day: 'numeric'}).format(start),
     monthYear: format({month: 'long', year: 'numeric'}).format(start),
     morning,
-    clock,
     time: time.replace('{time}', clock)
   };
 }
@@ -43,10 +44,8 @@ export function prepareInvitation({event, copy}) {
     }
     Object.assign(c, formatSchedule(event.start, event.timeZone, lang, c));
   }
-  const {name, nameSuffix, title, venue, city, day, date, time, zone} = copy.en;
-  event.summary = name + nameSuffix + ' ' + title;
+  const {venue, city} = copy.en;
   event.mapsSearch = venue + ', ' + city;
-  event.description = [day + ', ' + date, time + ' (' + zone + ')', event.mapsSearch].join(' · ');
   return {event, copy};
 }
 
