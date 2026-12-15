@@ -150,10 +150,11 @@ function usePinReveal(card) {
   const [stage, setStage] = useState('still');
   useEffect(() => {
     const el = card.current;
-    if (!el || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let timer, playing = false;
-    setStage('waiting');
     const observer = new IntersectionObserver(([entry]) => {
+      if (motion.matches) return;
       if (!entry.isIntersecting) {               // gone from the screen: get ready to play again
         clearTimeout(timer);
         playing = false;
@@ -164,8 +165,20 @@ function usePinReveal(card) {
         timer = setTimeout(() => setStage('still'), PLAY_MS);   // leave every group static once it has played
       }
     }, {threshold: [0, .28]});
-    observer.observe(el);
-    return () => { observer.disconnect(); clearTimeout(timer); };
+    const sync = () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      playing = false;
+      setStage(motion.matches ? 'still' : 'waiting');
+      if (!motion.matches) observer.observe(el);
+    };
+    sync();
+    motion.addEventListener('change', sync);
+    return () => {
+      motion.removeEventListener('change', sync);
+      observer.disconnect();
+      clearTimeout(timer);
+    };
   }, [card]);
   return stage;
 }

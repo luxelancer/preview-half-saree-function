@@ -275,18 +275,22 @@ function Counter({c,start,calendar}) {
   useEffect(() => {
     let timer;
     let near = !('IntersectionObserver' in window);
+    const target = Date.parse(start);
     const update = (animate = true) => {
-      const current = countdown(start);
+      const now = Date.now();
+      const current = countdown(start, now);
+      // Align each tick with the event boundary, even after a background pause.
+      const remaining = target - now;
+      if (remaining > 0) timer = setTimeout(update, remaining % 1000 || 1000);
       setTime(time => animate && current.every((value, i) => value === time.current[i])
         ? time
         : {current, previous: animate ? time.current : current});
     };
     const sync = () => {
-      clearInterval(timer);
+      clearTimeout(timer);
       if (!near || document.hidden) return;
       // Catch up before the timer enters view, without flipping from stale digits.
       update(false);
-      timer = setInterval(update, 1000);
     };
     const observer = near ? null : new IntersectionObserver(([entry]) => {
       near = entry.isIntersecting;
@@ -298,7 +302,7 @@ function Counter({c,start,calendar}) {
     return () => {
       observer?.disconnect();
       document.removeEventListener('visibilitychange', sync);
-      clearInterval(timer);
+      clearTimeout(timer);
     };
   }, [start]);
   const active = time.current.some(Boolean);
@@ -319,16 +323,33 @@ function Counter({c,start,calendar}) {
 }
 // The page's scroll-driven effects. Rendered last, after everything below the hero, so they start once every element
 // they look for exists (see App: the page below the hero mounts once the hero's picture is ready).
-function PageEffects(){
+function useMotionEffect(start) {
+ useEffect(()=>{
+   if(!window.IntersectionObserver)return;
+   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+   let stop;
+   const sync=()=>{
+     stop?.();
+     stop=motion.matches?undefined:start();
+   };
+   sync();
+   motion.addEventListener('change',sync);
+   return()=>{motion.removeEventListener('change',sync);stop?.()};
+ },[start]);
+}
+function PageEffects({anchor}){
  useLayoutEffect(()=>{
    // The initial fragment may have been resolved before data.json mounted its target.
    // Leave a position already restored by the browser alone.
-   if(location.hash && !window.scrollY){
-     document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
+   if(anchor && !window.scrollY){
+     document.getElementById(anchor)?.scrollIntoView({behavior:'instant'});
    }
- },[]);
- useEffect(()=>{
-   if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ },[anchor]);
+ useMotionEffect(startReveals);
+ useMotionEffect(startPanelFlow);
+ return null;
+}
+function startReveals(){
    const all=document.querySelectorAll('.detail-card, .heading-lotus, .haldi-when');
    const obs=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.classList.add('seen');obs.unobserve(target)}}),{threshold:.13});
    all.forEach(e=>{
@@ -337,15 +358,18 @@ function PageEffects(){
        obs.observe(e);
      }
    });
-   return()=>obs.disconnect();
- },[]);
+   return()=>{
+     obs.disconnect();
+     all.forEach(e=>e.classList.remove('armed'));
+   };
+}
  // Scroll-synced liquid colour in the event panels (the Haldi and the ceremony). Each panel already carries its finished colour; a deeper shade of
  // the same colour (.detail-flood) covers the part below a water line and slides down out of the way. The line chases
  // the bottom of the screen with easing, so while you scroll the colour visibly flows down the panel like water, and at rest everything on screen is in its finished
  // colour. The water line ripples sideways on its own (a CSS animation) and swells with the speed of the flow; a soft
  // light drifts across each panel. Keep motion outside the arch filters so the carved layers can be cached.
- useEffect(()=>{
-   if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+function startPanelFlow(){
+   if(!window.ResizeObserver)return;
    const sequence=document.querySelector('.schedule-sequence');
    if(!sequence)return;
    const panels=[...sequence.querySelectorAll('.detail-card, .haldi')].map(card=>({
@@ -357,6 +381,7 @@ function PageEffects(){
    const measureCrests=()=>panels.forEach(panel=>{panel.crestHeight=panel.crest.offsetHeight});
    const near=new Set();
    let frame=0;
+   let dirty=true;
    let energy=0;
    let last=0;
    // Easing and decay are time-based, so the water feels the same at 60, 90 or 120 frames a second.
@@ -384,7 +409,10 @@ function PageEffects(){
      let moving=false;
      let flow=0;
      // Read both cards before changing either transform during the handover.
-     for(const panel of near)panel.box=panel.surface.getBoundingClientRect();
+     if(dirty){
+       for(const panel of near)panel.box=panel.surface.getBoundingClientRect();
+       dirty=false;
+     }
      for(const panel of near){
        const [chasing,speed]=place(panel,panel.box,height,follow);
        moving||=chasing;
@@ -393,10 +421,10 @@ function PageEffects(){
      energy=Math.max(energy*Math.exp(-dt/.33),Math.min(1,flow/45));
      const scale=`1 ${(1+energy*1.7).toFixed(3)}`;
      for(const panel of near)panel.crest.style.scale=scale;
-     if(moving||energy>.02)schedule();
+     if(moving||energy>.02)frame=requestAnimationFrame(update);
      else last=0;
    };
-   const schedule=()=>{if(near.size&&!frame)frame=requestAnimationFrame(update)};
+   const schedule=()=>{dirty=true;if(near.size&&!frame)frame=requestAnimationFrame(update)};
    // Start every panel at its true position so nothing flashes before the first scroll.
    sequence.classList.add('is-flowing');
    measureCrests();
@@ -433,8 +461,6 @@ function PageEffects(){
      sequence.classList.remove('is-flowing');
      panels.forEach(panel=>{panel.card.classList.remove('is-near');panel.flood.style.transform='';panel.glow.style.transform='';panel.crest.style.scale='';});
    };
- },[]);
- return null;
 }
 // Mobile browser chrome changes the visible height mid-gesture. Keep one
 // layout for the artwork and all sections above the scroll position.
@@ -450,7 +476,7 @@ function useInvitationViewport(){
       if(width===viewport.width && height===viewport.height)return;
       const sameOrientation=(width>height)===(viewport.width>viewport.height);
       if(width===viewport.width && sameOrientation && touch.matches &&
-         Math.abs(height-viewport.height)<=150)return;
+         Math.abs(height-viewport.height)<=Math.max(120,Math.max(height,viewport.height)*.2))return;
       setViewport({width,height});
     };
     window.addEventListener('resize',resize);
@@ -480,10 +506,17 @@ function App({event,copy,gallery,portrait,celebrantPhoto,credits}){
  const hasHaldi=Boolean(event.haldiStart&&c.haldi);
  // The sealed envelope opens first, unless the link points straight at a section (#ceremony and so on).
  // 'envelope' while it waits and opens, 'handover' while the hero lifts out of the pocket, then 'done'.
- const [intro,setIntro]=useState(()=>location.hash?'done':'envelope');
+ const [anchor]=useState(()=>{
+   const id=location.hash.slice(1);
+   const targets=['ceremony','ceremony-title','countdown-title','guest-name'];
+   if(hasCelebrant)targets.push('celebrant','meet-heading');
+   if(c.venue)targets.push('location');
+   return targets.includes(id)?id:null;
+ });
+ const [intro,setIntro]=useState(()=>anchor?'done':'envelope');
  // The page mounts once the envelope's artwork is ready (or has failed), so on a slow connection the envelope gets the
  // whole connection first; the page then loads behind the sealed envelope while the guest looks at it and taps.
- const [pageOn,setPageOn]=useState(()=>!!location.hash);
+ const [pageOn,setPageOn]=useState(()=>!!anchor);
  const phoneArt=aspect<=6/11;
  const portraitArt=aspect<=6/5;
  // What the hand-over to the page waits for (at most 20 seconds, see EnvelopeIntro): the hero picture for
@@ -495,7 +528,7 @@ function App({event,copy,gallery,portrait,celebrantPhoto,credits}){
  const showPage=useCallback(()=>{preload(heroArt);setPageOn(true)},[heroArt]);
  // Below the hero, the page (event panels, countdown, gallery, family) mounts once the hero's pictures are ready, or
  // when the opening ends, so on a slow connection the hero loads first. A link to a section shows it all at once.
- const [restOn,setRestOn]=useState(()=>!!location.hash);
+ const [restOn,setRestOn]=useState(()=>!!anchor);
  useEffect(()=>{
    if(!pageOn||restOn)return;
    let live=true;
@@ -514,7 +547,7 @@ function App({event,copy,gallery,portrait,celebrantPhoto,credits}){
    document.documentElement.classList.toggle('envelope-lock',intro!=='done');
    return()=>document.documentElement.classList.remove('envelope-lock');
  },[intro]);
- useEffect(()=>{document.documentElement.lang=lang;document.title=c.page;},[lang,c.page]);
+ useEffect(()=>{document.documentElement.lang=lang;document.title='Demo · '+c.page;},[lang,c.page]);
  const map=event.mapsPin||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.mapsSearch);
  return <>
  {intro!=='done'&&<EnvelopeIntro opening={intro==='handover'} c={c} copy={copy} lang={lang} onLanguage={setLang} onReady={showPage} pageReady={pageReady} onOpen={music.prepare} onReveal={music.play} onHandover={introHandover} onDone={introDone}/>}
@@ -594,7 +627,7 @@ function App({event,copy,gallery,portrait,celebrantPhoto,credits}){
      {portrait && <FamilyPortrait photo={portrait} alt={portrait.alt[lang]}/>}
      <Credits credits={credits}/>
    </footer>
-   <PageEffects/>
+   <PageEffects anchor={anchor}/>
    </div>}
  </main>}
  </>

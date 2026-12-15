@@ -191,7 +191,9 @@
         "subtitle": "చిన్న చిన్న క్షణాలు, జీవితాంతం నిలిచే జ్ఞాపకాలు.",
         "close": "ఫోటో వీక్షణను మూసివేయండి",
         "previous": "మునుపటి ఫోటో",
-        "next": "తదుపరి ఫోటో"
+        "next": "తదుపరి ఫోటో",
+        "loading": "చిత్రం లోడ్ అవుతోంది…",
+        "retry": "చిత్రం రాలేదు. మళ్లీ ప్రయత్నించండి"
       },
       "hosts": "ఆహ్వానిస్తున్నవారు",
       "family": "అర్జున్ & నందిని రావు",
@@ -249,7 +251,9 @@
         "subtitle": "Little moments, a lifetime of memories.",
         "close": "Close photo viewer",
         "previous": "Previous photograph",
-        "next": "Next photograph"
+        "next": "Next photograph",
+        "loading": "Loading photo…",
+        "retry": "Photo unavailable. Retry"
       },
       "hosts": "Hosted by",
       "family": "Arjun & Nandini Rao",

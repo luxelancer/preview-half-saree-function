@@ -237,6 +237,7 @@ html:has(.gallery-lightbox[open]) { overflow: hidden; }
 .gallery-previous, .gallery-next { top: 50%; translate: 0 -50%; }
 .gallery-previous { left: max(9px, env(safe-area-inset-left)); }
 .gallery-next { right: max(9px, env(safe-area-inset-right)); }
+.gallery-position button { font: inherit; color: inherit; background: transparent; border: 0; text-decoration: underline; padding: 8px; cursor: pointer; }
 .gallery-position { margin: 0; font: 500 13px/1.4 system-ui, sans-serif; }
 
 .gallery-static {

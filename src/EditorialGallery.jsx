@@ -27,7 +27,7 @@ export function GalleryMosaic({photos, copy, lang, sectionRef, onOpen}) {
     const image = <span className="gallery-frame">
       <img src={photo.preview || photo.src} alt={photo.alt[lang]} width={photo.width} height={photo.height}
         srcSet={photo.preview && `${photo.preview} 640w, ${photo.src} ${photo.width}w`}
-        sizes={mosaicSizes[index] || portraitSizes} loading="lazy" decoding="sync" draggable={false}
+        sizes={mosaicSizes[index] || portraitSizes} loading="lazy" decoding="async" draggable={false}
         style={{objectPosition: photo.position}}/>
     </span>;
     if (!onOpen) return <a key={photo.src} className="gallery-tile" href={photo.src}>{image}</a>;
@@ -127,7 +127,8 @@ export default function EditorialGallery({photos, copy, lang}) {
   const stage = useRef(null);
   const closeButton = useRef(null);
   const opener = useRef(null);
-  const busy = useRef(false);
+  const [retry, setRetry] = useState(0);
+  const [status, setStatus] = useState('');
   const closing = useRef(false);
   const incoming = useRef(0);
   const drag = useRef(null);
@@ -142,30 +143,37 @@ export default function EditorialGallery({photos, copy, lang}) {
     const requested = new Image();
     const photo = photos[selectedIndex];
     requested.src = photo.src;
-    const showPhoto = src => {
-      if (active) setDisplayed({index: selectedIndex, src});
-    };
-    requested.decode().then(() => showPhoto(photo.src), () => showPhoto(photo.preview || photo.src));
-
-    for (const offset of [-1, 1]) {
-      const neighbor = new Image();
-      neighbor.fetchPriority = 'low';
-      neighbor.src = photos[(selectedIndex + offset + photos.length) % photos.length].src;
+    const pending = setTimeout(() => setStatus(copy.loading), 350);
+    const timeout = setTimeout(fail, 12000);
+    function finish() {
+      active = false;
+      clearTimeout(pending);
+      clearTimeout(timeout);
     }
-    return () => { active = false; };
-  }, [photos, selectedIndex]);
+    function fail() {
+      if (!active) return;
+      finish();
+      setStatus(copy.retry);
+    }
+    requested.decode().then(() => {
+      if (!active) return;
+      finish();
+      setStatus('');
+      setDisplayed({index: selectedIndex, src: photo.src});
+    }, fail);
+    return finish;
+  }, [photos, selectedIndex, retry, copy]);
 
   // Once the next photo has decoded, slide it in from the side it is coming from.
   useLayoutEffect(() => {
     const direction = incoming.current;
-    if (!direction || !stage.current) return;
     incoming.current = 0;
+    if (!direction || !stage.current || !motionAllowed()) return;
     stage.current.getAnimations().forEach(animation => animation.cancel());
     stage.current.animate([
-      {opacity: 0, transform: `translateX(${direction * 48}px)`},
+      {opacity: .72, transform: `translateX(${direction * 48}px)`},
       {opacity: 1, transform: 'translateX(0)'},
     ], {duration: 360, easing: easeOut});
-    busy.current = false;
   }, [displayed]);
 
   function openPhoto(index, button) {
@@ -200,7 +208,8 @@ export default function EditorialGallery({photos, copy, lang}) {
     stage.current.getAnimations().forEach(animation => animation.cancel());
     stage.current.style.transform = '';
     stage.current.style.opacity = '';
-    busy.current = false;
+    setStatus('');
+    setDisplayed(null);
     closing.current = false;
     incoming.current = 0;
     drag.current = null;
@@ -208,21 +217,11 @@ export default function EditorialGallery({photos, copy, lang}) {
     opener.current?.focus({preventScroll: true});
   }
 
-  async function navigate(direction, fromX = 0) {
-    if (busy.current) return;
-    const step = index => (index + direction + photos.length) % photos.length;
-    if (!motionAllowed()) {
-      setSelectedIndex(step);
-      return;
-    }
-    busy.current = true;
-    await stage.current.animate([
-      {opacity: 1 - Math.min(.5, Math.abs(fromX) / 600), transform: `translateX(${fromX}px)`},
-      {opacity: 0, transform: `translateX(${-direction * 48}px)`},
-    ], {duration: 170, easing: 'ease-in', fill: 'forwards'}).finished.catch(() => {});
-    if (!dialog.current.open || closing.current) return;
-    incoming.current = direction;
-    setSelectedIndex(step);
+  function navigate(direction) {
+    if (closing.current || drag.current) return;
+    setStatus('');
+    incoming.current = motionAllowed() ? direction : 0;
+    setSelectedIndex(index => (index + direction + photos.length) % photos.length);
   }
 
   function handleKeys(event) {
@@ -233,7 +232,7 @@ export default function EditorialGallery({photos, copy, lang}) {
 
   // Drag sideways to change photo, or drag down to close; the photo follows the pointer.
   function startDrag(event) {
-    if (busy.current || closing.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (drag.current || closing.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
     drag.current = {id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, axis: ''};
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -264,9 +263,11 @@ export default function EditorialGallery({photos, copy, lang}) {
     const from = {transform: style.transform || 'none', opacity: style.opacity || 1};
     style.transform = '';
     style.opacity = '';
-    if (current.axis === 'x' && Math.abs(current.dx) > 60) {
-      navigate(current.dx < 0 ? 1 : -1, current.dx);
-    } else if (current.axis === 'y' && current.dy > 110) {
+    const released = event.type === 'pointerup';
+    if (released && current.axis === 'x' && Math.abs(current.dx) > 60) {
+      navigate(current.dx < 0 ? 1 : -1);
+    }
+    if (released && current.axis === 'y' && current.dy > 110) {
       requestClose();
     } else if (current.axis && motionAllowed()) {
       stage.current.animate([from, {transform: 'none', opacity: 1}], {duration: 260, easing: easeOut});
@@ -289,7 +290,9 @@ export default function EditorialGallery({photos, copy, lang}) {
         onClick={() => navigate(-1)}><ChevronLeft size={22} aria-hidden="true"/></button>
       <button className="gallery-control gallery-next" type="button" aria-label={copy.next}
         onClick={() => navigate(1)}><ChevronRight size={22} aria-hidden="true"/></button>
-      {photo && <p className="gallery-position" role="status">{displayed.index + 1} / {photos.length}</p>}
+      {photo && <p className="gallery-position" role="status">{status === copy.retry
+        ? <button type="button" onClick={() => { setStatus(''); setRetry(n => n + 1); closeButton.current.focus(); }}>{copy.retry}</button>
+        : status || (displayed.index + 1) + ' / ' + photos.length}</p>}
     </dialog>
   </>;
 }

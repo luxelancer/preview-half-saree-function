@@ -26,14 +26,14 @@ function Flap({c}) {
   </span>;
 }
 
-function Pocket({hint}) {
+function Pocket({hint, lang}) {
   return <span className="pocket">
     <svg className="pocket-lip" viewBox="0 0 100 100" preserveAspectRatio="none">
       <path d="M0 29 50 48 100 29" fill="none" stroke="currentColor" strokeWidth="3" vectorEffect="non-scaling-stroke"/>
     </svg>
     <span className="pocket-inner"><i className="edge"/><i className="edge right"/></span>
     <span className="envelope-message">
-      <span lang="en">{hint}</span>
+      <span lang={lang}>{hint}</span>
       <svg viewBox="0 0 32 34" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
         <path d="M8 13a7 7 0 1 1 11 0M12 20V9a2 2 0 0 1 4 0v8c0-3 4-3 4 0v1c0-3 4-2 4 1 2-1 4 0 4 3l-2 9H14L5 20q-1-4 3-3l4 4Z"/>
       </svg>
@@ -74,7 +74,7 @@ export default function EnvelopeIntro({c, copy, lang, onLanguage, onReady, pageR
       live = false;
       onHandover();
     };
-    const timeout = setTimeout(start, 20000);
+    const timeout = setTimeout(start, 2500);
     pageReady().then(start, start);
     return () => { live = false; clearTimeout(timeout); };
   }, [requested, opening, pageReady, onHandover]);
@@ -102,6 +102,7 @@ export default function EnvelopeIntro({c, copy, lang, onLanguage, onReady, pageR
     setRequested(true);
   }
 
+  const waiting = requested && !opening;
   return <div data-ready={ready} className={'cover ' + lang + (opening ? ' is-opening' : '')}>
     {!ready && <span className="seal-loading" role="status">{c.envelope.loading}</span>}
     {ready && !requested && <div className="envelope-language" role="group" aria-label={lang==='te'?'భాష':'Language'}>
@@ -109,11 +110,11 @@ export default function EnvelopeIntro({c, copy, lang, onLanguage, onReady, pageR
       <button type="button" lang="en" aria-label="English" aria-pressed={lang==='en'} onClick={()=>onLanguage('en')}>EN</button>
     </div>}
     <button type="button" className={'stationery' + (opening ? ' opening' : '')}
-      aria-label={c.envelope.open} disabled={!ready || requested} onClick={open}
+      aria-label={waiting ? c.envelope.loading : c.envelope.open} disabled={!ready || requested} onClick={open}
       onAnimationEnd={event => { if (event.animationName === 'lower-pocket') onDone(); }}>
       <span className="envelope-object" aria-hidden="true">
         <span className="back-paper"/>
-        <Pocket hint={copy.en.envelope.hint}/>
+        <Pocket lang={waiting ? lang : "en"} hint={waiting ? c.envelope.loading : copy.en.envelope.hint}/>
         <Flap c={c}/>
         <span className="wax"><img className="pendant" src={art + 'pendant.webp'} alt=""/><span>{copy.en.name[0]}</span></span>
       </span>

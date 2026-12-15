@@ -63,9 +63,20 @@ export default function FamilyPortrait({photo, alt}) {
       return Math.max(0, Math.min(1, (window.innerHeight - top) / (travel * .99)));
     }
 
+    let goal, dirty = true;
+    function invalidate() { dirty = true; }
+
     function draw(now) {
       raf = 0;
-      const goal = target();
+      // Keep the gentle idle sway at 30 fps. Follow live scrolling at display speed.
+      if (!dirty && Math.abs(goal - opened) < .001 && now - previous < 32) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      if (dirty) {
+        goal = target();
+        dirty = false;
+      }
       const dt = previous ? Math.min(now - previous, 50) : 16;
       previous = now;
       opened = opened == null ? goal : opened + (goal - opened) * (1 - Math.exp(-dt / 260));
@@ -82,16 +93,20 @@ export default function FamilyPortrait({photo, alt}) {
 
     function start() {
       if (motion.matches) return still();
-      if (visible && !raf) { previous = 0; raf = requestAnimationFrame(draw); }
+      if (visible && !raf) { invalidate(); previous = 0; raf = requestAnimationFrame(draw); }
     }
 
-    if (!window.IntersectionObserver) return still();
+    if (!window.IntersectionObserver || !window.ResizeObserver) return still();
     const seen = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) start();
       else { cancelAnimationFrame(raf); raf = 0; }
     });
     seen.observe(element);
+    const sizes = new ResizeObserver(invalidate);
+    sizes.observe(element);
+    window.addEventListener('scroll', invalidate, {passive: true});
+    window.addEventListener('resize', invalidate);
     const change = () => { opened = undefined; motion.matches ? still() : start(); };
     motion.addEventListener('change', change);
     // Before the first frame: the still shape with reduced motion, otherwise the small closed blob.
@@ -100,6 +115,9 @@ export default function FamilyPortrait({photo, alt}) {
     return () => {
       cancelAnimationFrame(raf);
       seen.disconnect();
+      sizes.disconnect();
+      window.removeEventListener('scroll', invalidate);
+      window.removeEventListener('resize', invalidate);
       motion.removeEventListener('change', change);
     };
   }, []);

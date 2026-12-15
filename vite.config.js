@@ -1,5 +1,5 @@
 import PaperBackground from './src/PaperBackground.jsx';
-import {readFile} from 'node:fs/promises';
+import {stat, readFile} from 'node:fs/promises';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {defineConfig} from 'vite';
@@ -44,6 +44,18 @@ async function calendarFiles() {
 export default defineConfig({
   plugins: [{
     name: 'invitation-share-preview',
+    async buildStart() {
+      const data = await readData();
+      const photos = [...(data.gallery?.photos || []), data.portrait, data.share.image].filter(Boolean);
+      const paths = photos.flatMap(photo => [photo.src, photo.preview, ...(photo.sources || []).map(item => item.src)]);
+      paths.push(data.celebrantPhoto);
+      for (const path of new Set(paths.filter(Boolean))) {
+        const url = new URL(path, 'https://invite.test/');
+        if (url.origin !== 'https://invite.test') continue;
+        const file = new URL('./public' + url.pathname, import.meta.url);
+        if (!(await stat(file).catch(() => null))?.isFile()) this.error('Missing invitation image ' + path);
+      }
+    },
     async transformIndexHtml(html, {server}) {
       // Link previews (WhatsApp and the like) need the picture's full address: the invitation's own address from
       // data.json (share.url) unless SITE_URL is set for the build, else Vercel's production domain.
